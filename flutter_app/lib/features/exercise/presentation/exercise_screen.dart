@@ -17,7 +17,12 @@ class ExerciseScreen extends ConsumerStatefulWidget {
     required this.sets,
     required this.rest,
     required this.xp,
+    this.hold = 45,
     this.youtubeId,
+    this.description = '',
+    this.coachNote = '',
+    this.proTip = '',
+    this.gifUrl = '',
     super.key,
   });
 
@@ -26,7 +31,12 @@ class ExerciseScreen extends ConsumerStatefulWidget {
   final int sets;
   final int rest;
   final int xp;
+  final int hold;
   final String? youtubeId;
+  final String description;
+  final String coachNote;
+  final String proTip;
+  final String gifUrl;
 
   @override
   ConsumerState<ExerciseScreen> createState() => _ExerciseScreenState();
@@ -40,6 +50,18 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   Timer? _timer;
   var _showXp = false;
 
+  WebViewController? _player;
+
+  @override
+  void initState() {
+    super.initState();
+    final videoId = _videoId;
+    if (videoId != null) {
+      _player = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..loadRequest(Uri.parse(youtubeWatchUrl(videoId)));
+    }
+  }
   @override
   void dispose() {
     _timer?.cancel();
@@ -91,15 +113,15 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(widget.name, style: const TextStyle(fontFamily: 'Cinzel', fontSize: 24)),
-          if (_phase == 'video' && videoId != null)
-            SizedBox(
-              height: 220,
-              child: WebViewWidget(
-                controller: WebViewController()
-                  ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                  ..loadRequest(Uri.parse(youtubeWatchUrl(videoId))),
-              ),
-            ),
+          if (widget.description.isNotEmpty) Text(widget.description),
+          if (widget.coachNote.isNotEmpty)
+            CaptainCard(child: Text(widget.coachNote)),
+          if (widget.proTip.isNotEmpty) Text('PRO TIP  ${widget.proTip}'),
+          Text('Hold ${widget.hold}s · Rest ${widget.rest}s'),
+          if (widget.gifUrl.isNotEmpty)
+            Image.network(widget.gifUrl, height: 180, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+          if (_phase == 'video' && _player != null)
+            SizedBox(height: 220, child: WebViewWidget(controller: _player!)),
           if (videoId != null)
             TextButton(
               onPressed: () => launchUrl(Uri.parse(youtubeWatchUrl(videoId))),

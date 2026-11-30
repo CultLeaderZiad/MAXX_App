@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
+import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
@@ -144,7 +145,22 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
     }
     setState(() => _scanning = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
-    final rows = await ref.read(contentRepositoryProvider).stackForGoals(_goals.toList());
+    var rows = <JsonMap>[];
+    final token = ref.read(authRepositoryProvider).currentSession()?.accessToken;
+    if (token != null) {
+      try {
+        final generated = await BackendApi(token: token).post('/api/supplement-stack', {
+          'goals': _goals.toList(),
+        });
+        final stack = generated['stack'] ?? generated['supplements'];
+        rows = asJsonList(stack);
+      } on BackendException {
+        rows = const [];
+      }
+    }
+    if (rows.isEmpty) {
+      rows = await ref.read(contentRepositoryProvider).stackForGoals(_goals.toList());
+    }
     if (mounted) {
       setState(() {
         _results = rows;
@@ -181,7 +197,13 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
           ),
           for (var i = 0; i < _results.length; i++)
             ListTile(
-              title: Text(readString(_results[i], 'name')),
+              title: Text(
+                readString(
+                  _results[i],
+                  'name',
+                  fallback: readString(_results[i], 'supplement_key'),
+                ),
+              ),
               subtitle: Text(i == 0 ? 'CRITICAL' : i == 1 ? 'HIGH' : 'MEDIUM'),
             ),
           if (_results.isNotEmpty)

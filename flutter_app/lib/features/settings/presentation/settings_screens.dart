@@ -46,18 +46,22 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('Delete Account'),
             subtitle: const Text('Signs you out. The server has no delete endpoint.'),
             onTap: () async {
+              await showMaxxAlert(
+                context,
+                title: 'Account Deleted',
+                message: 'Your data has been scheduled for permanent erasure. Farewell.',
+              );
               await ref.read(authControllerProvider.notifier).signOut();
               if (context.mounted) context.go('/');
             },
           ),
           const ListTile(title: Text('SECURITY')),
           ListTile(
-            title: const Text('Face ID'),
-            subtitle: const Text('The Expo build only showed an alert. Biometrics are not enrolled.'),
+            title: const Text('Face ID / Touch ID'),
             onTap: () => showMaxxAlert(
               context,
-              title: 'Face ID',
-              message: 'Biometric unlock is not wired in this version.',
+              title: 'Biometrics',
+              message: 'Configure in your device settings.',
             ),
           ),
           const ListTile(title: Text('APPEARANCE')),

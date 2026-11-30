@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,10 +28,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   var _loading = true;
   int? _toast;
 
+  Timer? _clock;
+
   @override
   void initState() {
     super.initState();
     Future<void>.microtask(_load);
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {

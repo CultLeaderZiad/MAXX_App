@@ -187,7 +187,16 @@ class _ProgramsState extends ConsumerState<_Programs> {
                   readString(exercise, 'name', fallback: readString(exercise, 'title')),
                 );
                 context.push(
-                  '/exercise?id=$id&name=$name&sets=${readInt(exercise, 'sets', fallback: 3)}&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}&xp=${readInt(exercise, 'xp_reward', fallback: 30)}&youtube=${readString(exercise, 'youtube_id')}',
+                  '/exercise?id=$id&name=$name'
+                  '&sets=${readInt(exercise, 'sets', fallback: 3)}'
+                  '&hold=${readInt(exercise, 'hold_seconds', fallback: 45)}'
+                  '&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}'
+                  '&xp=${readInt(exercise, 'xp_reward', fallback: 30)}'
+                  '&description=${Uri.encodeComponent(readString(exercise, 'description'))}'
+                  '&coach=${Uri.encodeComponent(readString(exercise, 'coach_note'))}'
+                  '&tip=${Uri.encodeComponent(readString(exercise, 'pro_tip'))}'
+                  '&gif=${Uri.encodeComponent(readString(exercise, 'gif_url'))}'
+                  '&youtube=${Uri.encodeComponent(readString(exercise, 'youtube_id', fallback: readString(exercise, 'videoId')))}',
                 );
               },
             ),

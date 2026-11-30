@@ -4,6 +4,7 @@ import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
+import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -35,7 +36,41 @@ class AuthController extends _$AuthController {
       );
       unawaited(refreshProfile());
     });
-    ref.onDispose(subscription.cancel);
+    final userId = session?.user.id;
+    RealtimeChannel? profileChannel;
+    if (userId != null) {
+      profileChannel = ref.read(contentRepositoryProvider).listen(
+        name: 'profile:$userId',
+        table: 'profiles',
+        event: PostgresChangeEvent.update,
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'id',
+          value: userId,
+        ),
+        onChange: (payload) {
+          final row = asJsonMap(payload.newRecord);
+          if (row == null) return;
+          final profile = Profile.fromJson(row);
+          if (profile.banned) {
+            unawaited(signOut());
+            return;
+          }
+          state = AuthSnapshot(
+            userId: userId,
+            email: repo.currentEmail(),
+            profile: profile,
+            configured: repo.isConfigured,
+          );
+        },
+      );
+    }
+    ref.onDispose(() {
+      subscription.cancel();
+      if (profileChannel != null) {
+        ref.read(contentRepositoryProvider).stop(profileChannel);
+      }
+    });
     if (session != null) unawaited(refreshProfile());
     return AuthSnapshot(
       userId: session?.user.id,

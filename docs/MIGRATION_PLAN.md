@@ -280,15 +280,85 @@ Calculator formulas: `flutter_app/lib/features/calculator/domain/body_math.dart`
 
 ## Not ported, and why
 
-- EAS Update / OTA (`expo-updates`, `frontend/eas.json`, `frontend/app.json` `updates`). Different delivery system. Those files were not edited.
-- Real Apple Pay, Stripe, and PayPal. The Expo payment screen does not call them.
-- Face ID enrollment. The settings switch is an alert.
-- Account deletion on the server. The button signs out.
-- Gemini supplement generation from the stack screen. The current screen filters `supplement_catalog`. The `/api/supplement-stack` route still exists for a later pass.
-- Realtime postgres channels. The Expo feed and profile subscribe; Dart refetches on action. Wiring channels needs a configured Supabase project to verify.
-- `frontend/app/+html.tsx` and Expo web.
-- Backend Python. This rebuild is the client. `server.py` bugs are listed above and were not changed.
-- iOS binary. No macOS/Xcode in this environment. The `ios/` project is generated and the bundle id is set.
+These stay out because the Expo screen does not perform them, or this machine cannot build them:
+
+- EAS Update / OTA (`expo-updates`, `frontend/eas.json`, `frontend/app.json`). Those files were not edited.
+- A live Apple Pay, Stripe, or PayPal charge. `payment.tsx` only writes the trial fields.
+- Device biometric enrollment. Settings shows "Configure in your device settings."
+- A server delete-account endpoint. The button signs the user out after the erasure alert.
+- `frontend/app/+html.tsx` (Expo web document).
+- The Python API itself. Client calls are ported. `server.py` was not changed.
+- An iOS binary. Linux has no Xcode. `flutter_app/ios/` is present with bundle id `com.ziad.maxxapp`.
+
+Profile, brotherhood, and the auth profile listener subscribe when Supabase is configured. The stack builder calls `POST /api/supplement-stack` and falls back to the catalog filter.
+
+## Parity checklist
+
+Status is functional parity with the TSX file: same actions, validation, and writes. The UI uses the same dark/gold palette, Cinzel, and Inter.
+
+| TSX / TS | Dart | Status |
+| --- | --- | --- |
+| `frontend/app/index.tsx` | `flutter_app/lib/features/welcome/presentation/welcome_screen.dart` | Ported. Letter fade, particles, pulsing trial button, theme toggle, signed-in redirect. |
+| `frontend/app/_layout.tsx` | `flutter_app/lib/app.dart`, `lib/core/router/app_router.dart`, `lib/main.dart` | Ported. Auth redirect, premium modal, error widget. |
+| `frontend/app/+html.tsx` | none | Dropped. Web HTML shell only. |
+| `frontend/app/login.tsx` | `lib/features/auth/presentation/login_screen.dart` | Ported. Empty fields, password toggle. Banned users are rejected. |
+| `frontend/app/register.tsx` | `lib/features/auth/presentation/register_screen.dart` | Ported. Five steps, age 18+, metadata. Photo stays local, same as Expo. |
+| `frontend/app/otp.tsx` | `lib/features/auth/presentation/otp_screen.dart` | Ported. 6 boxes, signup then email, recovery, resend timer. |
+| `frontend/app/forgot-password.tsx` | `lib/features/auth/presentation/password_screens.dart` | Ported. |
+| `frontend/app/reset-password.tsx` | `lib/features/auth/presentation/password_screens.dart` | Ported. |
+| `frontend/app/goals.tsx` | `lib/features/onboarding/presentation/onboarding_screens.dart` | Ported. |
+| `frontend/app/weakspots.tsx` | same file | Ported. |
+| `frontend/app/stats.tsx` | same file | Ported. Display-only unit toggle. Stored values stay metric. |
+| `frontend/app/plans.tsx` | `lib/features/plans/presentation/plan_screens.dart` | Ported. |
+| `frontend/app/payment.tsx` | same file | Ported. Mock methods, trial start and end. |
+| `frontend/app/nofap.tsx` | `RetentionScreen` in the plans file | Ported. |
+| `frontend/app/(tabs)/_layout.tsx` | `lib/features/shell/presentation/main_shell.dart` | Ported. |
+| `frontend/app/(tabs)/index.tsx` | `lib/features/home/presentation/home_screen.dart` | Ported. Ticking trial clock, missions, wisdom, shortcuts. |
+| `frontend/app/(tabs)/train.tsx` | `lib/features/train/presentation/train_screen.dart` | Ported. Five sections, locks, calculators, exercise deep link. |
+| `frontend/app/(tabs)/focus.tsx` | `lib/features/focus/presentation/focus_screen.dart`, `convo_lab_view.dart` | Ported. Wisdom, modules, 28 scenarios, API key gate, greeting, image, simulated voice. |
+| `frontend/app/(tabs)/social.tsx` | `lib/features/social/presentation/social_screen.dart` | Ported. Audit, lessons, scopes, image, respect, moderate-post, insert channel. |
+| `frontend/app/(tabs)/profile.tsx` | `lib/features/profile/presentation/profile_screen.dart` | Ported. |
+| `frontend/app/exercise.tsx` | `lib/features/exercise/presentation/exercise_screen.dart` | Ported. |
+| `frontend/app/emergency.tsx` | `lib/features/emergency/presentation/emergency_screen.dart` | Ported. |
+| `frontend/app/calculator.tsx` | `lib/features/calculator/presentation/calculator_screen.dart` | Ported. Six formulas, prefill, +25 XP. |
+| `frontend/app/supplements.tsx` | `lib/features/supplements/presentation/supplement_screens.dart` | Ported. |
+| `frontend/app/supplement-detail.tsx` | same file | Ported. |
+| `frontend/app/stack-builder.tsx` | same file | Ported. Gemini call, then catalog fallback. |
+| `frontend/app/library.tsx` | `lib/features/library/presentation/library_screens.dart` | Ported. |
+| `frontend/app/library-book.tsx` | same file | Ported. |
+| `frontend/app/library-video.tsx` | same file | Ported. |
+| `frontend/app/favorites.tsx` | same file | Ported. |
+| `frontend/app/support.tsx` | `lib/features/settings/presentation/settings_screens.dart` | Ported. |
+| `frontend/app/settings/index.tsx` | same file | Ported. |
+| `frontend/app/settings/edit-profile.tsx` | same file | Ported. |
+| `frontend/app/settings/change-password.tsx` | same file | Ported. Old password is collected and not checked, same as Expo. |
+| `frontend/app/admin/index.tsx` | `lib/features/admin/presentation/admin_screen.dart` | Ported. Ban, role, plans, content delete, counts, logs. |
+| `frontend/context/AuthContext.tsx` | `lib/features/auth/presentation/auth_controller.dart`, `data/auth_repository.dart` | Ported. |
+| `frontend/context/PlanContext.tsx` | `lib/features/plans/domain/plan_gate.dart` | Ported through the hook the screens call. |
+| `frontend/hooks/usePlan.ts` | `lib/features/plans/domain/plan_gate.dart` | Ported. |
+| `frontend/src/context/ThemeContext.tsx` | `lib/core/state/app_providers.dart` | Ported. |
+| `frontend/src/constants/theme.ts` | `lib/core/theme/maxx_colors.dart` | Ported. |
+| `frontend/src/constants/mockData.ts` | `lib/core/catalog/catalog.dart` | Ported. |
+| `frontend/lib/api.ts` | `lib/core/network/backend_api.dart` | Ported. |
+| `frontend/src/services/api.ts` | same client | Ported as one client. |
+| `frontend/lib/supabase.ts` | `lib/main.dart` | Ported. |
+| `frontend/lib/safeBack.ts` | `lib/core/widgets/maxx_widgets.dart` | Ported. |
+| `frontend/lib/youtubePlayer.ts` | `lib/features/exercise/domain/youtube_catalog.dart` | Ported. |
+| `frontend/src/components/Button.tsx` | `MaxxButton` | Ported. |
+| `frontend/src/components/PremiumModal.tsx` | `lib/app.dart` | Ported. |
+| `frontend/src/components/TrialBanner.tsx` | `TrialBanner` | Ported. |
+| `frontend/src/components/XPToast.tsx` | `XpToast` | Ported. |
+| `frontend/src/components/CaptainCard.tsx` | `CaptainCard` | Ported. |
+| `frontend/src/components/EmptyState.tsx` | `EmptyState` | Ported. |
+| `frontend/src/components/ErrorMessage.tsx` | `ErrorMessage` | Ported. |
+| `frontend/src/components/LoadingSpinner.tsx` | `LoadingSpinner` | Ported. |
+| `frontend/src/components/ProgressBar.tsx` | `GoldProgress` | Ported. |
+| `frontend/src/components/Badge.tsx` | `BadgeChip` | Ported. |
+| `frontend/src/components/SectionHeader.tsx` | `SectionHeader` | Ported. |
+| `frontend/src/components/ThemeToggle.tsx` | `ThemeToggleButton` | Ported. |
+| `frontend/src/components/PressableScale.tsx` | welcome `ScaleTransition` | Ported on the primary CTA. |
+| `frontend/src/components/ErrorBoundary.tsx` | `ErrorWidget.builder` in `main.dart` | Ported. |
+| `frontend/src/components/Card.tsx` | Material surfaces | Ported as the card surface those screens use. |
 
 ## Open questions for Ziad
 

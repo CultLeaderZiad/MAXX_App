@@ -143,14 +143,23 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/exercise',
-        builder: (context, state) => ExerciseScreen(
-          id: state.uri.queryParameters['id'] ?? '',
-          name: Uri.decodeComponent(state.uri.queryParameters['name'] ?? 'Exercise'),
-          sets: int.tryParse(state.uri.queryParameters['sets'] ?? '') ?? 3,
-          rest: int.tryParse(state.uri.queryParameters['rest'] ?? '') ?? 30,
-          xp: int.tryParse(state.uri.queryParameters['xp'] ?? '') ?? 30,
-          youtubeId: state.uri.queryParameters['youtube'],
-        ),
+        builder: (context, state) {
+          String q(String key) =>
+              Uri.decodeComponent(state.uri.queryParameters[key] ?? '');
+          return ExerciseScreen(
+            id: q('id'),
+            name: q('name').isEmpty ? 'Exercise' : q('name'),
+            sets: int.tryParse(q('sets')) ?? 3,
+            rest: int.tryParse(q('rest')) ?? 30,
+            xp: int.tryParse(q('xp')) ?? 30,
+            hold: int.tryParse(q('hold')) ?? 45,
+            youtubeId: q('youtube'),
+            description: q('description'),
+            coachNote: q('coach'),
+            proTip: q('tip'),
+            gifUrl: q('gif'),
+          );
+        },
       ),
       GoRoute(
         path: '/emergency',

@@ -174,12 +174,56 @@ class _ContentTabState extends ConsumerState<_ContentTab> {
     });
   }
 
+  Future<void> _open(BuildContext context, String table) async {
+    final rows = await ref.read(contentRepositoryProvider).tablePreview(table);
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return ListView(
+          children: [
+            ListTile(title: Text(table)),
+            if (rows.isEmpty) const ListTile(title: Text('No rows')),
+            for (final row in rows)
+              ListTile(
+                title: Text(
+                  readString(
+                    row,
+                    'title',
+                    fallback: readString(
+                      row,
+                      'name',
+                      fallback: readString(row, 'quote', fallback: 'Unnamed Item'),
+                    ),
+                  ),
+                ),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    await ref.read(contentRepositoryProvider).deleteRow(
+                      table,
+                      readString(row, 'id'),
+                    );
+                    if (sheetContext.mounted) Navigator.pop(sheetContext);
+                  },
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
       children: [
         for (final entry in _counts.entries)
-          ListTile(title: Text(entry.key), trailing: Text('${entry.value}')),
+          ListTile(
+            title: Text(entry.key),
+            trailing: Text('${entry.value}'),
+            onTap: () => _open(context, entry.key),
+          ),
         const Padding(
           padding: EdgeInsets.all(12),
           child: Text('Adding rows still happens in the Supabase dashboard.'),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/calculator/domain/body_math.dart';
@@ -26,14 +27,65 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
   var _imperial = false;
   var _activity = 'moderate';
   var _goal = 'recomp';
-  var _climate = 'Mild';
+  var _climate = 'Normal';
   var _sleepGoal = 'standard';
+  final _wakeHour = TextEditingController(text: '7');
+  final _wakeMinute = TextEditingController(text: '00');
+  var _wakePm = false;
   String? _summary;
   var _saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    final profile = ref.read(authControllerProvider).profile;
+    if (profile?.weightKg != null) {
+      _weight.text = profile!.weightKg!.round().toString();
+    }
+    if (profile?.heightCm != null) {
+      _height.text = profile!.heightCm!.toString();
+    }
+    if (profile?.age != null) _age.text = profile!.age!.toString();
+    if (profile?.gender == 'female') _male = false;
+    Future<void>.microtask(_prefill);
+  }
+
+  Future<void> _prefill() async {
+    final userId = ref.read(authControllerProvider).userId;
+    if (userId == null) return;
+    final rows = await ref.read(contentRepositoryProvider).calculatorResults(userId);
+    for (final row in rows) {
+      if (readString(row, 'calc_type') != widget.type) continue;
+      final inputs = asJsonMap(row['inputs']);
+      if (inputs == null) return;
+      setState(() {
+        final activity = readString(inputs, 'activity_level');
+        final goal = readString(inputs, 'goal');
+        if (activity.isNotEmpty) _activity = activity;
+        if (goal.isNotEmpty) _goal = goal;
+        final calories = readString(inputs, 'calories_target');
+        if (calories.isNotEmpty) _calories.text = calories;
+        final neck = readString(inputs, 'neck_cm');
+        final waist = readString(inputs, 'waist_cm');
+        if (neck.isNotEmpty) _neck.text = neck;
+        if (waist.isNotEmpty) _waist.text = waist;
+      });
+    }
+  }
+
+  @override
   void dispose() {
-    for (final controller in [_weight, _height, _age, _bodyFat, _waist, _neck, _calories]) {
+    for (final controller in [
+      _weight,
+      _height,
+      _age,
+      _bodyFat,
+      _waist,
+      _neck,
+      _calories,
+      _wakeHour,
+      _wakeMinute,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -54,11 +106,15 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
         userId: userId,
         calcType: widget.type,
         inputs: {
-          'weight': _weight.text,
-          'height': _height.text,
-          'age': _age.text,
-          'activity': _activity,
+          'weight_kg': _kg,
+          'height_cm': _cm,
+          'age': int.tryParse(_age.text),
+          'gender': _male ? 'male' : 'female',
+          'activity_level': _activity,
           'goal': _goal,
+          'calories_target': _calories.text,
+          'neck_cm': _neck.text,
+          'waist_cm': _waist.text,
         },
         results: results,
         unitSystem: _imperial ? 'imperial' : 'metric',
@@ -128,12 +184,19 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
             DropdownButton<String>(
               value: _climate,
               items: const [
-                DropdownMenuItem(value: 'Mild', child: Text('Mild')),
+                DropdownMenuItem(value: 'Normal', child: Text('Normal')),
                 DropdownMenuItem(value: 'Hot', child: Text('Hot')),
               ],
               onChanged: (value) => setState(() => _climate = value ?? _climate),
             ),
-          if (widget.type == 'sleep')
+          if (widget.type == 'sleep') ...[
+            TextField(controller: _wakeHour, decoration: const InputDecoration(labelText: 'Wake hour')),
+            TextField(controller: _wakeMinute, decoration: const InputDecoration(labelText: 'Wake minute')),
+            SwitchListTile(
+              value: _wakePm,
+              title: const Text('PM'),
+              onChanged: (value) => setState(() => _wakePm = value),
+            ),
             DropdownButton<String>(
               value: _sleepGoal,
               items: const [
@@ -143,6 +206,7 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
               ],
               onChanged: (value) => setState(() => _sleepGoal = value ?? _sleepGoal),
             ),
+          ],
           if (widget.type == 'ffmi' || widget.type == 'bmi_bodyfat')
             TextField(controller: _bodyFat, decoration: const InputDecoration(labelText: 'Body fat %')),
           if (widget.type == 'bmi_bodyfat') ...[
@@ -172,9 +236,9 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                 }(),
                 'sleep' => () {
                   final value = BodyMath.sleep(
-                    wakeHour: 7,
-                    wakeMinute: 0,
-                    wakeIsPm: false,
+                    wakeHour: int.tryParse(_wakeHour.text) ?? 7,
+                    wakeMinute: int.tryParse(_wakeMinute.text) ?? 0,
+                    wakeIsPm: _wakePm,
                     sleepGoal: _sleepGoal,
                   );
                   return {

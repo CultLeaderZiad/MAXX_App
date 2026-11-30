@@ -1,17 +1,14 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
-import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
+import 'package:maxx/features/focus/presentation/convo_lab_view.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
 
 class FocusScreen extends ConsumerStatefulWidget {
@@ -58,7 +55,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           Expanded(
             child: switch (_tab) {
               'Confidence' => const _ConfidenceTab(),
-              'Convo Lab' => _ConvoTab(initialScenario: widget.scenario),
+              'Convo Lab' => ConvoLabView(initialScenario: widget.scenario),
               'Library' => const _LibraryTab(),
               _ => const _WisdomTab(),
             },
@@ -193,204 +190,6 @@ class _ConfidenceTab extends ConsumerWidget {
               );
             },
           ),
-      ],
-    );
-  }
-}
-
-class _ConvoTab extends ConsumerStatefulWidget {
-  const _ConvoTab({this.initialScenario});
-
-  final String? initialScenario;
-
-  @override
-  ConsumerState<_ConvoTab> createState() => _ConvoTabState();
-}
-
-class _ConvoTabState extends ConsumerState<_ConvoTab> {
-  String _filter = 'all';
-  ScenarioData? _scenario;
-  final _messages = <JsonMap>[];
-  final _input = TextEditingController();
-  final _apiKey = TextEditingController();
-  var _model = 'gemini-2.0-flash';
-  var _sending = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final storedKey = ref.read(keyValueStoreProvider).getString('maxx_convo_api_key');
-    final storedModel = ref.read(keyValueStoreProvider).getString('maxx_convo_model');
-    if (storedKey != null) _apiKey.text = storedKey;
-    if (storedModel != null && storedModel.isNotEmpty) _model = storedModel;
-    if (widget.initialScenario != null) {
-      for (final scenario in convoScenarios) {
-        if (scenario.id == widget.initialScenario) _scenario = scenario;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _input.dispose();
-    _apiKey.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send(String text) async {
-    final scenario = _scenario;
-    if (scenario == null || text.trim().isEmpty) return;
-    final gate = PlanGate(ref.read(authControllerProvider).profile);
-    final blocked = gate.gateMessage('convo_lab');
-    if (blocked != null && !gate.canAccess('convo_lab')) {
-      ref.read(premiumPromptProvider.notifier).show(blocked);
-      return;
-    }
-    setState(() => _sending = true);
-    final history = [
-      for (final message in _messages)
-        {'role': readString(message, 'role'), 'content': readString(message, 'content')},
-    ];
-    setState(() {
-      _messages.add({'role': 'user', 'content': text.trim()});
-    });
-    _input.clear();
-    try {
-      final session = ref.read(authRepositoryProvider).currentSession();
-      final api = BackendApi(token: session?.accessToken);
-      final reply = await api.post('/api/conversation', {
-        'scenario': scenario.id,
-        'messages': history,
-        'user_message': text.trim(),
-        'api_key': _apiKey.text.isEmpty ? null : _apiKey.text,
-        'model': _model,
-      });
-      setState(() {
-        _messages.add({
-          'role': 'assistant',
-          'content': readString(reply, 'reply', fallback: readString(reply, 'message', fallback: 'Let me think about that...')),
-        });
-      });
-    } on BackendException catch (error) {
-      setState(() {
-        _messages.add({'role': 'assistant', 'content': error.message});
-      });
-    } on Exception {
-      setState(() {
-        _messages.add({'role': 'assistant', 'content': 'Let me think about that...'});
-      });
-    }
-    if (mounted) setState(() => _sending = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scenario = _scenario;
-    if (scenario == null) {
-      final visible = convoScenarios.where((item) => _filter == 'all' || item.category == _filter);
-      return ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text('AI ENGINE SETTINGS'),
-          MaxxField(label: 'OPTIONAL GEMINI KEY', controller: _apiKey),
-          const SizedBox(height: 8),
-          DropdownButton<String>(
-            value: _model,
-            items: const [
-              DropdownMenuItem(value: 'gemini-2.0-flash', child: Text('gemini-2.0-flash')),
-              DropdownMenuItem(value: 'gemini-1.5-pro', child: Text('gemini-1.5-pro')),
-            ],
-            onChanged: (value) => setState(() => _model = value ?? _model),
-          ),
-          TextButton(
-            onPressed: () async {
-              final store = ref.read(keyValueStoreProvider);
-              await store.setString('maxx_convo_api_key', _apiKey.text);
-              await store.setString('maxx_convo_model', _model);
-            },
-            child: const Text('SAVE CONFIGURATION'),
-          ),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (final filter in const ['all', 'mentor', 'dating', 'social', 'professional'])
-                GestureDetector(
-                  onTap: () => setState(() => _filter = filter),
-                  child: BadgeChip(label: filter, active: _filter == filter),
-                ),
-            ],
-          ),
-          for (final item in visible)
-            ListTile(
-              title: Text(item.title),
-              subtitle: Text('${item.difficulty} · ${item.plan} · ${item.description}'),
-              onTap: () => setState(() => _scenario = item),
-            ),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        ListTile(
-          title: Text(scenario.title),
-          trailing: IconButton(
-            onPressed: () => setState(() {
-              _scenario = null;
-              _messages.clear();
-            }),
-            icon: const Icon(Icons.close),
-          ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              for (final message in _messages)
-                Align(
-                  alignment: readString(message, 'role') == 'user'
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(10),
-                    color: context.maxx.bgSurface,
-                    child: Text(readString(message, 'content')),
-                  ),
-                ),
-              if (_sending) const LoadingSpinner(),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  decoration: const InputDecoration(hintText: 'Message Agent...'),
-                ),
-              ),
-              IconButton(
-                onPressed: () async {
-                  final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 50);
-                  if (file == null) return;
-                  final bytes = await file.readAsBytes();
-                  await _send('See the attached image.');
-                  if (!mounted) return;
-                  setState(() {
-                    _messages.add({'role': 'user', 'content': base64Encode(bytes).substring(0, 12)});
-                  });
-                },
-                icon: const Icon(Icons.image_outlined),
-              ),
-              IconButton(
-                onPressed: _sending ? null : () => _send(_input.text),
-                icon: const Icon(Icons.send),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

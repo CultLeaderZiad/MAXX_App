@@ -337,6 +337,33 @@ class ContentRepository {
     await client?.from('support_tickets').insert(values);
   }
 
+  /// Live postgres changes. Returns null when Supabase is not configured.
+  RealtimeChannel? listen({
+    required String name,
+    required String table,
+    required PostgresChangeEvent event,
+    required void Function(PostgresChangePayload payload) onChange,
+    PostgresChangeFilter? filter,
+  }) {
+    final current = client;
+    if (current == null) return null;
+    final channel = current.channel(name);
+    channel
+        .onPostgresChanges(
+          event: event,
+          schema: 'public',
+          table: table,
+          filter: filter,
+          callback: onChange,
+        )
+        .subscribe();
+    return channel;
+  }
+
+  void stop(RealtimeChannel channel) {
+    client?.removeChannel(channel);
+  }
+
   Future<List<JsonMap>> adminUsers(String query) {
     const columns =
         'id, full_name, username, email, plan, subscription_status, role, banned, last_active, created_at, xp, power_level';

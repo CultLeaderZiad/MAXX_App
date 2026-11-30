@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
@@ -12,6 +14,7 @@ import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/exercise/domain/youtube_catalog.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SocialScreen extends ConsumerStatefulWidget {
   const SocialScreen({super.key});
@@ -66,14 +69,32 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
   final _text = TextEditingController();
   var _type = 'win';
 
+  var _scope = 'global';
+  String? _image;
+  RealtimeChannel? _channel;
+
   @override
   void initState() {
     super.initState();
     Future<void>.microtask(_load);
+    _channel = ref.read(contentRepositoryProvider).listen(
+      name: 'brotherhood',
+      table: 'community_posts',
+      event: PostgresChangeEvent.insert,
+      onChange: (payload) {
+        final row = asJsonMap(payload.newRecord);
+        if (row != null && readBool(row, 'is_flagged')) return;
+        _load();
+      },
+    );
   }
 
   @override
   void dispose() {
+    final channel = _channel;
+    if (channel != null) {
+      ref.read(contentRepositoryProvider).stop(channel);
+    }
     _text.dispose();
     super.dispose();
   }
@@ -92,6 +113,26 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
     }
     final userId = ref.read(authControllerProvider).userId;
     if (userId == null) return;
+    final token = ref.read(authRepositoryProvider).currentSession()?.accessToken;
+    if (token != null) {
+      try {
+        final verdict = await BackendApi(token: token).post('/api/moderate-post', {
+          'content': content,
+        });
+        final approved = verdict['approved'];
+        if (approved is bool && !approved) {
+          if (!mounted) return;
+          await showMaxxAlert(
+            context,
+            title: 'Blocked',
+            message: readString(verdict, 'reason', fallback: 'Guidelines.'),
+          );
+          return;
+        }
+      } on BackendException {
+        // The feed still posts when the moderator is offline, matching a failed network call.
+      }
+    }
     final anon = 'Alpha_${Random().nextInt(9000) + 1000}';
     await ref.read(contentRepositoryProvider).createPost({
       'user_id': userId,
@@ -100,9 +141,13 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
       'anon_display_name': anon,
       'respect_count': 0,
       'is_flagged': false,
+      'image_url': _image,
     });
     _text.clear();
-    setState(() => _toast = true);
+    setState(() {
+      _toast = true;
+      _image = null;
+    });
     await _load();
   }
 
@@ -112,19 +157,44 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
       children: [
         Row(
           children: [
+            TextButton(
+              onPressed: () {
+                setState(() => _scope = 'global');
+              },
+              child: Text(_scope == 'global' ? 'GLOBAL FEED' : 'global'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _scope = 'brotherhood');
+              },
+              child: Text(_scope == 'brotherhood' ? 'MY BROTHERHOOD' : 'brotherhood'),
+            ),
             TextButton(onPressed: () { setState(() => _oldest = false); _load(); }, child: const Text('Latest')),
             TextButton(onPressed: () { setState(() => _oldest = true); _load(); }, child: const Text('Oldest')),
           ],
         ),
         Expanded(
           child: _posts.isEmpty
-              ? const EmptyState(message: 'No posts yet. Broadcast the first one.')
+              ? EmptyState(
+                  message: _scope == 'global'
+                      ? 'The world is quiet...'
+                      : 'Your fellowship is waiting...',
+                )
               : ListView(
                   children: [
                     for (final post in _posts)
                       ListTile(
-                        title: Text(readString(post, 'anon_display_name', fallback: 'Brother')),
+                        title: Text(
+                          readString(
+                            post,
+                            'anon_display_name',
+                            fallback: 'Brother',
+                          ),
+                        ),
                         subtitle: Text(readString(post, 'content')),
+                        leading: readString(post, 'image_url').isEmpty
+                            ? null
+                            : const Icon(Icons.image),
                         trailing: TextButton(
                           onPressed: () async {
                             final userId = ref.read(authControllerProvider).userId;
@@ -132,7 +202,11 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                             if (userId == null || id.isEmpty) return;
                             final repo = ref.read(contentRepositoryProvider);
                             if (await repo.alreadyRespected(userId, id)) return;
-                            await repo.respect(userId, id, readInt(post, 'respect_count') + 1);
+                            await repo.respect(
+                              userId,
+                              id,
+                              readInt(post, 'respect_count') + 1,
+                            );
                             await _load();
                           },
                           child: Text('Respect ${readInt(post, 'respect_count')}'),
@@ -155,6 +229,18 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                   DropdownMenuItem(value: 'insight', child: Text('insight')),
                 ],
                 onChanged: (value) => setState(() => _type = value ?? 'win'),
+              ),
+              IconButton(
+                onPressed: () async {
+                  final file = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                    imageQuality: 70,
+                  );
+                  if (file == null) return;
+                  final bytes = await file.readAsBytes();
+                  setState(() => _image = 'data:image/jpeg;base64,${base64Encode(bytes)}');
+                },
+                icon: Icon(_image == null ? Icons.image_outlined : Icons.image),
               ),
               IconButton(onPressed: _post, icon: const Icon(Icons.send)),
             ],

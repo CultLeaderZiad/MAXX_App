@@ -373,6 +373,14 @@ const confidenceModules = <ModuleData>[
   ),
 ];
 
+const convoGuidelines = <String>[
+  'Frame Control',
+  'Listening & Calibration',
+  'Openers That Work',
+  'Escalation Ladder',
+  'Professional Communication',
+];
+
 const convoScenarios = <ScenarioData>[
   ScenarioData(id: 'maxx_mentor', title: 'MAXX AI Mentor', difficulty: 'MEDIUM', description: 'Discuss goals, strategies, and mindset.', plan: 'alpha', category: 'mentor'),
   ScenarioData(id: 'porn_avoidance', title: 'Brain Rewire (Stop Porn)', difficulty: 'HARD', description: 'Handle urges and rewire your reward system.', plan: 'grind', category: 'social'),

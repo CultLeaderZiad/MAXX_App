@@ -15,8 +15,10 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _pulse;
+  late final AnimationController _letters;
+  late final AnimationController _float;
 
   @override
   void initState() {
@@ -25,11 +27,21 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..repeat(reverse: true);
+    _letters = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..forward();
+    _float = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..repeat();
   }
 
   @override
   void dispose() {
     _pulse.dispose();
+    _letters.dispose();
+    _float.dispose();
     super.dispose();
   }
 
@@ -48,7 +60,28 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       backgroundColor: colors.bgPrimary,
       body: Stack(
         children: [
-          const _Particles(),
+          AnimatedBuilder(
+            animation: _float,
+            builder: (context, _) {
+              return Stack(
+                children: [
+                  for (var i = 0; i < 6; i++)
+                    Positioned(
+                      left: 24.0 + i * 52,
+                      bottom: 40 + ((_float.value + i / 6) % 1) * 520,
+                      child: Container(
+                        width: 3 + (i % 3),
+                        height: 3 + (i % 3),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFC8A96E),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
           Positioned(
             top: 48,
             right: 8,
@@ -69,14 +102,29 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                     height: 120,
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'MAXX',
-                    style: TextStyle(
-                      fontFamily: 'Cinzel',
-                      fontSize: 72,
-                      color: Color(0xFFC8A96E),
-                      letterSpacing: 8,
-                    ),
+                  AnimatedBuilder(
+                    animation: _letters,
+                    builder: (context, _) {
+                      const chars = ['M', 'A', 'X', 'X'];
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < chars.length; i++)
+                            Opacity(
+                              opacity: ((_letters.value * chars.length) - i)
+                                  .clamp(0, 1),
+                              child: Text(
+                                chars[i],
+                                style: const TextStyle(
+                                  fontFamily: 'Cinzel',
+                                  fontSize: 72,
+                                  color: Color(0xFFC8A96E),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                   Text.rich(
                     TextSpan(
@@ -121,25 +169,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Particles extends StatelessWidget {
-  const _Particles();
-
-  @override
-  Widget build(BuildContext context) {
-    return const IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            radius: 1.2,
-            colors: [Color(0x33C8A96E), Color(0x000A0A0A)],
-          ),
-        ),
-        child: SizedBox.expand(),
       ),
     );
   }
