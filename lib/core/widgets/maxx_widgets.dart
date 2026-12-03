@@ -325,33 +325,6 @@ class CaptainCard extends StatelessWidget {
   }
 }
 
-class TrialBanner extends StatelessWidget {
-  const TrialBanner({required this.daysLeft, required this.plan, super.key});
-
-  final int daysLeft;
-  final String plan;
-
-  @override
-  Widget build(BuildContext context) {
-    if (daysLeft <= 0) return const SizedBox.shrink();
-    final colors = context.maxx;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: colors.bgElevated,
-        borderRadius: BorderRadius.circular(MaxxRadius.md),
-        border: Border.all(color: colors.gold.withValues(alpha: 0.4)),
-      ),
-      child: Text(
-        '$daysLeft days left in your ${plan.toUpperCase()} Trial',
-        style: TextStyle(color: colors.gold, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
 class XpToast extends StatelessWidget {
   const XpToast({required this.amount, super.key});
 

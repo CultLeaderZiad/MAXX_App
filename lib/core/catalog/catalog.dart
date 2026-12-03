@@ -1,3 +1,5 @@
+import 'package:maxx/features/plans/domain/entitlements.dart';
+
 class ChoiceItem {
   const ChoiceItem({required this.key, required this.label, this.detail});
 
@@ -6,24 +8,23 @@ class ChoiceItem {
   final String? detail;
 }
 
+/// Name, tagline and price of a plan. What each plan unlocks lives in
+/// `features/plans/domain/entitlements.dart` (the `Feature` enum).
 class PlanCardData {
   const PlanCardData({
-    required this.key,
-    required this.name,
+    required this.tier,
     required this.tagline,
     required this.price,
-    required this.features,
-    required this.excluded,
     this.popular = false,
   });
 
-  final String key;
-  final String name;
+  final PlanTier tier;
   final String tagline;
   final String price;
-  final List<String> features;
-  final List<String> excluded;
   final bool popular;
+
+  String get key => tier.name;
+  String get name => tier.label;
 }
 
 class ModuleData {
@@ -113,66 +114,20 @@ const activityLevels = ['Sedentary', 'Light', 'Moderate', 'Active', 'Athlete'];
 
 const planCards = <PlanCardData>[
   PlanCardData(
-    key: 'grind',
-    name: 'GRIND',
+    tier: PlanTier.grind,
     tagline: 'Build the base at home',
     price: r'$9.99',
-    features: [
-      'Home workout programs, no gym needed',
-      'Body calculators by weight and goal',
-      'Streak and NoFap tracker',
-      'Daily wisdom drops',
-    ],
-    excluded: ['Confidence modules', 'Full mind library'],
   ),
   PlanCardData(
-    key: 'alpha',
-    name: 'ALPHA',
+    tier: PlanTier.alpha,
     tagline: 'Body and mind, together',
     price: r'$19.99',
     popular: true,
-    features: [
-      'Everything in Grind',
-      'Confidence modules',
-      'Full mind library: books, podcasts, videos',
-      'Supplement guide and stack builder',
-    ],
-    excluded: [],
   ),
   PlanCardData(
-    key: 'sigma',
-    name: 'SIGMA',
-    tagline: 'Everything, first',
+    tier: PlanTier.sigma,
+    tagline: 'Everything unlocked',
     price: r'$34.99',
-    features: [
-      'Everything in Alpha',
-      'All premium programs',
-      'Early access to new programs',
-    ],
-    excluded: [],
-  ),
-];
-
-const protocols = <ChoiceItem>[
-  ChoiceItem(
-    key: 'trial',
-    label: 'Trial',
-    detail: 'Home workouts|Daily wisdom|Streak tracking',
-  ),
-  ChoiceItem(
-    key: 'grind',
-    label: 'Grind',
-    detail: 'All home programs|Body calculators|NoFap tracker',
-  ),
-  ChoiceItem(
-    key: 'alpha',
-    label: 'Alpha',
-    detail: 'Confidence modules|Full mind library|Supplement guide',
-  ),
-  ChoiceItem(
-    key: 'sigma',
-    label: 'Sigma',
-    detail: 'All premium programs|Early access',
   ),
 ];
 

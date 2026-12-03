@@ -9,6 +9,7 @@ import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/home/domain/progress.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -81,10 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final colors = context.maxx;
     final profile = ref.watch(authControllerProvider).profile;
     final rank = rankAt(profile?.xp ?? 0, homeRankTiers);
-    final created = DateTime.tryParse(profile?.createdAt ?? '');
-    final end = DateTime.tryParse(profile?.trialEnd ?? '');
-    final clock = TrialClock.remaining(trialEnd: end, createdAt: created);
-    final daysLeft = trialDaysLeft(trialEnd: end, createdAt: created);
+    final trialing = ref.watch(entitlementProvider).isTrialing;
     if (_loading) {
       return const Scaffold(body: LoadingSpinner());
     }
@@ -106,13 +104,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Text(
               '${profile?.xp ?? 0} XP · streak ${profile?.streakDays ?? 0}d',
             ),
-            const SizedBox(height: 12),
-            Text(
-              '7-DAY TRIAL REMAINING  ${clock.days}d ${clock.hoursLabel}:${clock.minutesLabel}:${clock.secondsLabel}',
-            ),
-            if (daysLeft > 0) ...[
+            const PlanStatusCard(),
+            if (trialing) ...[
               const SizedBox(height: 8),
-              const Text('ALPHA ONBOARDING'),
+              const Text('MAKE THE MOST OF YOUR TRIAL'),
               _link(
                 context,
                 'Complete Body Calculations',
@@ -125,9 +120,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 '/goals',
                 (profile?.goals.length ?? 0) > 0,
               ),
-              _link(context, 'Watch Alpha Library Video', '/library', false),
+              _link(context, 'Open the mind library', '/library', false),
             ],
-            TrialBanner(daysLeft: daysLeft, plan: profile?.plan ?? 'trial'),
             Wrap(
               spacing: 8,
               runSpacing: 8,

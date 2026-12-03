@@ -97,7 +97,9 @@ void main() {
       );
       final profile = await auth.fetchProfile(auth.currentUser()!.id);
       expect(profile?.onboardingCompleted, isFalse);
-      expect(profile?.plan, 'trial');
+      // The trial starts when a plan is picked, not at sign-up.
+      expect(profile?.plan, isNull);
+      expect(profile?.trialEnd, isNull);
     });
 
     test('duplicate sign-up is refused', () async {

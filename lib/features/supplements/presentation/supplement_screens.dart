@@ -12,7 +12,8 @@ import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/core/widgets/media_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
-import 'package:maxx/features/plans/domain/plan_gate.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SupplementsScreen extends ConsumerStatefulWidget {
@@ -203,9 +204,12 @@ class SupplementDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final plan = readString(item, 'required_plan', fallback: 'trial');
-    final gate = PlanGate(ref.watch(authControllerProvider).profile);
-    final allowed = gate.canAccess(plan);
+    final access = ref.watch(entitlementProvider);
+    final needed = PlanTier.required(readString(item, 'required_plan'));
+    final stackTier = needed.includes(Feature.stackBuilder.minimumTier)
+        ? needed
+        : Feature.stackBuilder.minimumTier;
+    final allowed = access.tier?.includes(stackTier) ?? false;
     final colors = context.maxx;
     final category = readString(item, 'category');
     final linkLabel = readString(item, 'link_label');
@@ -251,16 +255,15 @@ class SupplementDetailScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           if (!allowed)
             Text(
-              'Adding this to a stack needs the ${plan.toUpperCase()} plan.',
+              'Building a stack is part of ${stackTier.label}.',
               style: TextStyle(color: colors.red),
             ),
           TextButton(
             onPressed: () {
               if (!allowed) {
-                final message = gate.gateMessage(plan);
-                if (message != null) {
-                  ref.read(premiumPromptProvider.notifier).show(message);
-                }
+                ref
+                    .read(premiumPromptProvider.notifier)
+                    .show(access.upgradeMessage(stackTier));
                 return;
               }
               unawaited(context.push('/stack-builder'));
