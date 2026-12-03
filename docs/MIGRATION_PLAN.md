@@ -293,7 +293,11 @@ Profile, brotherhood, and the auth profile listener subscribe when Supabase is c
 
 ## Parity checklist
 
-Status is functional parity with the TSX file: same actions, validation, and writes. The UI uses the same dark/gold palette, Cinzel, and Inter.
+**Done:** every Expo screen and shared component below has a Dart screen on `flutter-rebuild`. Local actions are covered by `flutter test` goldens. The ember-on-ink theme, native splash, and launcher icons are in. Legacy TS/TSX, npm config, and the Python tree are off this branch (they remain on `main` history before the Flutter merges).
+
+**Remaining:** not built, or not verified on a device. Real billing. One XP ladder. Server-created daily missions. Push notifications. Offline cache. Real account deletion. YouTube fallback chain inside the player. `convo_lab` as a real Alpha gate. Stop writing a rank into `profiles.goals`. iOS binary (no Xcode here). `flutter run` on an emulator (none attached). Live Supabase writes were not executed against production.
+
+Status is functional parity with the TSX file for the actions that screen actually performed. The UI is the ember-on-ink Material 3 theme, Cinzel, and Inter.
 
 | TSX / TS | Dart | Status |
 | --- | --- | --- |
@@ -309,13 +313,13 @@ Status is functional parity with the TSX file: same actions, validation, and wri
 | `frontend/app/weakspots.tsx` | same file | Ported. |
 | `frontend/app/stats.tsx` | same file | Ported. Display-only unit toggle. Stored values stay metric. |
 | `frontend/app/plans.tsx` | `lib/features/plans/presentation/plan_screens.dart` | Ported. |
-| `frontend/app/payment.tsx` | same file | Ported. Mock methods, trial start and end. |
+| `frontend/app/payment.tsx` | same file | Done. Trial start and end. Apple Pay / Stripe / PayPal radios removed (they never charged). |
 | `frontend/app/nofap.tsx` | `RetentionScreen` in the plans file | Ported. |
 | `frontend/app/(tabs)/_layout.tsx` | `lib/features/shell/presentation/main_shell.dart` | Ported. |
 | `frontend/app/(tabs)/index.tsx` | `lib/features/home/presentation/home_screen.dart` | Ported. Ticking trial clock, missions, wisdom, shortcuts. |
 | `frontend/app/(tabs)/train.tsx` | `lib/features/train/presentation/train_screen.dart` | Ported. Five sections, locks, calculators, exercise deep link. |
-| `frontend/app/(tabs)/focus.tsx` | `lib/features/focus/presentation/focus_screen.dart`, `convo_lab_view.dart` | Ported. Wisdom, modules, 28 scenarios, API key gate, greeting, image, simulated voice. |
-| `frontend/app/(tabs)/social.tsx` | `lib/features/social/presentation/social_screen.dart` | Ported. Audit, lessons, scopes, image, respect, moderate-post, insert channel. |
+| `frontend/app/(tabs)/focus.tsx` | `lib/features/focus/presentation/focus_screen.dart`, `convo_lab_view.dart` | Done. Wisdom, modules, 28 scenarios, greeting, image, simulated voice. The user Gemini key gate was removed. |
+| `frontend/app/(tabs)/social.tsx` | `lib/features/social/presentation/social_screen.dart` | Done. Audit, lessons, image, respect, moderate-post, insert channel. The scope toggle was removed because it did not filter. |
 | `frontend/app/(tabs)/profile.tsx` | `lib/features/profile/presentation/profile_screen.dart` | Ported. |
 | `frontend/app/exercise.tsx` | `lib/features/exercise/presentation/exercise_screen.dart` | Ported. |
 | `frontend/app/emergency.tsx` | `lib/features/emergency/presentation/emergency_screen.dart` | Ported. |
@@ -336,7 +340,7 @@ Status is functional parity with the TSX file: same actions, validation, and wri
 | `frontend/context/PlanContext.tsx` | `lib/features/plans/domain/plan_gate.dart` | Ported through the hook the screens call. |
 | `frontend/hooks/usePlan.ts` | `lib/features/plans/domain/plan_gate.dart` | Ported. |
 | `frontend/src/context/ThemeContext.tsx` | `lib/core/state/app_providers.dart` | Ported. |
-| `frontend/src/constants/theme.ts` | `lib/core/theme/maxx_colors.dart` | Ported. |
+| `frontend/src/constants/theme.ts` | `lib/core/theme/maxx_colors.dart`, `maxx_theme.dart` | Done. Replaced by the ember-on-ink ColorScheme. Old hex values are not the live theme. |
 | `frontend/src/constants/mockData.ts` | `lib/core/catalog/catalog.dart` | Ported. |
 | `frontend/lib/api.ts` | `lib/core/network/backend_api.dart` | Ported. |
 | `frontend/src/services/api.ts` | same client | Ported as one client. |
