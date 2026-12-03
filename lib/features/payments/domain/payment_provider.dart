@@ -1,5 +1,5 @@
 /// What the user is buying. Prices are MAXX's own plan prices from
-/// `planCards`; the provider's hosted page shows the amount it charges.
+/// `PlanConfig.offers`; the provider's hosted page shows the amount it charges.
 class CheckoutRequest {
   const CheckoutRequest({required this.planKey, required this.planName});
 

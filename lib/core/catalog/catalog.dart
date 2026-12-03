@@ -1,30 +1,9 @@
-import 'package:maxx/features/plans/domain/entitlements.dart';
-
 class ChoiceItem {
   const ChoiceItem({required this.key, required this.label, this.detail});
 
   final String key;
   final String label;
   final String? detail;
-}
-
-/// Name, tagline and price of a plan. What each plan unlocks lives in
-/// `features/plans/domain/entitlements.dart` (the `Feature` enum).
-class PlanCardData {
-  const PlanCardData({
-    required this.tier,
-    required this.tagline,
-    required this.price,
-    this.popular = false,
-  });
-
-  final PlanTier tier;
-  final String tagline;
-  final String price;
-  final bool popular;
-
-  String get key => tier.name;
-  String get name => tier.label;
 }
 
 class ModuleData {
@@ -111,25 +90,6 @@ const playTypes = <ChoiceItem>[
 ];
 
 const activityLevels = ['Sedentary', 'Light', 'Moderate', 'Active', 'Athlete'];
-
-const planCards = <PlanCardData>[
-  PlanCardData(
-    tier: PlanTier.grind,
-    tagline: 'Build the base at home',
-    price: r'$9.99',
-  ),
-  PlanCardData(
-    tier: PlanTier.alpha,
-    tagline: 'Body and mind, together',
-    price: r'$19.99',
-    popular: true,
-  ),
-  PlanCardData(
-    tier: PlanTier.sigma,
-    tagline: 'Everything unlocked',
-    price: r'$34.99',
-  ),
-];
 
 const supplementGoals = [
   'Jawline',

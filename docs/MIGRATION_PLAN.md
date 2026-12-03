@@ -40,7 +40,7 @@ Tagline on the welcome screen: "Become the man you were built to be." Footer: "D
 | `/goals` | `frontend/app/goals.tsx` | One rank: Beginner, Intermediate, Pro, World Class. Writes `profiles.rank` and `profiles.goals` and AsyncStorage `onboarding_goals`. |
 | `/weakspots` | `frontend/app/weakspots.tsx` | Multi-select weak spots. Writes `profiles.weak_spots` and AsyncStorage `onboarding_weak_spots`. |
 | `/stats` | `frontend/app/stats.tsx` | Height, weight, sleep, activity. Sets `onboarding_completed`. See the unit-toggle bug below. |
-| `/plans` | `frontend/app/plans.tsx` | Grind $9.99, Alpha $19.99, Sigma $34.99. Each says 7 days free. |
+| `/plans` | `frontend/app/plans.tsx` | Grind $9.99, Alpha $19.99, Sigma $34.99 in the Expo app. Flutter: Sigma is $35 (top tier); all prices live in `PlanConfig` (`lib/features/plans/domain/plan_config.dart`). Each says 7 days free. |
 | `/payment` | `frontend/app/payment.tsx` | Mock checkout (Apple Pay / Stripe / PayPal UI only). Writes `plan`, `trial_start`. The Dart port also writes `trial_end` (+7 days) so the countdown the rest of the app reads is real. |
 | `/(tabs)` home | `frontend/app/(tabs)/index.tsx` | Mission control: rank from XP, trial clock, onboarding checklist, four shortcuts, three missions, wisdom card. |
 | `/(tabs)/train` | `frontend/app/(tabs)/train.tsx` | Jaw & Face, Body, Posture, Nutrition, Guides. Programs and exercises from Supabase. Body tab links six calculators. |
@@ -483,7 +483,7 @@ The demo database key moved to `maxx_demo_db_v2`, so demo installs pick up the n
   - The countdown shows on Home, Profile, Settings and the plans page.
   - On expiry the router sends gated pages to checkout.
   - Demo activation is client-side and demo-only. Production must grant access server-side (a `startTrial` function and the payment webhooks); see `docs/PAYMENTS.md`.
-- **Single source of truth.** `lib/features/plans/domain/entitlements.dart` maps feature keys to their minimum tier. SIGMA, the top tier, unlocks everything. ALPHA is marked "most popular" but is the middle tier.
+- **Single source of truth.** `lib/features/plans/domain/entitlements.dart` maps feature keys to their minimum tier. SIGMA, the top tier ($35 / month), unlocks everything. Prices and trial length live in `plan_config.dart`. ALPHA is marked "most popular" but is the middle tier.
 - **Tests.**
   - `test/entitlements_test.dart` covers the feature map, the states, the ALPHA countdown bug, and trial expiry with a fast-forwarded `FakeClock`.
   - `integration_test/trial_flow_test.dart` runs sign-up → pick GRIND → countdown `7d 0h left` → `3d 22h left` → expiry → checkout → demo-activate SIGMA → every gated page unlocked.

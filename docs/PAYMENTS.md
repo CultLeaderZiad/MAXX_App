@@ -28,11 +28,23 @@ Screenshots: `docs/screenshots/12_payment.png` (checkout), `38_trial_ended.png` 
 
 Pages that never need a plan: plans, checkout, settings, support and the SOS page.
 
+### Prices and trial length: one config
+
+`lib/features/plans/domain/plan_config.dart` (`PlanConfig`) holds the trial length and every price. No other file in `lib/` has a price literal.
+
+| Plan | Price | Notes |
+| --- | --- | --- |
+| GRIND | $9.99 / month | Lowest tier |
+| ALPHA | $19.99 / month | Middle tier, marked "most popular" |
+| SIGMA | $35 / month | Top tier, unlocks everything |
+
+Prices are stored in cents (`priceCents: 3500`) and shown without decimals when they are whole (`$35`). They are display prices only: the amount charged is set on the Whop/PayPal/store product, so keep the two in step when a price changes.
+
 ### One place decides who gets what
 
 `lib/features/plans/domain/entitlements.dart`:
 
-- `PlanTier`: `grind < alpha < sigma`. The top tier unlocks everything.
+- `PlanTier`: `grind < alpha < sigma`. SIGMA is the top tier and unlocks everything.
 - `Feature`: each feature key with its label and its minimum tier.
 - `Entitlement.of(profile, now)`: the access state (`none`, `trialing`, `active`, `expired`) and the tier in force. Admins get the top tier.
 
