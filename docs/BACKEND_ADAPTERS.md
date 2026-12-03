@@ -162,7 +162,8 @@ service cloud.firestore {
       allow read: if request.auth.uid == uid || isAdmin();
       allow update: if request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['role', 'banned', 'plan', 'xp']);
+             .hasAny(['role', 'banned', 'plan', 'xp', 'subscription_status',
+                     'trial_start', 'trial_end', 'plan_source']);
       allow create: if request.auth.uid == uid;
       match /{sub=**} { allow read, write: if request.auth.uid == uid; }
     }
@@ -178,7 +179,7 @@ service cloud.firestore {
 }
 ```
 
-`plan` and `xp` are server-owned in these rules. Grant them from Cloud Functions, for example a payment webhook (see `docs/PAYMENTS.md`) and an XP function, so a user cannot edit their own plan.
+`plan`, the trial fields, `subscription_status` and `xp` are server-owned in these rules. Grant them from Cloud Functions so a user cannot edit their own plan or extend their trial: a `startTrial` callable function, the payment webhooks (see `docs/PAYMENTS.md`, "Free trial and plan gating"), and an XP function. Then swap `ProfileSubscriptionRepository` for one that calls `startTrial`.
 
 ### 6. Email codes vs links
 
