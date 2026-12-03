@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,10 +27,12 @@ class _SupplementsScreenState extends ConsumerState<SupplementsScreen> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final rows = await ref.read(contentRepositoryProvider).catalog();
-      if (mounted) setState(() => _items = rows);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final rows = await ref.read(contentRepositoryProvider).catalog();
+        if (mounted) setState(() => _items = rows);
+      }),
+    );
   }
 
   @override
@@ -125,10 +129,12 @@ class SupplementDetailScreen extends ConsumerWidget {
                 }
                 return;
               }
-              showMaxxAlert(
-                context,
-                title: 'Saved locally',
-                message: 'Open the stack builder to persist a protocol.',
+              unawaited(
+                showMaxxAlert(
+                  context,
+                  title: 'Saved locally',
+                  message: 'Open the stack builder to persist a protocol.',
+                ),
               );
             },
           ),
@@ -136,14 +142,16 @@ class SupplementDetailScreen extends ConsumerWidget {
             onPressed: () {
               final link = readString(item, 'buy_link');
               if (link.isEmpty) {
-                showMaxxAlert(
-                  context,
-                  title: 'Coming Soon',
-                  message: 'No buy link yet.',
+                unawaited(
+                  showMaxxAlert(
+                    context,
+                    title: 'Coming Soon',
+                    message: 'No buy link yet.',
+                  ),
                 );
                 return;
               }
-              launchUrl(Uri.parse(link));
+              unawaited(launchUrl(Uri.parse(link)));
             },
             child: const Text('ACQUIRE'),
           ),

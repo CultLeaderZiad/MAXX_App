@@ -29,6 +29,10 @@ part 'app_router.g.dart';
 const _public = {'/', '/login', '/register', '/otp', '/forgot-password'};
 const _onboarding = {'/goals', '/weakspots', '/stats', '/plans', '/payment'};
 
+/// Onboarding steps that make no sense once a profile is complete. Plans and
+/// payment stay reachable: onboarding ends on them and Profile links to them.
+const _onboardingSteps = {'/goals', '/weakspots', '/stats'};
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final refresh = ValueNotifier<int>(0);
@@ -52,7 +56,7 @@ GoRouter appRouter(Ref ref) {
       if (isReset) return null;
       final done = auth.profile?.onboardingCompleted ?? false;
       if (!done && !isOnboarding) return '/goals';
-      if (done && (isPublic || isOnboarding)) return '/home';
+      if (done && (isPublic || _onboardingSteps.contains(path))) return '/home';
       return null;
     },
     routes: [

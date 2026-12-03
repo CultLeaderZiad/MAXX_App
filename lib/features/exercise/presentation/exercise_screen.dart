@@ -39,6 +39,18 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   var _running = false;
   Timer? _timer;
   var _showXp = false;
+  WebViewController? _video;
+
+  /// One controller per screen; building it inside `build` reloaded the
+  /// video on every rebuild.
+  WebViewController _videoController(String videoId) {
+    final existing = _video;
+    if (existing != null) return existing;
+    final controller = WebViewController();
+    unawaited(controller.setJavaScriptMode(JavaScriptMode.unrestricted));
+    unawaited(controller.loadRequest(Uri.parse(youtubeWatchUrl(videoId))));
+    return _video = controller;
+  }
 
   @override
   void dispose() {
@@ -101,9 +113,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             SizedBox(
               height: 220,
               child: WebViewWidget(
-                controller: WebViewController()
-                  ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                  ..loadRequest(Uri.parse(youtubeWatchUrl(videoId))),
+                controller: _videoController(videoId),
               ),
             ),
           if (videoId != null)
@@ -125,7 +135,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                   : 'SET COMPLETE',
               onPressed: () {
                 if (_set >= widget.sets) {
-                  _finish();
+                  unawaited(_finish());
                 } else {
                   setState(() => _set += 1);
                   _startRest();

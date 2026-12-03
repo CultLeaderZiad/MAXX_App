@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
@@ -282,7 +284,7 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                   };
                 }(),
               };
-              _save(result);
+              unawaited(_save(result));
             },
           ),
           if (_summary != null) ...[

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/json_read.dart';
@@ -170,24 +172,26 @@ class _ContentTabState extends ConsumerState<_ContentTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      const tables = [
-        'training_programs',
-        'exercises',
-        'library_videos',
-        'library_books',
-        'supplement_catalog',
-        'wisdom_cards',
-        'looksmaxx_guides',
-        'nutrition_guides',
-      ];
-      for (final table in tables) {
-        _counts[table] = await ref
-            .read(contentRepositoryProvider)
-            .countTable(table);
-      }
-      if (mounted) setState(() {});
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        const tables = [
+          'training_programs',
+          'exercises',
+          'library_videos',
+          'library_books',
+          'supplement_catalog',
+          'wisdom_cards',
+          'looksmaxx_guides',
+          'nutrition_guides',
+        ];
+        for (final table in tables) {
+          _counts[table] = await ref
+              .read(contentRepositoryProvider)
+              .countTable(table);
+        }
+        if (mounted) setState(() {});
+      }),
+    );
   }
 
   @override
@@ -221,20 +225,22 @@ class _SubsTabState extends ConsumerState<_SubsTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final repo = ref.read(contentRepositoryProvider);
-      final total = await repo.countTable('profiles');
-      final trialing = await repo.countTable('profiles', status: 'trialing');
-      final active = await repo.countTable('profiles', status: 'active');
-      final expired = await repo.countTable('profiles', status: 'expired');
-      if (!mounted) return;
-      setState(() {
-        _total = total;
-        _trialing = trialing;
-        _active = active;
-        _expired = expired;
-      });
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final repo = ref.read(contentRepositoryProvider);
+        final total = await repo.countTable('profiles');
+        final trialing = await repo.countTable('profiles', status: 'trialing');
+        final active = await repo.countTable('profiles', status: 'active');
+        final expired = await repo.countTable('profiles', status: 'expired');
+        if (!mounted) return;
+        setState(() {
+          _total = total;
+          _trialing = trialing;
+          _active = active;
+          _expired = expired;
+        });
+      }),
+    );
   }
 
   @override
@@ -263,10 +269,12 @@ class _LogsTabState extends ConsumerState<_LogsTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final rows = await ref.read(contentRepositoryProvider).adminLogs();
-      if (mounted) setState(() => _logs = rows);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final rows = await ref.read(contentRepositoryProvider).adminLogs();
+        if (mounted) setState(() => _logs = rows);
+      }),
+    );
   }
 
   @override

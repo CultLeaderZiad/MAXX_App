@@ -31,6 +31,8 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   riverpod_generator: ^4.0.10
   very_good_analysis: ^10.3.0
 

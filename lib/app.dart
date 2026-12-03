@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/router/app_router.dart';
@@ -19,7 +21,7 @@ class MaxxApp extends ConsumerWidget {
       if (next == null || next.isEmpty) return;
       final host = router.routerDelegate.navigatorKey.currentContext;
       if (host == null) return;
-      showDialog<void>(
+      final dialog = showDialog<void>(
         context: host,
         builder: (context) => AlertDialog(
           backgroundColor: context.maxx.bgSurface,
@@ -31,7 +33,7 @@ class MaxxApp extends ConsumerWidget {
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
-                router.push('/plans');
+                unawaited(router.push('/plans'));
               },
               child: const Text('VIEW PLANS'),
             ),
@@ -41,9 +43,12 @@ class MaxxApp extends ConsumerWidget {
             ),
           ],
         ),
-      ).whenComplete(() {
-        ref.read(premiumPromptProvider.notifier).clear();
-      });
+      );
+      unawaited(
+        dialog.whenComplete(() {
+          ref.read(premiumPromptProvider.notifier).clear();
+        }),
+      );
     });
     return MaterialApp.router(
       title: 'MAXX',
