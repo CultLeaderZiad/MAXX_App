@@ -15,7 +15,7 @@ part 'subscription_repository.g.dart';
 /// starts the trial, and the payment provider's webhook sets an active
 /// plan. See docs/PAYMENTS.md.
 abstract interface class SubscriptionRepository {
-  /// Starts the 7-day free trial of [tier]. Returns an error message or
+  /// Starts the free trial of [tier]. Returns an error message or
   /// `null`. A user gets one trial: if one was already started, it fails.
   Future<String?> startTrial({
     required String userId,
@@ -53,7 +53,7 @@ class ProfileSubscriptionRepository implements SubscriptionRepository {
     final start = now.toUtc();
     return _auth.updateProfile(userId, {
       'plan': tier.name,
-      'subscription_status': 'trialing',
+      'subscription_status': SubscriptionStatus.trialing,
       'trial_start': start.toIso8601String(),
       'trial_end': start.add(trialLength).toIso8601String(),
     });
@@ -72,8 +72,8 @@ class ProfileSubscriptionRepository implements SubscriptionRepository {
     }
     return _auth.updateProfile(userId, {
       'plan': tier.name,
-      'subscription_status': 'active',
-      'plan_source': 'demo',
+      'subscription_status': SubscriptionStatus.active,
+      'plan_source': PlanSource.demo,
       'plan_activated_at': now.toUtc().toIso8601String(),
     });
   }

@@ -1,3 +1,5 @@
+import 'package:maxx/features/plans/domain/entitlements.dart';
+
 class ChoiceItem {
   const ChoiceItem({required this.key, required this.label, this.detail});
 
@@ -19,7 +21,10 @@ class ModuleData {
 
   final int id;
   final String title;
-  final String plan;
+
+  /// Lowest plan for this module. Confidence modules as a whole also need
+  /// `Feature.confidenceModules`.
+  final PlanTier plan;
   final String duration;
   final int xp;
   final String content;
@@ -152,7 +157,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 1,
     title: 'Body Language Blueprint',
-    plan: 'trial',
+    plan: PlanTier.grind,
     duration: '5 min',
     xp: 30,
     content: 'Your body speaks before your mouth opens. Hold eye contact about 3 seconds. Shoulders back, chest open. Slow movement by 20%. Speak from the chest and pause before answering.',
@@ -161,7 +166,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 2,
     title: 'Rejection Mastery',
-    plan: 'trial',
+    plan: PlanTier.grind,
     duration: '5 min',
     xp: 30,
     content: 'Rejection is data, not judgment. The man who approaches and gets rejected has more data than the man who quit after three tries. Rejection means you are in the game.',
@@ -170,7 +175,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 3,
     title: 'Social Dynamics',
-    plan: 'alpha',
+    plan: PlanTier.alpha,
     duration: '6 min',
     xp: 35,
     content: 'Every room has a hierarchy. Enter calmly. Lead by making a decision: suggest the venue. People follow those who move with certainty.',
@@ -180,7 +185,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 4,
     title: 'Scarcity and Value',
-    plan: 'alpha',
+    plan: PlanTier.alpha,
     duration: '5 min',
     xp: 30,
     content: 'Availability kills attraction. Have things you will not cancel: training, reading, work.',
@@ -189,7 +194,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 5,
     title: 'Identity vs Performance',
-    plan: 'alpha',
+    plan: PlanTier.alpha,
     duration: '6 min',
     xp: 35,
     content: 'Most men perform confidence. Real confidence does not need approval and does not need to win every argument.',
@@ -198,7 +203,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 6,
     title: 'Sigma Presence',
-    plan: 'sigma',
+    plan: PlanTier.sigma,
     duration: '7 min',
     xp: 50,
     content: 'Sigma is an operating mode, not a social rank. You do not need the room to recognize you. You are not performing for the room.',
@@ -207,7 +212,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 7,
     title: 'Voice Tonality Mastery',
-    plan: 'grind',
+    plan: PlanTier.grind,
     duration: '5 min',
     xp: 35,
     content: 'Speak from the diaphragm. Drop your pitch at the end of sentences. Slightly slower than conversational speed. Pauses are power.',
@@ -216,7 +221,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 8,
     title: 'Emotional Control Under Pressure',
-    plan: 'grind',
+    plan: PlanTier.grind,
     duration: '6 min',
     xp: 40,
     content: 'Emotions are data, not directives. When provoked: breathe once, think twice, speak once. Do not decide at the peak of emotion.',
@@ -225,7 +230,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 9,
     title: 'Storytelling & Narrative Power',
-    plan: 'alpha',
+    plan: PlanTier.alpha,
     duration: '7 min',
     xp: 45,
     content: 'Facts tell. Stories sell. Structure: setup, tension, resolution. Specific details hit harder than generic nouns.',
@@ -234,7 +239,7 @@ const confidenceModules = <ModuleData>[
   ModuleData(
     id: 10,
     title: 'The Abundance Mindset',
-    plan: 'sigma',
+    plan: PlanTier.sigma,
     duration: '8 min',
     xp: 55,
     content: 'Scarcity says this is the only chance. Abundance says this is one of many. If this does not work, another will.',

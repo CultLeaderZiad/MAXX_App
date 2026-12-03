@@ -10,6 +10,7 @@ import 'package:maxx/features/auth/data/google_auth.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/domain/auth_validation.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
 
 /// Offline [AuthRepository]. Accounts live in the on-device demo database;
 /// every verification code is [DemoAccount.otp]. The session (the user id)
@@ -271,10 +272,10 @@ class DemoAuthRepository implements AuthRepository {
       'full_name': fullName.trim().isEmpty ? 'Brother' : fullName.trim(),
       'phone': phone,
       'date_of_birth': dob,
-      'role': 'user',
+      'role': UserRole.user,
       // No plan yet: the free trial starts when the user picks a plan.
       'plan': null,
-      'subscription_status': 'none',
+      'subscription_status': SubscriptionStatus.none,
       'xp': 0,
       'power_level': 0,
       'level_title': 'Beginner',

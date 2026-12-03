@@ -108,7 +108,7 @@ class Profile {
   final String? playType;
   final String? email;
 
-  bool get isAdmin => role == 'admin';
+  bool get isAdmin => role == UserRole.admin;
 
   String get displayName {
     if (username != null && username!.isNotEmpty) return username!;
@@ -202,4 +202,10 @@ class AuthSnapshot {
       configured: configured,
     );
   }
+}
+
+/// Values of the profile's `role`. Server-owned in production.
+abstract final class UserRole {
+  static const user = 'user';
+  static const admin = 'admin';
 }

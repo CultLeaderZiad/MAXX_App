@@ -61,6 +61,21 @@ enum Feature {
   ];
 }
 
+/// Values of the profile's `subscription_status`. The server owns this
+/// field in production; see docs/PAYMENTS.md.
+abstract final class SubscriptionStatus {
+  static const none = 'none';
+  static const trialing = 'trialing';
+  static const active = 'active';
+  static const expired = 'expired';
+}
+
+/// Values of the profile's `plan_source`.
+abstract final class PlanSource {
+  /// Set by the demo checkout. Never trusted by a real backend.
+  static const demo = 'demo';
+}
+
 enum AccessState {
   /// Signed up but never picked a plan.
   none,
@@ -94,9 +109,9 @@ class Entitlement {
     final trialEnd = DateTime.tryParse(profile?.trialEnd ?? '');
     final status = profile?.subscriptionStatus;
     final AccessState state;
-    if (status == 'expired') {
+    if (status == SubscriptionStatus.expired) {
       state = AccessState.expired;
-    } else if (chosen != null && status == 'active') {
+    } else if (chosen != null && status == SubscriptionStatus.active) {
       state = AccessState.active;
     } else if (chosen != null && trialEnd != null && now.isBefore(trialEnd)) {
       state = AccessState.trialing;
@@ -108,7 +123,7 @@ class Entitlement {
     return Entitlement._(
       state: state,
       chosenTier: chosen,
-      isAdmin: profile?.role == 'admin',
+      isAdmin: profile?.isAdmin ?? false,
       trialEnd: trialEnd,
       now: now,
     );

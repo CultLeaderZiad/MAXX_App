@@ -284,7 +284,7 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
               if (youtube.isEmpty) return;
               unawaited(
                 SharePlus.instance.share(
-                  ShareParams(text: 'https://youtu.be/$youtube'),
+                  ShareParams(text: youtubeWatchUrl(youtube)),
                 ),
               );
             },

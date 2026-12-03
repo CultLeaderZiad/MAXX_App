@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
+import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AdminScreen extends ConsumerStatefulWidget {
@@ -93,14 +95,19 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ),
               trailing: PopupMenuButton<String>(
                 onSelected: (action) => _act(user, action),
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'ban', child: Text('Ban / unban')),
-                  PopupMenuItem(value: 'admin', child: Text('Toggle admin')),
-                  PopupMenuItem(value: 'grind', child: Text('Grant GRIND')),
-                  PopupMenuItem(value: 'alpha', child: Text('Grant ALPHA')),
-                  PopupMenuItem(value: 'sigma', child: Text('Grant SIGMA')),
-                  PopupMenuItem(value: 'expire', child: Text('Expire')),
-                  PopupMenuItem(value: 'email', child: Text('Email')),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 'ban', child: Text('Ban / unban')),
+                  const PopupMenuItem(
+                    value: 'admin',
+                    child: Text('Toggle admin'),
+                  ),
+                  for (final tier in PlanTier.values)
+                    PopupMenuItem(
+                      value: tier.name,
+                      child: Text('Grant ${tier.label}'),
+                    ),
+                  const PopupMenuItem(value: 'expire', child: Text('Expire')),
+                  const PopupMenuItem(value: 'email', child: Text('Email')),
                 ],
               ),
             ),
@@ -127,17 +134,19 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           'target_id': id,
         });
       case 'admin':
-        final next = readString(user, 'role') == 'admin' ? 'user' : 'admin';
+        final next = readString(user, 'role') == UserRole.admin
+            ? UserRole.user
+            : UserRole.admin;
         await repo.adminUpdate(id, {'role': next});
         await repo.adminLog({
           'admin_id': adminId,
-          'action': next == 'admin' ? 'make_admin' : 'revoke_admin',
+          'action': next == UserRole.admin ? 'make_admin' : 'revoke_admin',
           'target_id': id,
         });
-      case 'grind' || 'alpha' || 'sigma':
+      case _ when PlanTier.tryParse(action) != null:
         await repo.adminUpdate(id, {
           'plan': action,
-          'subscription_status': 'active',
+          'subscription_status': SubscriptionStatus.active,
         });
         await repo.notifyUser({
           'user_id': id,
@@ -146,7 +155,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           'body': 'Your plan is now $action.',
         });
       case 'expire':
-        await repo.adminUpdate(id, {'subscription_status': 'expired'});
+        await repo.adminUpdate(id, {
+          'subscription_status': SubscriptionStatus.expired,
+        });
       case 'email':
         final email = readString(user, 'email');
         if (email.isNotEmpty) {
@@ -229,9 +240,18 @@ class _SubsTabState extends ConsumerState<_SubsTab> {
       Future<void>.microtask(() async {
         final repo = ref.read(contentRepositoryProvider);
         final total = await repo.countTable('profiles');
-        final trialing = await repo.countTable('profiles', status: 'trialing');
-        final active = await repo.countTable('profiles', status: 'active');
-        final expired = await repo.countTable('profiles', status: 'expired');
+        final trialing = await repo.countTable(
+          'profiles',
+          status: SubscriptionStatus.trialing,
+        );
+        final active = await repo.countTable(
+          'profiles',
+          status: SubscriptionStatus.active,
+        );
+        final expired = await repo.countTable(
+          'profiles',
+          status: SubscriptionStatus.expired,
+        );
         if (!mounted) return;
         setState(() {
           _total = total;
