@@ -45,8 +45,8 @@ void main() {
     expect(find.text('YOUR DAILY OPTIMAL TARGET'), findsOneWidget);
     await openRoute(tester, '/track');
     expect(find.text('NOFAP STREAK'), findsOneWidget);
-    await tapText(tester, 'Start today');
-    expect(find.text('0 days'), findsOneWidget);
+    await tapText(tester, 'START TODAY');
+    expect(find.text('START OVER'), findsOneWidget);
     await openRoute(tester, '/library');
     expect(find.byType(LockedFeature), findsNothing);
     await tapText(tester, 'READING');
