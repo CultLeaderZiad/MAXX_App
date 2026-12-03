@@ -252,11 +252,16 @@ const _programs = <JsonMap>[
   },
 ];
 
+/// Exercise videos verified with YouTube oEmbed on 2026-12-03.
+/// `home_swap` is the no-equipment version of a gym lift.
 const _exercises = <JsonMap>[
   {
     'id': 'ex-squat',
     'program_id': 'prog-body-1',
     'name': 'Squat',
+    'youtube_id': 'ultWZbUMPL8',
+    'home_swap': 'Backpack squat',
+    'home_swap_youtube_id': 'aclHkVaku9U',
     'sets': 4,
     'rest_seconds': 120,
     'xp_reward': 40,
@@ -267,6 +272,9 @@ const _exercises = <JsonMap>[
     'id': 'ex-deadlift',
     'program_id': 'prog-body-1',
     'name': 'Deadlift',
+    'youtube_id': 'op9kVnSso6Q',
+    'home_swap': 'Single-leg Romanian deadlift',
+    'home_swap_youtube_id': 'I6a_9bumsyM',
     'sets': 3,
     'rest_seconds': 150,
     'xp_reward': 40,
@@ -288,6 +296,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-plank',
     'program_id': 'prog-body-1',
     'name': 'Plank',
+    'youtube_id': 'ASdvN_XEl_c',
     'sets': 3,
     'rest_seconds': 45,
     'xp_reward': 20,
@@ -298,6 +307,9 @@ const _exercises = <JsonMap>[
     'id': 'ex-ohp',
     'program_id': 'prog-body-2',
     'name': 'Overhead Press',
+    'youtube_id': '2yjwXTZQDDI',
+    'home_swap': 'Pike push-up',
+    'home_swap_youtube_id': 'rWnpH-RGdmA',
     'sets': 4,
     'rest_seconds': 90,
     'xp_reward': 35,
@@ -308,6 +320,9 @@ const _exercises = <JsonMap>[
     'id': 'ex-pullup',
     'program_id': 'prog-body-2',
     'name': 'Pull-up',
+    'youtube_id': 'eGo4IYlbE5g',
+    'home_swap': 'Table or bedsheet row',
+    'home_swap_youtube_id': 'OYUxXMGVuuU',
     'sets': 4,
     'rest_seconds': 90,
     'xp_reward': 35,
@@ -329,6 +344,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-wall-angel',
     'program_id': 'prog-posture-1',
     'name': 'Wall Angel',
+    'youtube_id': '7DWlRQ6SrRU',
     'sets': 3,
     'rest_seconds': 30,
     'xp_reward': 15,
@@ -360,6 +376,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-neck-curl',
     'program_id': 'prog-jaw-2',
     'name': 'Neck Curl',
+    'youtube_id': 'sMjiFV0III4',
     'sets': 3,
     'rest_seconds': 60,
     'xp_reward': 25,
@@ -526,6 +543,8 @@ const _mentors = <JsonMap>[
   },
 ];
 
+/// Product pages checked with curl (HTTP 200) on 2026-12-03. No prices:
+/// they change, so the app links to the product page instead.
 const _supplements = <JsonMap>[
   {
     'id': 'sup-1',
@@ -539,7 +558,8 @@ const _supplements = <JsonMap>[
     'category': 'Performance',
     'goal_tags': ['Energy', 'Recovery'],
     'required_plan': 'trial',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/creatine',
+    'link_label': 'Example product: Thorne Creatine',
     'sort_order': 1,
   },
   {
@@ -554,7 +574,8 @@ const _supplements = <JsonMap>[
     'category': 'Hormones',
     'goal_tags': ['Testosterone', 'Energy'],
     'required_plan': 'trial',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/d-1000-vitamin-d-capsule',
+    'link_label': 'Example product: Thorne Vitamin D-1,000',
     'sort_order': 2,
   },
   {
@@ -567,7 +588,8 @@ const _supplements = <JsonMap>[
     'category': 'Sleep',
     'goal_tags': ['Sleep', 'Recovery'],
     'required_plan': 'trial',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/magnesium-bisglycinate',
+    'link_label': 'Example product: Thorne Magnesium Bisglycinate',
     'sort_order': 3,
   },
   {
@@ -580,7 +602,8 @@ const _supplements = <JsonMap>[
     'category': 'Health',
     'goal_tags': ['Skin', 'Recovery', 'Focus'],
     'required_plan': 'grind',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/super-epa',
+    'link_label': 'Example product: Thorne Super EPA',
     'sort_order': 4,
   },
   {
@@ -595,7 +618,8 @@ const _supplements = <JsonMap>[
     'category': 'Hormones',
     'goal_tags': ['Testosterone', 'Skin', 'Sexual Health'],
     'required_plan': 'grind',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/zinc-picolinate',
+    'link_label': 'Example product: Thorne Zinc Picolinate 15 mg',
     'sort_order': 5,
   },
   {
@@ -608,7 +632,8 @@ const _supplements = <JsonMap>[
     'category': 'Focus',
     'goal_tags': ['Focus', 'Energy'],
     'required_plan': 'alpha',
-    'buy_link': '',
+    'buy_link': 'https://www.thorne.com/products/dp/theanine',
+    'link_label': 'Example product: Thorne Theanine (pair with your coffee)',
     'sort_order': 6,
   },
   {
@@ -621,11 +646,14 @@ const _supplements = <JsonMap>[
     'category': 'Jawline',
     'goal_tags': ['Jawline'],
     'required_plan': 'trial',
-    'buy_link': '',
+    'buy_link': 'https://gummastic.gr/en/products/chiosmastiha',
+    'link_label': 'Chios Gum Mastic Growers Association',
     'sort_order': 7,
   },
 ];
 
+/// Book pages (author, publisher or a free public-domain edition) checked
+/// with curl (HTTP 200) on 2026-12-03.
 const _books = <JsonMap>[
   {
     'id': 'book-1',
@@ -639,7 +667,7 @@ const _books = <JsonMap>[
       'Make good habits obvious, attractive, easy and satisfying',
       'Every action is a vote for the person you want to become',
     ],
-    'buy_link': '',
+    'buy_link': 'https://jamesclear.com/atomic-habits',
     'cover_url': '',
     'sort_order': 1,
     'is_active': true,
@@ -656,7 +684,7 @@ const _books = <JsonMap>[
       'Obstacles are the way forward',
       'Do every act as if it were your last',
     ],
-    'buy_link': '',
+    'buy_link': 'https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long',
     'cover_url': '',
     'sort_order': 2,
     'is_active': true,
@@ -673,7 +701,7 @@ const _books = <JsonMap>[
       'Build a “cookie jar” of past wins',
       'Callus your mind through voluntary hardship',
     ],
-    'buy_link': '',
+    'buy_link': 'https://davidgoggins.com/book/',
     'cover_url': '',
     'sort_order': 3,
     'is_active': true,
@@ -688,24 +716,24 @@ const _books = <JsonMap>[
       'Embrace boredom instead of reaching for the phone',
       'Drain the shallows',
     ],
-    'buy_link': '',
+    'buy_link': 'https://calnewport.com/deep-work-rules-for-focused-success-in-a-distracted-world/',
     'cover_url': '',
     'sort_order': 4,
     'is_active': true,
   },
   {
     'id': 'book-5',
-    'title': 'Models',
-    'author': 'Mark Manson',
+    'title': 'The Obstacle Is the Way',
+    'author': 'Ryan Holiday',
     'description':
-        'Attracting women through honesty and becoming a man '
-        'worth being with.',
+        'Stoic lessons on turning setbacks into fuel, with stories of '
+        'people who did exactly that.',
     'key_lessons': [
-      'Non-neediness is attractive',
-      'Be honest about your intentions',
-      'Improve yourself, not your tactics',
+      'Control your perception before you react',
+      'Act with persistence, one step at a time',
+      'Accept what you cannot change and use it',
     ],
-    'buy_link': '',
+    'buy_link': 'https://ryanholiday.net/the-obstacle-is-the-way-book-trailer-book-signings/',
     'cover_url': '',
     'sort_order': 5,
     'is_active': true,
@@ -716,6 +744,7 @@ const _books = <JsonMap>[
 const _videos = <JsonMap>[
   {
     'id': 'video-1',
+    'kind': 'video',
     'title': 'Mewing, the quiet version',
     'creator': 'Dr. Mike Mew',
     'description': "Dr. Mike Mew's beginner guide to correct tongue posture.",
@@ -725,6 +754,7 @@ const _videos = <JsonMap>[
   },
   {
     'id': 'video-2',
+    'kind': 'video',
     'title': 'The perfect push-up',
     'creator': 'Calisthenicmovement',
     'description': 'Hand position, body line and tempo for clean push-ups.',
@@ -734,12 +764,65 @@ const _videos = <JsonMap>[
   },
   {
     'id': 'video-3',
+    'kind': 'video',
     'title': 'Chin tucks for forward head posture',
     'creator': 'PostureFlow',
     'description':
         'How to do chin tucks correctly to fix forward head position.',
     'youtube_id': 'gIBoxQ6AlS0',
     'sort_order': 3,
+    'is_active': true,
+  },
+  {
+    'id': 'podcast-1',
+    'kind': 'podcast',
+    'title': 'Master your sleep',
+    'creator': 'Huberman Lab',
+    'description':
+        'What makes you sleepy or alert, and simple tools for better sleep: '
+        'morning light, caffeine timing, temperature.',
+    'youtube_id': 'nm1TxQj9IsQ',
+    'source_url': 'https://www.hubermanlab.com/episode/master-your-sleep-and-be-more-alert-when-awake',
+    'sort_order': 10,
+    'is_active': true,
+  },
+  {
+    'id': 'podcast-2',
+    'kind': 'podcast',
+    'title': 'Controlling your dopamine',
+    'creator': 'Huberman Lab',
+    'description':
+        'How dopamine drives motivation, why constant cheap rewards flatten '
+        'it, and how to rebuild drive. Useful for a NoFap streak.',
+    'youtube_id': 'QmOF0crdyRU',
+    'source_url': '',
+    'sort_order': 11,
+    'is_active': true,
+  },
+  {
+    'id': 'podcast-3',
+    'kind': 'podcast',
+    'title': 'Deliberate cold exposure',
+    'creator': 'Huberman Lab',
+    'description':
+        'The science of cold showers and ice baths: how long, how cold, and '
+        'what it does for mood and focus.',
+    'youtube_id': 'pq6WHJzOkno',
+    'source_url': '',
+    'sort_order': 12,
+    'is_active': true,
+  },
+  {
+    'id': 'podcast-4',
+    'kind': 'podcast',
+    'title': '"Good"',
+    'creator': 'Jocko Podcast',
+    'description':
+        'Jocko Willink on turning every setback into the next move. Three '
+        'minutes to replay when you want to quit.',
+    'youtube_id': 'IdTMDpizis8',
+    'source_url': 'https://www.jockopodcast.com/',
+    'sort_order': 13,
     'is_active': true,
   },
 ];

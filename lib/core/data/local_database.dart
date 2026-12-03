@@ -37,7 +37,9 @@ class LocalDatabase {
     });
   }
 
-  static const storageKey = 'maxx_demo_db_v1';
+  /// Bump when the seed's content changes so demo installs pick it up
+  /// (demo data is disposable). v2: verified links, podcasts, Track.
+  static const storageKey = 'maxx_demo_db_v2';
 
   final KeyValueStore _store;
   final Map<String, List<JsonMap>> _tables;

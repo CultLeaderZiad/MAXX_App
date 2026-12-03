@@ -92,7 +92,8 @@ void main() {
       ('14_train', '/train', null),
       (
         '15_exercise',
-        '/exercise?id=ex-wall-angel&name=Wall%20Angel&sets=3&rest=30&xp=15',
+        '/exercise?id=ex-squat&name=Squat&sets=4&rest=120&xp=40'
+            '&youtube=ultWZbUMPL8&swap=Backpack%20squat&swapYoutube=aclHkVaku9U',
         null,
       ),
       ('16_calculator', '/calculator?type=calorie', null),
@@ -113,6 +114,7 @@ void main() {
       ('31_change_password', '/settings/change-password', null),
       ('32_support', '/support', null),
       ('33_admin', '/admin', null),
+      ('34_podcast', '/library-video?id=podcast-1', null),
     ]) {
       await shoot(shot);
     }
@@ -123,6 +125,7 @@ void main() {
       ('41_train_dark', '/train', null),
       ('42_focus_dark', '/focus', null),
       ('43_track_dark', '/track', null),
+      ('44_supplements_dark', '/supplements', null),
       ('44_profile_dark', '/profile', null),
       ('45_welcome_dark', '/', null),
     ]) {

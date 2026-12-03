@@ -207,7 +207,7 @@ class _ProgramsState extends ConsumerState<_Programs> {
                 );
                 unawaited(
                   context.push(
-                    '/exercise?id=$id&name=$name&sets=${readInt(exercise, 'sets', fallback: 3)}&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}&xp=${readInt(exercise, 'xp_reward', fallback: 30)}&youtube=${readString(exercise, 'youtube_id')}',
+                    '/exercise?id=$id&name=$name&sets=${readInt(exercise, 'sets', fallback: 3)}&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}&xp=${readInt(exercise, 'xp_reward', fallback: 30)}&youtube=${readString(exercise, 'youtube_id')}&swap=${Uri.encodeComponent(readString(exercise, 'home_swap'))}&swapYoutube=${readString(exercise, 'home_swap_youtube_id')}',
                   ),
                 );
               },
