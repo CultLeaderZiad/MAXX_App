@@ -69,6 +69,18 @@ flutter analyze
 flutter test
 ```
 
+## Run in VS Code
+
+Open the repository root, the folder that contains `pubspec.yaml`. No API key or environment variable is required. Debug and Profile already pass `--dart-define=USE_REMOTE=false`.
+
+1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and run `flutter doctor`. An Android emulator or iOS simulator must be listed.
+2. Install the Dart and Flutter extensions when VS Code offers them (`.vscode/extensions.json`).
+3. From this folder, run `flutter pub get`.
+4. Choose the emulator or simulator in the device picker on the status bar.
+5. Press F5. Use **MAXX (debug)** for a normal session or **MAXX (profile)** for a profile build.
+
+Android is Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20, and minSdk 24. iOS deployment target is 15.0. `ios/Podfile` is in the repo, and `flutter run` installs pods on a Mac. This Linux checkout cannot compile the iOS app.
+
 ## Architecture
 
 ```mermaid
