@@ -91,6 +91,12 @@ void main() {
     await tapText(tester, 'Confidence');
     expect(find.byType(LockedFeature), findsNothing);
 
+    // Checkout follows the plan in the link, and SIGMA costs $35.
+    await openRoute(tester, '/payment?plan=alpha');
+    expect(find.textContaining(r'$19.99 / month'), findsOneWidget);
+    await openRoute(tester, '/payment?plan=sigma');
+    expect(find.textContaining(r'$35 / month'), findsOneWidget);
+
     // Settings: edit profile, support ticket.
     await openRoute(tester, '/settings/edit-profile');
     await typeIntoField(tester, 'FULL NAME', 'QA Recruit');

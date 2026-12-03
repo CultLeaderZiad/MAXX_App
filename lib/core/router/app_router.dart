@@ -131,6 +131,9 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/payment',
         builder: (context, state) => PaymentScreen(
+          // New state per query: /payment?plan=alpha → ?plan=sigma must not
+          // keep the previous selection.
+          key: ValueKey(state.uri.query),
           plan: state.uri.queryParameters['plan'] ?? PlanConfig.popular.name,
           trialEnded: state.uri.queryParameters['expired'] == '1',
         ),

@@ -356,7 +356,7 @@ How the pieces fit:
 | `entitlementProvider` | `plans/presentation/entitlement.dart` | Recomputes access on every profile change or tick. |
 | `SubscriptionRepository` | `plans/data/subscription_repository.dart` | `startTrial` and `activateDemoPlan`. Today they write profile fields; in production a server function and the payment webhooks do. |
 | `FeatureGate` / `LockedFeature` | `plans/presentation/entitlement.dart` | Wraps gated routes and shows a lock card with an Upgrade button instead of a broken page. |
-| `PlanStatusCard` | same | The trial countdown ("4d 13h left") or "ALPHA PLAN ACTIVE", on Home, Profile, Settings and Plans. |
+| `PlanStatusCard` | same | The trial countdown ("4d 13h left"), "ALPHA PLAN ACTIVE" or "ADMIN ACCESS", on Home, Profile, Settings and Plans. |
 | Router redirect | `core/router/app_router.dart` | No active plan → `/plans`, or `/payment?…&expired=1` after a trial. |
 
 The end-to-end test, `integration_test/trial_flow_test.dart`, overrides the clock and walks the whole path:
@@ -398,7 +398,7 @@ Future<void> signInWithDemo(WidgetTester tester) async {
   await launchApp(tester);
   await tapText(tester, 'I ALREADY HAVE AN ACCOUNT');
   await tapText(tester, 'USE DEMO ACCOUNT');
-  expect(find.text('OFFLINE DEMO'), findsOneWidget);
+  expect(find.textContaining('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'SIGN IN');
   expect(find.text('MISSION CONTROL'), findsOneWidget);
 }

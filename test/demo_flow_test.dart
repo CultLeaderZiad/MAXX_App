@@ -16,7 +16,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('OFFLINE DEMO'), findsOneWidget);
+    expect(find.textContaining('OFFLINE DEMO'), findsOneWidget);
     await tester.tap(find.text('USE DEMO ACCOUNT'));
     await tester.pump();
     await tester.ensureVisible(find.text('SIGN IN'));

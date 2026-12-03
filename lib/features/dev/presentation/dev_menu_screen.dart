@@ -53,14 +53,10 @@ class DevMenuScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           CaptainCard(
+            title: 'Debug build only',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'DEBUG BUILD ONLY',
-                  style: TextStyle(color: colors.orange, fontSize: 12),
-                ),
-                const SizedBox(height: 8),
                 Text('App clock: ${format.format(now)}'),
                 Text('Clock offset: ${_describe(offset)}'),
                 Text('Access: ${access.state.name}'),

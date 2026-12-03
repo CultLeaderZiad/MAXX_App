@@ -29,6 +29,8 @@ Date: 3 December 2026. Build: offline demo (`flutter run`, no defines). Automate
 | 8 | The library empty state said "until Supabase has rows" in the offline demo. | Neutral text. | #21 |
 | 9 | The demo account is an admin, so the trial and locks could not be seen with it. | Dev menu **Admin access** switch and **Restart trial**. | #21 |
 | 10 | Price literal `$34.99` for SIGMA in the plan cards. | `PlanConfig`, SIGMA $35. | #19 |
+| 11 | Opening checkout for another plan (`/payment?plan=alpha` then `?plan=sigma`) kept the old selection. | The route gets a new state per query. | #21 |
+| 12 | Admins saw "SIGMA PLAN ACTIVE" while their plan was ALPHA. | The card says "ADMIN ACCESS · Everything unlocked". | #21 |
 
 ## Not covered here
 

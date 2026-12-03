@@ -151,6 +151,8 @@ class PlanStatusCard extends ConsumerWidget {
                 Text(
                   trialing
                       ? '${tier.label} · FREE TRIAL'
+                      : access.isAdmin
+                      ? 'ADMIN ACCESS'
                       : '${tier.label} PLAN ACTIVE',
                   style: TextStyle(
                     color: colors.gold,
@@ -164,7 +166,7 @@ class PlanStatusCard extends ConsumerWidget {
                   trialing
                       ? '${countdownLabel(left)} left'
                       : access.isAdmin
-                      ? 'Admin access: everything unlocked'
+                      ? 'Everything unlocked'
                       : 'Everything in ${tier.label} is unlocked',
                   key: const Key('plan-status-text'),
                   style: TextStyle(

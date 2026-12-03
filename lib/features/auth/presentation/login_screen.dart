@@ -104,11 +104,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           if (!ref.watch(remoteModeProvider)) ...[
             const SizedBox(height: 24),
             CaptainCard(
+              title: 'OFFLINE DEMO',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('OFFLINE DEMO'),
-                  const SizedBox(height: 4),
                   Text(
                     '${DemoAccount.email} · ${DemoAccount.password}',
                     style: TextStyle(color: colors.textSecondary),
