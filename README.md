@@ -64,6 +64,22 @@ Screens never call a backend directly. They read controllers, and controllers ta
 | Quality | `very_good_analysis` (strict), unit, widget and integration tests, GitHub Actions |
 | Platforms | Android (`com.ziad.maxxapp`, min SDK 24). iOS project included (deployment target 15.0), not yet built on a Mac |
 
+## Install on your phone (Android, offline demo)
+
+The demo build runs entirely on the phone: seeded data, local accounts, no server and no keys. It is a design/demo build, not a store release.
+
+1. Get the APK: build it (`flutter build apk --release`, output `build/app/outputs/flutter-apk/app-release.apk`) or download the `app-debug` artifact from the latest green run in the repo's Actions tab. Copy it to the phone (USB, Drive, AirDrop-style share).
+2. On the phone, allow installs from unknown sources for the app you open the file with (Settings → Apps → Special access → Install unknown apps, or accept the prompt).
+3. Open the APK and install. The app id is `com.ziad.maxxapp`.
+4. Turn on airplane mode if you like: it keeps working. Only YouTube thumbnails and external links need a connection.
+
+Sign in as an admin with every screen unlocked (demo only):
+
+- **Create your own:** Sign up with any email (for example `ziad@gmail.com`), password `123456`, verification code `123456`. In demo mode the new account is an admin, all plans are unlocked, the admin console is visible and there is no trial gating.
+- **Or use the seeded account:** `demo@maxx.app` / `MaxxDemo1!`.
+
+These relaxed rules come from one flag, `DemoPolicy` (`lib/core/config/demo_policy.dart`), and apply to the demo backend only. A remote (Supabase) build keeps strict password rules and never auto-grants admin. The release APK is signed with the debug key, so it is for sideloading only and cannot be uploaded to Play as is. Data lives on the phone; uninstalling the app erases it.
+
 ## Run in VS Code
 
 Zero setup: no keys, no Firebase files, no code generation. The app runs offline on demo data.
