@@ -360,43 +360,145 @@ Status is functional parity with the TSX file: same actions, validation, and wri
 | `frontend/src/components/Card.tsx` | Material surfaces | Ported as the card surface those screens use. |
 
 
-## Features we could ADD
+## Analysis
 
-Ranked for Ziad. Nothing in this list is built yet.
+### What exists now
 
-1. **Real billing** (high value, high effort). Replace the mock checkout with StoreKit and Play Billing, or Stripe, and write `subscription_status` from the receipt. The trial countdown and plan gates already read those fields.
-2. **One rank scale** (high value, low effort). Home uses 500/1500/5000 XP and profile uses 1000/3000/6000. Pick one and show it on both screens.
-3. **Persist daily missions** (high value, low effort). The home screen writes `daily_missions` when a row exists. Add a server or Supabase function that creates today's three tasks so a new account is not stuck on the local defaults.
-4. **Push notifications for the trial and the daily mission** (medium value, medium effort). The countdown and mission list are the habit loop. A morning reminder is the missing piece.
-5. **Offline cache of the last training program and wisdom card** (medium value, medium effort). The app is empty without Supabase. A small on-device cache would keep yesterday's workout usable on a bad connection.
-6. **Account deletion that actually deletes** (medium value, medium effort). Settings only signs out. A Supabase edge function should delete the auth user and profile.
-7. **In-app YouTube player with the fallback id list** (lower value, medium effort). Exercise already opens the watch URL in a WebView. Chaining the ids in `youtube_catalog.dart` when embed fails would match the old HTML player more closely.
+`flutter-rebuild` contains only the Flutter app. A search of the tree found no `.ts`, `.tsx`, `.js`, `package.json`, `tsconfig.json`, `app.json`, or `eas.json`. `main` still has the Expo client and the FastAPI service.
 
-## What should be REMOVED
+The theme is Material 3, ember on ink, in `lib/core/theme/maxx_colors.dart` and `lib/core/theme/maxx_theme.dart`. Widgets read `MaxxColors` or the `ColorScheme`. Hex values are not written in widgets. `Colors.transparent` is the only framework constant left, and it means "no fill".
 
-Proposals only. Nothing below was deleted as a product feature.
+| Screen | State |
+| --- | --- |
+| Welcome | Works. Trial CTA, sign-in, theme toggle, signed-in redirect. |
+| Register | Works locally through five steps. `signUp` needs Supabase. |
+| Login | Works. Empty fields are rejected. Banned check runs when a session exists. |
+| OTP | Works. Short codes are rejected. Verify and resend need Supabase. |
+| Forgot / reset password | Works. Empty fields are rejected. The email and the password write need Supabase. |
+| Goals, weak spots, stats | Work locally. Continue writes the profile when a user id exists. Stats unit toggle is display-only. |
+| Plans | Works. Three plan cards. |
+| Payment | Works as a trial start. It writes `plan`, `trial_start`, and `trial_end`. It does not charge a card. |
+| Home | Works. Rank, trial clock, shortcuts, three local missions, wisdom fallback. Mission rows come from Supabase when a row exists. |
+| Train | Works. Five sections, calculator chips, exercise deep link. Program rows need Supabase. |
+| Focus | Works. Wisdom, ten modules, convo lab, library slice. |
+| Convo lab | Works without a user Gemini key. The service is called with the session token. Offline replies come from `convo_script.dart`. |
+| Social | Works. Audit calls `/api/profile-audit` and falls back to a local card. Dating lessons open scenarios. The feed posts when a user id exists. Latest and Oldest reload the query. |
+| Profile | Works for the signed-in fixture. Avatar upload and badge counts need Supabase. |
+| Exercise | Works. Form confirm starts the set timer. YouTube opens only for an id that answered oEmbed. |
+| Emergency | Works. 30s SOS, then breathing and one required physical task. |
+| Calculator | Works. Six formulas, prefill, local result. Saving the row needs Supabase. |
+| Supplements and detail | Work. Catalog rows need Supabase. The detail screen gates on plan and opens a buy link only when the row has one. |
+| Stack builder | Works as a goal filter. The scan calls `/api/supplement-stack` when a token exists, then the catalog. The "genome" wording is theater. |
+| Library | Works. Empty archive message when Supabase has no rows. Book and video routes show "not in the archive" instead of a spinner that never ends. |
+| Favorites | Works. Empty until rows exist. |
+| Support | Works. Empty form is rejected. WhatsApp (`https://wa.me/201557242579`) returned 200 on 2026-12-03. The form inserts `support_tickets` when Supabase is configured. |
+| Settings | Works. Edit profile, password, dark mode, plan, support, sign out. |
+| Admin | Works for `role == admin`. User actions and content counts need Supabase. |
 
-1. **`dev_tst_server.py` and the Python pytest suite** (removed from this branch, still on `main`). They duplicated `backend/server.py` and hardcoded a test password. The FastAPI service on `main` is the API to keep.
-2. **The Expo tree** (`frontend/`, root `package.json`, `tsconfig.json`). Removed from `flutter-rebuild`. It remains on `main` until Ziad says that history is enough.
-3. **Client-supplied Gemini key in Convo Lab.** The server already has `GEMINI_API_KEY`. Asking every member for a key is a broken onboarding step. Recommend dropping the key field and keeping the model choice.
-4. **Two plan gate implementations in the old app** (`hooks/usePlan.ts` and `context/PlanContext.tsx`). The Flutter app keeps only `PlanGate`. Do not bring `PlanContext` back.
-5. **`frontend/src/services/api.ts`.** It duplicated `lib/api.ts` and threw if `EXPO_PUBLIC_BACKEND_URL` was missing. One client is enough.
-6. **Mock payment methods as if they charge.** Keep the trial start, and remove the Apple Pay / Stripe / PayPal radios until a processor exists. They imply a charge the app does not make.
-7. **Face ID row.** It only tells the user to use device settings. Remove it until `local_auth` is actually wired.
-8. **Brotherhood feed scope toggle.** The Expo query never filtered on it. Either filter posts or remove the control.
-9. **Stale status docs** (`HANDOFF_STATUS.md`, `PROJECT_STATUS.md`, `DEEP_AUDIT.md`). They describe Mongo JWT auth that `server.py` no longer uses. They were removed from this branch. Do not copy them forward.
+`GET https://maxx-app.onrender.com/`, `/status`, and `/api/status` returned 200 on 2026-12-03 (`{"status":"online","supabase":"connected"}` on `/api/status`). `POST /api/conversation`, `/api/moderate-post`, `/api/supplement-stack`, and `/api/profile-audit` returned 401 without a bearer token, which is the expected gate, not a missing route. `POST /api/support` returned 422 for an empty body, so the route exists.
+
+### What to ADD
+
+Nothing in this list is built.
+
+1. **Real billing** (high value, high effort). StoreKit, Play Billing, or Stripe, writing `subscription_status` from the receipt. The trial countdown and plan gates already read those fields.
+2. **One rank scale** (high value, low effort). Home uses 500/1500/5000 XP. Profile uses 1000/3000/6000. Pick one and show it on both.
+3. **Persist daily missions** (high value, low effort). Home writes `daily_missions` only when a row already exists. A Supabase function should create today's three tasks.
+4. **Push for the trial and the daily mission** (medium value, medium effort).
+5. **Offline cache of the last program and wisdom card** (medium value, medium effort). Training and wisdom are empty without Supabase.
+6. **Account deletion that deletes** (medium value, medium effort). The fake delete button was removed. Sign out remains. A real delete needs a Supabase function.
+7. **YouTube fallback chain inside the player** (lower value, medium effort). Exercise opens one live watch URL. It does not walk the rest of the id list when an embed fails.
+
+### What to REPLACE
+
+1. **Two XP ladders.** Replace with one scale. See ADD item 2.
+2. **Trial checkout copy that still sounds like a store.** The fake radios are gone. Replace the remaining "7 days free, then a price" plan cards when a processor exists, so the price is not a promise.
+3. **Stack builder "GENOME ANALYZER" and "SCANNING BIOMARKERS".** Replace with a plain "build a stack from these goals". The delay and the medical wording do not match a catalog filter.
+4. **`convo_lab` plan key.** The lock said Alpha only, but `PlanGate` treats unknown keys as level 0, so the lock never appeared for a signed-in profile. The lock was removed. If convo lab should be Alpha, add `convo_lab` to the hierarchy instead of a special case.
+5. **FastAPI on Render.** The client still defaults to `https://maxx-app.onrender.com`. The service code is on `main`, not on this branch. Replace that split when the API should ship beside the Flutter app, or keep `main` as the API archive on purpose.
+6. **Exercise WebView.** Replace with a player that tries the next fallback id. The current WebView is skipped in widget tests because there is no platform implementation.
+7. **Goals overwriting `profiles.goals` with a rank.** Replace with two columns, or stop writing the rank into `goals`.
+
+### What was REMOVED
+
+| Removed | Reason |
+| --- | --- |
+| Expo tree, root `package.json`, `tsconfig.json`, `backend/`, pytest, and the old status docs | Not used by the Flutter app. Still on `main`. Done in `4c4fdfa`. Confirmed again: no TS, TSX, JS, or npm config on this branch. |
+| `cupertino_icons` | No widget referenced `CupertinoIcons`. |
+| Apple Pay, Stripe, and PayPal radios, plus "SSL Encrypted · Secure Payments" | They did not charge. Checkout now only starts the 7-day trial. |
+| Settings "Delete Account" | The alert said the account was erased. The button only signed out. Sign out is still there. |
+| Settings "Face ID / Touch ID" | It only told the user to use device settings. |
+| Settings "Cancel" | It only said billing was a mock. There is no subscription to cancel. |
+| Brotherhood "GLOBAL FEED" / "MY BROTHERHOOD" toggle | `_scope` was never passed to the query. Latest and Oldest still reload. |
+| Convo Lab Gemini key field, the AI Studio link as a requirement, and the Alpha lock screen | The server already has `GEMINI_API_KEY` (`POST /api/conversation` is 401 without a user token, not 404). The lock could not appear for a signed-in profile because `convo_lab` is level 0. Model choice remains. Offline script remains. |
+| Dead YouTube ids | oEmbed returned 404 on 2026-12-03: `zbZwLFBsOiM`, `BaNXMq0fmEo`, `eh2k_AC4EYo`, `GEUF2v-6OUo`, `8p0CPiIMF50`, `k3mqkYDkPsk`, `2MJGi-hZ2to`, `gsNoPYwWX0M`, `nEQQle9GflA`, `kwG2ipFRgFo`, `HSoHeSjovGc`, `zQIr85G3BIg`, `AjxopeAiMrM`. Replacements that returned 200: mewing `3Z_Fp9lGrGY`, jawline `_zI6LtTwrcs`, chin tuck `gIBoxQ6AlS0`. Lists that still had a live id just dropped the dead ones. |
+
+WhatsApp `https://wa.me/201557242579` and `mailto:ziad@softcode.cloud` were left. The WhatsApp URL returned 200.
+
+## Palette
+
+Ember on ink. Defined in `lib/core/theme/maxx_colors.dart` as `MaxxPalette`, then applied as `ColorScheme` (`darkScheme`, `lightScheme`) and `MaxxColors` tokens. `ThemeData` in `maxx_theme.dart` sets the scheme on app bar, navigation, inputs, switches, sliders, dialogs, and sheets.
+
+Dark:
+
+| Role | Hex |
+| --- | --- |
+| Surface / canvas | `#12161C` |
+| Surface container | `#1E2430` |
+| Surface high | `#282F3C` |
+| Input | `#333C4B` |
+| On surface | `#F4F0E6` |
+| On surface variant | `#C9D0D8` |
+| Outline | `#8E98A6` |
+| Outline variant | `#3C4656` |
+| Primary ember | `#F0B429` |
+| On primary | `#1C1406` |
+| Primary container | `#5C3B0E` |
+| Ember highlight | `#FFE1A8` |
+| Secondary steel | `#8FB4C9` |
+| Tertiary pine | `#7DCEA0` |
+| Error clay | `#FFB4AB` |
+| Warning | `#E39A45` |
+
+Light:
+
+| Role | Hex |
+| --- | --- |
+| Surface | `#FBF7F1` |
+| Surface container | `#F3EEE6` |
+| Surface high | `#E8E2D6` |
+| Input | `#DDD6C8` |
+| On surface | `#1C1B19` |
+| On surface variant | `#4E463C` |
+| Outline | `#7E766C` |
+| Outline variant | `#D4CBBE` |
+| Primary | `#8A4B08` |
+| On primary | `#FFFFFF` |
+| Primary container | `#FFDDB3` |
+| Secondary tide | `#1F4B5C` |
+| Tertiary grove | `#1B6B45` |
+| Error | `#BA1A1A` |
+
+The old palette was near-black `#0A0A0A` with champagne `#C8A96E` and muted text `#444444`, which disappeared on the canvas. Splash and adaptive-icon background are now `#12161C`.
+
+Before (old gold on black) is in `docs/theme/before/`. After (ember on ink) is in `docs/theme/after/` and `test/goldens/`.
+
+![Welcome before](theme/before/welcome.png)
+![Welcome after](theme/after/welcome.png)
+![Home before](theme/before/home.png)
+![Home after](theme/after/home.png)
+![Plans before](theme/before/plans.png)
+![Plans after](theme/after/plans.png)
 
 ## Screen verification
 
-No Android emulator and no Xcode on this machine. Each route was opened in a 390×844 widget surface (`flutter test`), its marker text was asserted, and a golden PNG was written to `test/goldens/`. Local actions that do not need Supabase or the API were tapped after the screenshot: empty login, empty register, empty OTP, empty password reset, rank and weak-spot selection, the stats unit toggle, Stripe on checkout, the train Body tab, a confidence module sheet, the Dating IQ list, the exercise set start, the post-SOS checklist, calorie calculate, the Sleep supplement chip, an empty stack scan, the library Watching toggle, empty support, the dark-mode switch, empty password change, and the admin Content tab. Screens whose main write needs a live session (posting, saving a profile, charging a card, loading a library row) open and show their empty or loading state. They were not claimed against a live backend.
-
-Commands that passed on this machine after the move to the repository root: `flutter analyze` (no issues), `flutter test` (53 tests), `flutter build apk --debug` (`build/app/outputs/flutter-apk/app-debug.apk`). iOS was not built.
+No Android emulator and no Xcode on this machine. Each route opens in a 390×844 widget surface. The golden is taken, then a local action runs: empty login, empty register, empty OTP, empty password reset, rank and weak-spot selection, the stats unit toggle, checkout with no payment radios, the train Body tab, a confidence module sheet, the Dating IQ list, the exercise set start, the post-SOS checklist, calorie calculate, the Sleep supplement chip, an empty stack scan, the library Watching toggle, empty support, the dark-mode switch, empty password change, and the admin Content tab. Writes that need a live session were not claimed against production.
 
 ## Open questions for Ziad
 
-1. Is the live API `https://maxx-app.onrender.com` (`frontend/lib/api.ts`) or the Railway host in `HANDOFF_STATUS.md`?
-2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? Today the goals screen overwrites the latter.
+1. `GET https://maxx-app.onrender.com/api/status` returned 200 on 2026-12-03. Should that stay the default `BACKEND_URL`?
+2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? The goals screen still overwrites the latter.
 3. Which XP ladder is real, home (500/1500/5000) or profile (1000/3000/6000)?
-4. Should convo lab keep accepting a user-supplied Gemini key, or only the server `GEMINI_API_KEY`?
-5. The Expo tree is off `flutter-rebuild` and still on `main`. Should `main` stay the Expo archive?
-6. Is `com.ziad.maxxapp` still the store id the Flutter app should ship with, and who holds the release keystore? None is in this repo, and none was created.
+4. Should `convo_lab` be a real Alpha feature in `PlanGate`, or stay open to every signed-in profile?
+5. Should `main` stay the Expo and API archive?
+6. Is `com.ziad.maxxapp` still the store id, and who holds the release keystore? None is in this repo, and none was created.

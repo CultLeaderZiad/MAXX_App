@@ -78,20 +78,34 @@ class LibraryBookScreen extends ConsumerStatefulWidget {
 
 class _LibraryBookScreenState extends ConsumerState<LibraryBookScreen> {
   JsonMap? _book;
+  var _loading = true;
 
   @override
   void initState() {
     super.initState();
     Future<void>.microtask(() async {
       final row = await ref.read(contentRepositoryProvider).book(widget.id);
-      if (mounted) setState(() => _book = row);
+      if (mounted) {
+        setState(() {
+          _book = row;
+          _loading = false;
+        });
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final book = _book;
-    if (book == null) return const MaxxPage(title: 'ARCHIVE DATA', body: LoadingSpinner());
+    if (_loading) {
+      return const MaxxPage(title: 'ARCHIVE DATA', body: LoadingSpinner());
+    }
+    if (book == null) {
+      return const MaxxPage(
+        title: 'ARCHIVE DATA',
+        body: EmptyState(message: 'This book is not in the archive.'),
+      );
+    }
     return MaxxPage(
       title: readString(book, 'title'),
       body: ListView(
@@ -143,20 +157,34 @@ class LibraryVideoScreen extends ConsumerStatefulWidget {
 
 class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
   JsonMap? _video;
+  var _loading = true;
 
   @override
   void initState() {
     super.initState();
     Future<void>.microtask(() async {
       final row = await ref.read(contentRepositoryProvider).video(widget.id);
-      if (mounted) setState(() => _video = row);
+      if (mounted) {
+        setState(() {
+          _video = row;
+          _loading = false;
+        });
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final video = _video;
-    if (video == null) return const MaxxPage(title: 'ARCHIVE FEED', body: LoadingSpinner());
+    if (_loading) {
+      return const MaxxPage(title: 'ARCHIVE FEED', body: LoadingSpinner());
+    }
+    if (video == null) {
+      return const MaxxPage(
+        title: 'ARCHIVE FEED',
+        body: EmptyState(message: 'This video is not in the archive.'),
+      );
+    }
     final youtube = readString(video, 'youtube_id');
     return MaxxPage(
       title: readString(video, 'title'),

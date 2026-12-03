@@ -72,8 +72,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                       child: Container(
                         width: 3 + (i % 3),
                         height: 3 + (i % 3),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFC8A96E),
+                        decoration: BoxDecoration(
+                          color: colors.gold,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -115,10 +115,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                                   .clamp(0, 1),
                               child: Text(
                                 chars[i],
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Cinzel',
                                   fontSize: 72,
-                                  color: Color(0xFFC8A96E),
+                                  color: colors.gold,
                                 ),
                               ),
                             ),

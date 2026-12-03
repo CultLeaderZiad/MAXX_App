@@ -37,7 +37,7 @@ class MaxxButton extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
               color: variant == MaxxButtonVariant.primary
-                  ? const Color(0xFF0A0A0A)
+                  ? colors.onBrand
                   : colors.textPrimary,
             ),
           );

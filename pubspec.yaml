@@ -7,7 +7,6 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
@@ -36,15 +35,15 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/images/icon.png
-  adaptive_icon_background: "#0A0A0A"
+  adaptive_icon_background: "#12161C"
   adaptive_icon_foreground: assets/images/icon.png
   remove_alpha_ios: true
 
 flutter_native_splash:
-  color: "#0A0A0A"
+  color: "#12161C"
   image: assets/images/icon.png
   android_12:
-    color: "#0A0A0A"
+    color: "#12161C"
     image: assets/images/icon.png
 
 flutter:

@@ -1,21 +1,22 @@
 /// Keyword → YouTube ids from `frontend/lib/youtubePlayer.ts`.
+/// Ids checked with YouTube oEmbed on 2026-12-03. Dead ids were dropped.
 const fallbackVideos = <String, List<String>>{
-  'mewing': ['zbZwLFBsOiM', 'BaNXMq0fmEo', 'eh2k_AC4EYo'],
-  'tongue posture': ['zbZwLFBsOiM', 'BaNXMq0fmEo'],
-  'jawline exercise': ['GEUF2v-6OUo', '8p0CPiIMF50'],
-  'chin tuck': ['k3mqkYDkPsk', '2MJGi-hZ2to'],
+  'mewing': ['3Z_Fp9lGrGY', 'Hmf-pR7EryY', 'i28peikiKIE'],
+  'tongue posture': ['3Z_Fp9lGrGY', 'Hmf-pR7EryY'],
+  'jawline exercise': ['_zI6LtTwrcs', '5NAunXqROew'],
+  'chin tuck': ['gIBoxQ6AlS0', '3ctIwvT823s'],
   'push up': ['IODxDxX7oi4', '_l3ySVKYVJ8', 'jWxvty2KROs'],
   'pull up': ['eGo4IYlbE5g', 'poyr8KenUfc', 'XB_7En-zf_M'],
-  'squat': ['ultWZbUMPL8', 'gsNoPYwWX0M', 'nEQQle9GflA'],
+  'squat': ['ultWZbUMPL8'],
   'deadlift': ['op9kVnSso6Q', 'AweC3UaM14o', 'ytGaGIn3SjE'],
   'bench press': ['vcBig73ojpE', 'rT7DgCr-3pg', '4Y2ZdHCOXok'],
-  'bicep curl': ['ykJmrZ5v0Oo', 'in7PaeYlhrM', 'kwG2ipFRgFo'],
+  'bicep curl': ['ykJmrZ5v0Oo', 'in7PaeYlhrM'],
   'plank': ['ASdvN_XEl_c', 'pvIjsG5Svck', 'B296mZDhrP4'],
-  'face pull': ['HSoHeSjovGc', 'rep-qVOkqgk', 'eIq5CB9JfKE'],
+  'face pull': ['rep-qVOkqgk', 'eIq5CB9JfKE'],
   'overhead press': ['2yjwXTZQDDI', '_RlRDWO2jfg', 'QAQ64hK4Xxs'],
   'lateral raise': ['3VcKaXpzqRo', 'XPPfnSEATJA', 'kDqklk1ZESo'],
-  'wall stand': ['RqcOCBb4arc', 'zQIr85G3BIg'],
-  'cold shower': ['pq6WHJzOkno', 'AjxopeAiMrM'],
+  'wall stand': ['RqcOCBb4arc'],
+  'cold shower': ['pq6WHJzOkno'],
 };
 
 String? youtubeIdForExercise(String name) {

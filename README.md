@@ -43,7 +43,7 @@ Feature-first, with `data`, `domain`, and `presentation` under `lib/features/`.
 
 - State: Riverpod (`flutter_riverpod` + `riverpod_annotation`)
 - Routing: `go_router`
-- Theme: Material 3, dark gold palette, adaptive switches and sliders
+- Theme: Material 3 ember-on-ink palette in `lib/core/theme/maxx_colors.dart`
 - App id: `com.ziad.maxxapp` (same id as the Expo app; release signing is not configured)
 - Display name: MAXX
 
@@ -59,14 +59,12 @@ The screen map and the add/remove proposals are in `docs/MIGRATION_PLAN.md`.
 
 ## Screenshots
 
-`flutter test` writes one golden per route under `test/goldens/` (390×844). The same frames are the screen evidence for this rebuild.
+`flutter test` writes one golden per route under `test/goldens/` (390×844). The previous gold-on-black frames are in `docs/theme/before/`. The ember-on-ink frames are in `docs/theme/after/`.
 
-![Welcome](test/goldens/welcome.png)
-![Home](test/goldens/home.png)
-![Train](test/goldens/train.png)
-![Social](test/goldens/social.png)
-![Plans](test/goldens/plans.png)
-![Calculator](test/goldens/calculator.png)
+![Welcome before](docs/theme/before/welcome.png)
+![Welcome after](docs/theme/after/welcome.png)
+![Home after](docs/theme/after/home.png)
+![Plans after](docs/theme/after/plans.png)
 
 ## Icons and splash
 

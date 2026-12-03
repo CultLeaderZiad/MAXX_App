@@ -76,8 +76,6 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
   var _toast = false;
   final _text = TextEditingController();
   var _type = 'win';
-
-  var _scope = 'global';
   String? _image;
   RealtimeChannel? _channel;
   ContentRepository? _repo;
@@ -170,16 +168,6 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
           child: Row(
             children: [
               TextButton(
-                onPressed: () => setState(() => _scope = 'global'),
-                child: Text(_scope == 'global' ? 'GLOBAL FEED' : 'global'),
-              ),
-              TextButton(
-                onPressed: () => setState(() => _scope = 'brotherhood'),
-                child: Text(
-                  _scope == 'brotherhood' ? 'MY BROTHERHOOD' : 'brotherhood',
-                ),
-              ),
-              TextButton(
                 onPressed: () {
                   setState(() => _oldest = false);
                   _load();
@@ -198,11 +186,7 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
         ),
         Expanded(
           child: _posts.isEmpty
-              ? EmptyState(
-                  message: _scope == 'global'
-                      ? 'The world is quiet...'
-                      : 'Your fellowship is waiting...',
-                )
+              ? const EmptyState(message: 'The feed is empty.')
               : ListView(
                   children: [
                     for (final post in _posts)

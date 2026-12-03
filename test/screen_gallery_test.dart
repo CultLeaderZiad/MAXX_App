@@ -76,7 +76,7 @@ void main() {
       'payment',
       const PaymentScreen(plan: 'alpha', price: r'$19.99'),
       find.text('Checkout'),
-      action: _tapStripe,
+      action: _assertHonestTrial,
     ),
     _Shot('retention', const RetentionScreen(), find.text('Retention Protocol')),
     _Shot('home', const HomeScreen(), find.text('MISSION CONTROL'), auth: _signedIn),
@@ -268,10 +268,13 @@ Future<void> _tapHeightUnit(WidgetTester tester) async {
   expect(find.textContaining('ft'), findsWidgets);
 }
 
-Future<void> _tapStripe(WidgetTester tester) async {
-  await tester.tap(find.text('Stripe'));
+Future<void> _assertHonestTrial(WidgetTester tester) async {
   await tester.pump();
-  expect(find.text('Stripe'), findsOneWidget);
+  expect(find.text('Apple Pay'), findsNothing);
+  expect(find.text('Stripe'), findsNothing);
+  expect(find.text('PayPal'), findsNothing);
+  expect(find.text('START MY 7 FREE DAYS'), findsOneWidget);
+  expect(find.textContaining('Nothing is charged'), findsOneWidget);
 }
 
 Future<void> _tapBodyTab(WidgetTester tester) async {

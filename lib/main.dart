@@ -5,6 +5,7 @@ import 'package:maxx/app.dart';
 import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/storage/prefs_store.dart';
+import 'package:maxx/core/theme/maxx_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,12 +22,12 @@ Future<void> main() async {
     client = Supabase.instance.client;
   }
   ErrorWidget.builder = (details) {
-    return const Material(
-      color: Color(0xFF0A0A0A),
+    return Material(
+      color: MaxxColors.dark.bgPrimary,
       child: Center(
         child: Text(
           'MAXX hit an unexpected error.',
-          style: TextStyle(color: Color(0xFFC8A96E)),
+          style: TextStyle(color: MaxxColors.dark.gold),
         ),
       ),
     );

@@ -89,7 +89,6 @@ class PaymentScreen extends ConsumerStatefulWidget {
 }
 
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
-  var _method = 'apple_pay';
   var _loading = false;
 
   Future<void> _start() async {
@@ -126,29 +125,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           Text('Selected Plan  ${widget.plan.toUpperCase()}  ${widget.price}'),
           const SizedBox(height: 8),
           const Text(
-            '7-Day Free Trial. No card is charged in this build. Billing starts after 7 days once a real processor is connected.',
+            '7-day free trial. Nothing is charged. A real subscription is not connected yet.',
           ),
-          const SizedBox(height: 16),
-          const Text('PAYMENT METHOD'),
-          RadioGroup<String>(
-            onChanged: (value) => setState(() => _method = value ?? _method),
-            groupValue: _method,
-            child: Column(
-              children: [
-                for (final method in const [
-                  ('apple_pay', 'Apple Pay', 'Recommended'),
-                  ('stripe', 'Stripe', ''),
-                  ('paypal', 'PayPal', ''),
-                ])
-                  RadioListTile<String>(
-                    value: method.$1,
-                    title: Text(method.$2),
-                    subtitle: method.$3.isEmpty ? null : Text(method.$3),
-                  ),
-              ],
-            ),
-          ),
-          const Text('SSL Encrypted · Secure Payments · Cancel Anytime'),
           const SizedBox(height: 16),
           MaxxButton(
             title: _loading ? 'ACTIVATING...' : 'START MY 7 FREE DAYS',
@@ -157,7 +135,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'By clicking Start Trial, you agree to the Terms of Service. Selected method $_method is recorded only in the UI.',
+            'Starting the trial writes the plan and a 7-day end date on your profile.',
             style: TextStyle(color: colors.textMuted, fontSize: 12),
           ),
         ],

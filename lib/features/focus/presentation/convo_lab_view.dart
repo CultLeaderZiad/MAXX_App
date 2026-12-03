@@ -14,7 +14,6 @@ import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/focus/domain/convo_script.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class ConvoLabView extends ConsumerStatefulWidget {
   const ConvoLabView({this.initialScenario, super.key});
@@ -28,11 +27,8 @@ class ConvoLabView extends ConsumerStatefulWidget {
 class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
   String _filter = 'all';
   ScenarioData? _scenario;
-  ScenarioData? _pending;
   final _messages = <JsonMap>[];
   final _input = TextEditingController();
-  final _apiKey = TextEditingController();
-  var _savedKey = '';
   var _model = 'gemini-2.0-flash';
   var _sending = false;
   var _recording = false;
@@ -44,10 +40,7 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
   void initState() {
     super.initState();
     final store = ref.read(keyValueStoreProvider);
-    final storedKey = store.getString('maxx_convo_api_key') ?? '';
     final storedModel = store.getString('maxx_convo_model');
-    _savedKey = storedKey;
-    _apiKey.text = storedKey;
     if (storedModel != null &&
         storedModel.isNotEmpty &&
         storedModel != 'gemini-1.5-flash') {
@@ -59,7 +52,6 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
   void dispose() {
     _recordTimer?.cancel();
     _input.dispose();
-    _apiKey.dispose();
     super.dispose();
   }
 
@@ -106,7 +98,6 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
             },
         ],
         'user_message': userMessage,
-        'api_key': _savedKey.isEmpty ? null : _savedKey,
         'image_base64': imageBase64,
         'model': _model,
       });
@@ -170,16 +161,8 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
     });
   }
 
-  Future<void> _saveKey() async {
-    final store = ref.read(keyValueStoreProvider);
-    await store.setString('maxx_convo_api_key', _apiKey.text);
-    await store.setString('maxx_convo_model', _model);
-    final pending = _pending;
-    setState(() {
-      _savedKey = _apiKey.text;
-      _pending = null;
-    });
-    if (pending != null) await _enter(pending);
+  Future<void> _saveModel() async {
+    await ref.read(keyValueStoreProvider).setString('maxx_convo_model', _model);
   }
 
   @override
@@ -191,46 +174,10 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
       for (final scenario in convoScenarios) {
         if (scenario.id == widget.initialScenario && gate.canAccess(scenario.plan)) {
           _enteredInitial = true;
-          if (_savedKey.isNotEmpty) {
-            Future<void>.microtask(() => _enter(scenario));
-          }
+          Future<void>.microtask(() => _enter(scenario));
         }
       }
       _enteredInitial = true;
-    }
-    if (!gate.canAccess('convo_lab')) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.lock_outline, color: context.maxx.gold, size: 48),
-              const SizedBox(height: 20),
-              const Text(
-                'ALPHA ACCESS REQUIRED',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'Cinzel', fontSize: 20),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'The Convo Lab AI Simulator is available exclusively for Alpha and Sigma members. Upgrade your plan to unlock 22+ conversation scenarios, AI coaching, and real-time practice.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              MaxxButton(
-                title: 'UPGRADE NOW',
-                onPressed: () {
-                  final message = gate.gateMessage('convo_lab');
-                  if (message != null) {
-                    ref.read(premiumPromptProvider.notifier).show(message);
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      );
     }
     final scenario = _scenario;
     if (scenario == null) {
@@ -281,11 +228,6 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
                     if (message != null) {
                       ref.read(premiumPromptProvider.notifier).show(message);
                     }
-                    return;
-                  }
-                  if (_savedKey.isEmpty) {
-                    setState(() => _pending = item);
-                    _showSettings(context);
                     return;
                   }
                   _enter(item);
@@ -413,19 +355,7 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'MAXX Convo Lab uses the Google Gemini API to power real-time AI simulations. You need your own API key to continue.',
-              ),
-              TextButton(
-                onPressed: () => launchUrl(
-                  Uri.parse('https://aistudio.google.com/app/apikey'),
-                ),
-                child: const Text('Get Free Gemini API Key'),
-              ),
-              MaxxField(
-                label: 'API KEY',
-                controller: _apiKey,
-                obscure: true,
-                hint: 'Enter your Gemini Key...',
+                'Practice runs on the MAXX service. If it is offline, the built-in script answers.',
               ),
               const SizedBox(height: 8),
               const Text('MODEL SELECTION'),
@@ -447,10 +377,13 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
                   ],
                 ),
               ),
-              MaxxButton(title: 'SAVE CONFIGURATION', onPressed: () {
-                Navigator.pop(context);
-                _saveKey();
-              }),
+              MaxxButton(
+                title: 'SAVE CONFIGURATION',
+                onPressed: () {
+                  Navigator.pop(context);
+                  _saveModel();
+                },
+              ),
             ],
           ),
         );

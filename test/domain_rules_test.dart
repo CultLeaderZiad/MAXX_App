@@ -92,7 +92,7 @@ void main() {
   });
 
   test('youtube lookup and keyword filter follow the Expo tables', () {
-    expect(youtubeIdForExercise('Mewing Fundamentals'), 'zbZwLFBsOiM');
+    expect(youtubeIdForExercise('Mewing Fundamentals'), '3Z_Fp9lGrGY');
     expect(youtubeIdForExercise('Push ups'), 'IODxDxX7oi4');
     expect(containsBlockedKeyword('this is spam'), isTrue);
     expect(containsBlockedKeyword('jaw training log'), isFalse);
