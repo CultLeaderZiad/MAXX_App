@@ -195,7 +195,7 @@ const supplementCategories = [
   'Recovery',
   'Skin',
   'Jaw',
-  'General',
+  'Energy',
 ];
 
 const foodsToAvoid = [

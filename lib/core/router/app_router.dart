@@ -155,6 +155,8 @@ GoRouter appRouter(Ref ref) {
           rest: int.tryParse(state.uri.queryParameters['rest'] ?? '') ?? 30,
           xp: int.tryParse(state.uri.queryParameters['xp'] ?? '') ?? 30,
           youtubeId: state.uri.queryParameters['youtube'],
+          homeSwap: state.uri.queryParameters['swap'],
+          homeSwapYoutubeId: state.uri.queryParameters['swapYoutube'],
         ),
       ),
       GoRoute(

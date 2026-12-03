@@ -20,9 +20,10 @@ All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screens
 - **Onboarding**: 5-step sign-up with validation, email code, goals, weak spots and body stats.
 - **Mission control**: daily missions with XP, streaks, a rank ladder and a trial countdown.
 - **Train**: jaw, body and posture programs with set and rest timers, form videos, and six body calculators (calories, hydration, sleep, FFMI, BMI and body fat, macros).
-- **Mind**: daily wisdom, confidence modules, and a library of books and videos.
+- **Mind**: daily wisdom, confidence modules, and a library of books, videos and podcasts. Every link was checked before it went in (`tool/verify_links.sh`).
 - **Track**: NoFap streak with milestones and an SOS screen for urges, training streak, rank and badges.
-- **Supplements**: catalog with plan gating and a stack builder.
+- **Supplements**: clean cards with a visual, a one-line explanation and a **View product** link (no prices, since they change), plus a stack builder.
+- **Home training**: every exercise has a form video that loads only when tapped, and gym lifts show a no-equipment swap (backpack squat, pike push-up, table row, single-leg RDL) with its own video.
 - **Plans and checkout**: one payment-provider interface with Whop and PayPal hosted-checkout slots ("Not connected" until links are configured) and a clearly labelled demo checkout. See [`docs/PAYMENTS.md`](docs/PAYMENTS.md).
 - **Favorites**: save books, videos and exercises to a wishlist.
 - **Account**: profile with avatar, edit profile, change password, light and dark theme, support form, and an admin console for users, content and logs.

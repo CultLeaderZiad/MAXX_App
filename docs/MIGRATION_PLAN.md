@@ -451,3 +451,25 @@ Paths are relative to `frontend/` (Expo) and `lib/features/` (Dart). The full fi
 | Plan features "AI Face Coach", "Profile audit", "Convo simulator", "Brotherhood feed", "1-on-1 session" | Not built; plans now list only features that exist. | PR 7 (#12) |
 | Support FAQs about face data and the AI engine | Described features that do not exist. | PR 7 (#12) |
 | Checkout: Apple Pay / Stripe / PayPal radio buttons and "SSL Encrypted · Secure Payments" copy | None of them was connected: the choice was recorded only in the UI and the trial started anyway. Replaced by a `PaymentProvider` interface with Whop and PayPal hosted-checkout slots that say "Not connected" until links are configured, plus a clearly labelled demo checkout. See `docs/PAYMENTS.md`. | PR 9 (#14) |
+| `fallbackVideos` ids that no longer resolve: zbZwLFBsOiM, BaNXMq0fmEo, eh2k_AC4EYo (mewing), GEUF2v-6OUo, 8p0CPiIMF50 (jawline), k3mqkYDkPsk, 2MJGi-hZ2to (chin tuck), gsNoPYwWX0M, nEQQle9GflA (squat), kwG2ipFRgFo (curl), HSoHeSjovGc (face pull), zQIr85G3BIg (wall stand), AjxopeAiMrM (cold shower) | YouTube oEmbed returned an error on 2026-12-03 (deleted, private or not embeddable). Replaced by verified ids where one existed; the "jawline exercise" key was dropped. | PR 10 (#15) |
+| `containsBlockedKeyword` (post keyword filter) | Only the removed community feed used it. | PR 10 (#15) |
+| Book "Models" (Mark Manson) | Dating advice, off-concept after the social features were removed. Replaced by "The Obstacle Is the Way" (Ryan Holiday). | PR 10 (#15) |
+| Supplement "Coming Soon / No buy link yet" alert, "MAXX PHARMA" label, "ACQUIRE" and "+ ADD TO BIO-STACK" buttons | Every supplement now has a checked product page behind **View product**; the add button only showed "Saved locally" without saving. Replaced by "Add to a stack", which opens the stack builder. | PR 10 (#15) |
+| Supplement filter chip "General" | No supplement matched it, and the other chips only matched the category field, so Testosterone, Recovery and Skin always showed nothing. Chips now match category or goal tags; "General" became "Energy". | PR 10 (#15) |
+| Video page "Playback Notice — if embed fails, open YouTube." | Replaced by a thumbnail with a play button that opens YouTube. | PR 10 (#15) |
+
+## Content links (December 2026)
+
+Every external link in the demo content was checked on 2026-12-03 with `tool/verify_links.sh`: web pages must answer HTTP 200, and YouTube ids must resolve through YouTube oEmbed. The last run reported `14 urls, 42 videos, 0 failed`. The script needs network, so it is not part of CI; run it whenever content changes.
+
+| Content | Links |
+| --- | --- |
+| Exercises | All but "Hard Chewing" have a form video. No reliable chewing video was found, so that screen says so instead of linking to something weak. Squat, Deadlift, Overhead Press and Pull-up have a home swap with its own video: backpack squat, single-leg Romanian deadlift, pike push-up, table or bedsheet row. |
+| Videos | 3 (mewing, push-up, chin tuck). |
+| Podcasts | 4, new: Huberman Lab on sleep, dopamine and cold exposure, and Jocko Podcast "Good". Each has a YouTube link, plus an episode page where one exists. Stored in `library_videos` with `kind: 'podcast'` (Supabase or Firebase need that column/field; rows without it count as videos). |
+| Books | Author or publisher pages; Meditations links to the free Standard Ebooks edition. |
+| Supplements | Example product pages: Thorne for creatine, vitamin D, magnesium, omega-3, zinc and theanine, and the Chios Gum Mastic Growers Association for mastic gum. **No prices**: they change, so the card says to check the product page. Visuals are designed placeholders by category; an `image_url` field shows a real photo if the backend provides one. |
+
+Videos load only when the user taps play: a thumbnail (or a designed placeholder when offline) shows first, so screens open fast and no web view is built for people who skip the video.
+
+The demo database key moved to `maxx_demo_db_v2`, so demo installs pick up the new content.

@@ -101,10 +101,10 @@ void main() {
     );
   });
 
-  test('youtube lookup and keyword filter follow the Expo tables', () {
-    expect(youtubeIdForExercise('Mewing Fundamentals'), 'zbZwLFBsOiM');
+  test('youtube lookup uses the verified table', () {
+    expect(youtubeIdForExercise('Mewing Fundamentals'), '3Z_Fp9lGrGY');
     expect(youtubeIdForExercise('Push ups'), 'IODxDxX7oi4');
-    expect(containsBlockedKeyword('this is spam'), isTrue);
-    expect(containsBlockedKeyword('jaw training log'), isFalse);
+    expect(youtubeIdForExercise('Wall Angel'), '7DWlRQ6SrRU');
+    expect(youtubeIdForExercise('Hard Chewing'), isNull);
   });
 }

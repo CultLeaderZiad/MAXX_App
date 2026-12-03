@@ -5,11 +5,33 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
+import 'package:maxx/core/widgets/media_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/exercise/domain/youtube_catalog.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+enum LibraryTab {
+  reading('READING'),
+  watching('WATCHING'),
+  listening('PODCASTS');
+
+  const LibraryTab(this.label);
+
+  final String label;
+}
+
+/// Splits `library_videos` rows into videos and podcasts by their `kind`
+/// column (rows without one count as videos).
+List<JsonMap> libraryItemsFor(LibraryTab tab, List<JsonMap> rows) {
+  if (tab == LibraryTab.reading) return rows;
+  final wanted = tab == LibraryTab.listening ? 'podcast' : 'video';
+  return [
+    for (final row in rows)
+      if (readString(row, 'kind', fallback: 'video') == wanted) row,
+  ];
+}
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -19,8 +41,10 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  var _reading = true;
+  LibraryTab _tab = LibraryTab.reading;
   List<JsonMap> _items = const [];
+
+  bool get _reading => _tab == LibraryTab.reading;
 
   @override
   void initState() {
@@ -32,7 +56,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final repo = ref.read(contentRepositoryProvider);
     final rows = _reading
         ? await repo.activeBooks()
-        : await repo.activeVideos();
+        : libraryItemsFor(_tab, await repo.activeVideos());
     if (mounted) setState(() => _items = rows);
   }
 
@@ -42,23 +66,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       title: 'THE LIBRARY',
       body: Column(
         children: [
-          Row(
-            children: [
-              TextButton(
-                onPressed: () {
-                  setState(() => _reading = true);
-                  unawaited(_load());
-                },
-                child: const Text('READING'),
-              ),
-              TextButton(
-                onPressed: () {
-                  setState(() => _reading = false);
-                  unawaited(_load());
-                },
-                child: const Text('WATCHING'),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Wrap(
+              spacing: 6,
+              children: [
+                for (final tab in LibraryTab.values)
+                  GestureDetector(
+                    onTap: () {
+                      setState(() => _tab = tab);
+                      unawaited(_load());
+                    },
+                    child: BadgeChip(label: tab.label, active: _tab == tab),
+                  ),
+              ],
+            ),
           ),
           Expanded(
             child: _items.isEmpty
@@ -69,6 +91,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     children: [
                       for (final item in _items)
                         ListTile(
+                          leading: _reading
+                              ? const Icon(Icons.menu_book_outlined)
+                              : CoverArt(
+                                  icon: _tab == LibraryTab.listening
+                                      ? Icons.headphones_outlined
+                                      : Icons.play_circle_outline,
+                                  imageUrl: youtubeThumb(
+                                    readString(item, 'youtube_id'),
+                                  ),
+                                  height: 48,
+                                  width: 72,
+                                ),
                           title: Text(readString(item, 'title')),
                           subtitle: Text(
                             readString(item, _reading ? 'author' : 'creator'),
@@ -193,26 +227,53 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
       return const MaxxPage(title: 'ARCHIVE FEED', body: LoadingSpinner());
     }
     final youtube = readString(video, 'youtube_id');
+    final source = readString(video, 'source_url');
+    final podcast = readString(video, 'kind') == 'podcast';
     return MaxxPage(
       title: readString(video, 'title'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (youtube.isNotEmpty)
-            Image.network(
-              youtubeThumb(youtube),
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            GestureDetector(
+              onTap: () => launchUrl(
+                Uri.parse(youtubeWatchUrl(youtube)),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: CoverArt(
+                icon: podcast
+                    ? Icons.headphones_outlined
+                    : Icons.play_circle_outline,
+                label: podcast ? 'Podcast' : 'Video',
+                imageUrl: youtubeThumb(youtube),
+                height: 200,
+                overlay: const PlayBadge(),
+              ),
             ),
-          Text(readString(video, 'description')),
-          const Text('Playback Notice — if embed fails, open YouTube.'),
-          TextButton(
-            onPressed: () {
-              if (youtube.isNotEmpty) {
-                unawaited(launchUrl(Uri.parse(youtubeWatchUrl(youtube))));
-              }
-            },
-            child: const Text('WATCH ON YOUTUBE'),
+          const SizedBox(height: 12),
+          Text(
+            readString(video, 'creator'),
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
+          const SizedBox(height: 4),
+          Text(readString(video, 'description')),
+          const SizedBox(height: 12),
+          if (youtube.isNotEmpty)
+            MaxxButton(
+              title: 'WATCH ON YOUTUBE',
+              onPressed: () => launchUrl(
+                Uri.parse(youtubeWatchUrl(youtube)),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
+          if (source.startsWith('https://'))
+            TextButton(
+              onPressed: () => launchUrl(
+                Uri.parse(source),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: const Text('Episode page'),
+            ),
           TextButton(
             onPressed: () {
               if (youtube.isEmpty) return;
