@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
+import 'package:maxx/features/auth/domain/auth_user.dart';
+import 'package:maxx/features/auth/domain/auth_validation.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/auth/presentation/google_button.dart';
 import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -89,8 +92,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
     if (failure != null) {
-      setState(() => _error = failure);
-      if (failure.toLowerCase().contains('registered')) {
+      setState(() => _error = failure.message);
+      if (failure.code == AuthErrorCode.emailInUse) {
         await showMaxxAlert(
           context,
           title: 'Account Exists',
@@ -107,10 +110,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   String? _validate() {
     return switch (_step) {
-      1 =>
-        OnboardingRules.nameError(_name.text) ??
-            OnboardingRules.emailError(_email.text) ??
-            OnboardingRules.passwordError(_password.text),
+      1 => AuthValidation.signUp(
+        email: _email.text,
+        password: _password.text,
+        fullName: _name.text,
+      )?.message,
       2 => OnboardingRules.ageError(_dob),
       3 => _bodyType == null ? 'Select your body type' : null,
       4 =>
@@ -147,6 +151,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           GoldProgress(value: _step / 5),
           const SizedBox(height: 20),
           if (_step == 1) ...[
+            GoogleSignInButton(
+              onError: (message) => setState(() => _error = message),
+            ),
+            const AuthOrDivider(),
             MaxxField(label: 'FULL NAME', controller: _name),
             const SizedBox(height: 12),
             MaxxField(

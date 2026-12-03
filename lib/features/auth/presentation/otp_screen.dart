@@ -8,6 +8,7 @@ import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
+import 'package:maxx/features/auth/domain/auth_validation.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
@@ -58,19 +59,19 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   String get _code => _boxes.map((box) => box.text).join();
 
   Future<void> _verify() async {
-    if (_code.length < 6) {
+    if (_code.length < AuthValidation.otpLength) {
       setState(() => _error = 'Please enter the full 6-digit code');
       unawaited(HapticFeedback.vibrate());
       return;
     }
     setState(() => _loading = true);
-    final error = await ref
+    final failure = await ref
         .read(authControllerProvider.notifier)
         .verifyOtp(email: widget.email, token: _code, mode: widget.mode);
     if (!mounted) return;
     setState(() => _loading = false);
-    if (error != null) {
-      setState(() => _error = error);
+    if (failure != null) {
+      setState(() => _error = failure.message);
       for (final box in _boxes) {
         box.clear();
       }
@@ -81,15 +82,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   }
 
   Future<void> _resend() async {
-    final error = await ref
+    final failure = await ref
         .read(authControllerProvider.notifier)
         .resendOtp(email: widget.email, mode: widget.mode);
     if (!mounted) return;
-    if (error != null) {
-      setState(() => _error = error);
+    if (failure != null) {
+      setState(() => _error = failure.message);
       return;
     }
-    setState(() => _seconds = 60);
+    setState(() {
+      _seconds = 60;
+      _error = null;
+    });
     unawaited(_tick());
     await showMaxxAlert(
       context,

@@ -387,7 +387,7 @@ Demo activation is client-side and only for the offline demo. Real access must b
 | Command | What it runs |
 | --- | --- |
 | `flutter test` | Everything in `test/`: domain rules, repositories against the demo database, widgets, content rules. Seconds. |
-| `flutter test -d flutter-tester integration_test` | Full app flows on the headless test device (no emulator): demo sign-in, training, mind library, NoFap tracker, settings, and the trial flow (sign-up → plan → countdown → expiry → checkout → everything unlocked). About 2 minutes. |
+| `flutter test -d flutter-tester integration_test` | Full app flows on the headless test device (no emulator): demo sign-in, auth (validation, email code, forgot password, session restore, Google demo), training, mind library, NoFap tracker, settings, and the trial flow (sign-up → plan → countdown → expiry → checkout → everything unlocked). About 2 minutes. |
 | `tool/screenshots/capture.sh` | Renders every screen with real fonts to `docs/screenshots/*.png`. |
 | `tool/verify_links.sh` | Checks every external link and YouTube id (needs network; not in CI). |
 
@@ -397,8 +397,8 @@ The integration harness (`integration_test/harness.dart`) drives the real `MaxxA
 Future<void> signInWithDemo(WidgetTester tester) async {
   await launchApp(tester);
   await tapText(tester, 'I ALREADY HAVE AN ACCOUNT');
-  expect(find.text('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'USE DEMO ACCOUNT');
+  expect(find.text('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'SIGN IN');
   expect(find.text('MISSION CONTROL'), findsOneWidget);
 }

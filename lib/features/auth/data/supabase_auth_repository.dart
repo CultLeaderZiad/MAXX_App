@@ -1,14 +1,19 @@
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
+import 'package:maxx/features/auth/data/google_auth.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
-/// Supabase-backed [AuthRepository], used with `--dart-define=USE_REMOTE=true`.
+/// Supabase-backed [AuthRepository] (`--dart-define=BACKEND=supabase`).
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this.client);
+  SupabaseAuthRepository(
+    this.client, {
+    this._google = const UnconfiguredGoogleAuth(),
+  });
 
   final SupabaseClient? client;
+  final GoogleAuth _google;
 
   @override
   bool get isConfigured => client != null;
@@ -16,13 +21,38 @@ class SupabaseAuthRepository implements AuthRepository {
   SupabaseClient get _client {
     final current = client;
     if (current == null) {
-      throw const AuthFailure('Supabase is not configured.');
+      throw const AuthFailure(AuthErrorCode.notConfigured);
     }
     return current;
   }
 
+  /// Maps a Supabase error to a typed failure.
+  static AuthFailure _map(AuthException error) {
+    final message = error.message.toLowerCase();
+    if (message.contains('already')) {
+      return const AuthFailure(AuthErrorCode.emailInUse);
+    }
+    if (message.contains('invalid login') ||
+        message.contains('invalid credentials')) {
+      return const AuthFailure(AuthErrorCode.invalidCredentials);
+    }
+    if (message.contains('not confirmed')) {
+      return const AuthFailure(AuthErrorCode.emailNotVerified);
+    }
+    if (message.contains('expired')) {
+      return const AuthFailure(AuthErrorCode.codeExpired);
+    }
+    if (message.contains('invalid') || message.contains('incorrect')) {
+      return const AuthFailure(AuthErrorCode.invalidCode);
+    }
+    if (message.contains('password')) {
+      return AuthFailure(AuthErrorCode.weakPassword, message: error.message);
+    }
+    return AuthFailure.backend(error.message);
+  }
+
   @override
-  Future<String?> signUp({
+  Future<AuthFailure?> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -43,19 +73,16 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final identities = response.user?.identities;
       if (identities != null && identities.isEmpty) {
-        return 'This email is already registered. Please sign in instead.';
+        return const AuthFailure(AuthErrorCode.emailInUse);
       }
       return null;
     } on AuthException catch (error) {
-      if (error.message.toLowerCase().contains('already')) {
-        return 'This email is already registered. Please sign in instead.';
-      }
-      return error.message;
+      return _map(error);
     }
   }
 
   @override
-  Future<String?> signIn({
+  Future<AuthFailure?> signIn({
     required String email,
     required String password,
   }) async {
@@ -65,26 +92,59 @@ class SupabaseAuthRepository implements AuthRepository {
         password: password,
       );
       final userId = response.user?.id;
-      if (userId == null) return 'Sign in failed';
-      final banned = await _isBanned(userId);
-      if (banned) {
-        await _client.auth.signOut();
-        return 'Your account has been banned. Contact support.';
-      }
-      return null;
+      if (userId == null) return const AuthFailure(AuthErrorCode.unknown);
+      return await _refuseBanned(userId);
     } on AuthException catch (error) {
-      return error.message;
+      final failure = _map(error);
+      if (failure.code == AuthErrorCode.emailNotVerified) {
+        await resendOtp(email: email.trim(), mode: 'signup');
+      }
+      return failure;
     }
+  }
+
+  /// Exchanges the Google ID token for a Supabase session. Needs a real
+  /// [GoogleAuth] and the Google provider enabled in Supabase Auth.
+  @override
+  Future<AuthFailure?> signInWithGoogle() async {
+    if (!_google.isAvailable) {
+      return const AuthFailure(AuthErrorCode.googleUnavailable);
+    }
+    final account = await _google.pickAccount();
+    if (account == null) return const AuthFailure(AuthErrorCode.cancelled);
+    final idToken = account.idToken;
+    if (idToken == null) {
+      return const AuthFailure(AuthErrorCode.googleUnavailable);
+    }
+    try {
+      final response = await _client.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: account.accessToken,
+      );
+      final userId = response.user?.id;
+      if (userId == null) return const AuthFailure(AuthErrorCode.unknown);
+      return await _refuseBanned(userId);
+    } on AuthException catch (error) {
+      return _map(error);
+    }
+  }
+
+  Future<AuthFailure?> _refuseBanned(String userId) async {
+    if (!await _isBanned(userId)) return null;
+    await signOut();
+    return const AuthFailure(AuthErrorCode.banned);
   }
 
   @override
   Future<void> signOut() async {
+    await _google.signOut();
     if (client == null) return;
     await client!.auth.signOut();
   }
 
   @override
-  Future<String?> verifyOtp({
+  Future<AuthFailure?> verifyOtp({
     required String email,
     required String token,
     required String mode,
@@ -114,19 +174,15 @@ class SupabaseAuthRepository implements AuthRepository {
         return null;
       }
     } on AuthException catch (error) {
-      final message = error.message.toLowerCase();
-      if (message.contains('expired')) {
-        return 'Code expired. Tap Resend to get a new code.';
-      }
-      if (message.contains('invalid') || message.contains('incorrect')) {
-        return 'Invalid code. Check your email and try again.';
-      }
-      return error.message.isEmpty ? 'Verification failed' : error.message;
+      final failure = _map(error);
+      return failure.code == AuthErrorCode.unknown
+          ? const AuthFailure(AuthErrorCode.invalidCode)
+          : failure;
     }
   }
 
   @override
-  Future<String?> resendOtp({
+  Future<AuthFailure?> resendOtp({
     required String email,
     required String mode,
   }) async {
@@ -150,27 +206,44 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth.signInWithOtp(email: email, shouldCreateUser: false);
       return null;
     } on AuthException catch (error) {
-      return error.message;
+      return _map(error);
     }
   }
 
   @override
-  Future<String?> resetPasswordForEmail(String email) async {
+  Future<AuthFailure?> resetPasswordForEmail(String email) async {
     try {
       await _client.auth.resetPasswordForEmail(email.trim());
       return null;
-    } on AuthException catch (error) {
-      return error.message;
+    } on AuthException {
+      // Same answer whether or not the account exists.
+      return null;
     }
   }
 
   @override
-  Future<String?> updatePassword(String password) async {
+  Future<AuthFailure?> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {
     try {
+      final email = _client.auth.currentUser?.email;
+      if (email == null) return const AuthFailure(AuthErrorCode.notSignedIn);
+      if (currentPassword != null) {
+        // Supabase does not check the old password; re-authenticate first.
+        try {
+          await _client.auth.signInWithPassword(
+            email: email,
+            password: currentPassword,
+          );
+        } on AuthException {
+          return const AuthFailure(AuthErrorCode.wrongCurrentPassword);
+        }
+      }
       await _client.auth.updateUser(UserAttributes(password: password));
       return null;
     } on AuthException catch (error) {
-      return error.message;
+      return _map(error);
     }
   }
 
@@ -208,9 +281,7 @@ class SupabaseAuthRepository implements AuthRepository {
         final profile = Profile.fromJson(map);
         if (profile.banned) {
           await signOut();
-          throw const AuthFailure(
-            'Your account has been banned. Contact support.',
-          );
+          throw const AuthFailure(AuthErrorCode.banned);
         }
         return profile;
       }

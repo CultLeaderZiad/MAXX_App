@@ -53,7 +53,7 @@ void main() {
         email: DemoAccount.email,
         password: 'wrong',
       );
-      expect(error, 'Invalid login credentials');
+      expect(error?.code, AuthErrorCode.invalidCredentials);
       expect(auth.currentUser(), isNull);
     });
 
@@ -106,12 +106,12 @@ void main() {
       final auth = DemoAuthRepository(db, store);
       final error = await auth.signUp(
         email: DemoAccount.email,
-        password: 'x',
-        fullName: 'x',
+        password: 'Secret123!',
+        fullName: 'Someone',
         phone: '',
         dob: '',
       );
-      expect(error, contains('already registered'));
+      expect(error?.code, AuthErrorCode.emailInUse);
     });
 
     test('banned members cannot sign in', () async {
@@ -131,7 +131,7 @@ void main() {
         email: 'ban@example.com',
         password: 'Secret123!',
       );
-      expect(error, contains('banned'));
+      expect(error?.code, AuthErrorCode.banned);
     });
 
     test('never stores the plain password', () {

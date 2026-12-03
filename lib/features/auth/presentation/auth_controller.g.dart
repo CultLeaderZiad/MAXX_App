@@ -8,6 +8,57 @@ part of 'auth_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The Google sign-in step. Demo builds get a local demo account; remote
+/// builds stay unavailable until a real `GoogleAuth` is added (see
+/// `docs/AUTH.md`).
+
+@ProviderFor(googleAuth)
+final googleAuthProvider = GoogleAuthProvider._();
+
+/// The Google sign-in step. Demo builds get a local demo account; remote
+/// builds stay unavailable until a real `GoogleAuth` is added (see
+/// `docs/AUTH.md`).
+
+final class GoogleAuthProvider
+    extends $FunctionalProvider<GoogleAuth, GoogleAuth, GoogleAuth>
+    with $Provider<GoogleAuth> {
+  /// The Google sign-in step. Demo builds get a local demo account; remote
+  /// builds stay unavailable until a real `GoogleAuth` is added (see
+  /// `docs/AUTH.md`).
+  GoogleAuthProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'googleAuthProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$googleAuthHash();
+
+  @$internal
+  @override
+  $ProviderElement<GoogleAuth> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GoogleAuth create(Ref ref) {
+    return googleAuth(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GoogleAuth value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GoogleAuth>(value),
+    );
+  }
+}
+
+String _$googleAuthHash() => r'2ad01747c10fe73a3f905bc83cb732258e10e5a1';
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();
@@ -48,7 +99,7 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'e847c75a3368ad4e7ebf75d7a8c760e9f13349cb';
+String _$authRepositoryHash() => r'f2539f4429ea59d2948afb75ff5bde0ff5f471b6';
 
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
@@ -82,7 +133,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'02cf691f908717748826b547d3747d57d714975f';
+String _$authControllerHash() => r'b3e8a6f4a0b7cb3e9d25c3d99ed4c1ed5fca2458';
 
 abstract class _$AuthController extends $Notifier<AuthSnapshot> {
   AuthSnapshot build();

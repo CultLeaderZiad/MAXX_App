@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/app.dart';
 import 'package:maxx/core/router/app_router.dart';
+import 'package:maxx/core/widgets/maxx_widgets.dart';
 
 /// Starts the real app with in-memory demo storage, so each test begins from
 /// the seeded offline database.
@@ -21,8 +22,8 @@ Future<void> launchApp(
 Future<void> signInWithDemo(WidgetTester tester) async {
   await launchApp(tester);
   await tapText(tester, 'I ALREADY HAVE AN ACCOUNT');
-  expect(find.text('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'USE DEMO ACCOUNT');
+  expect(find.text('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'SIGN IN');
   expect(find.text('MISSION CONTROL'), findsOneWidget);
 }
@@ -46,7 +47,8 @@ Future<void> tapText(WidgetTester tester, String text) async {
   }
   target = target.first;
   await tester.ensureVisible(target);
-  await tester.pump();
+  // Let any scroll fling finish so the tap lands where the widget is.
+  await settle(tester);
   await tester.tap(target);
   await settle(tester);
 }
@@ -67,8 +69,51 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-/// Types into the [index]th text field on screen.
+/// Types into the [index]th text field on screen. Scrolls the page back to
+/// the top first when the field is not built (lazy lists drop rows that
+/// scrolled away).
 Future<void> typeInto(WidgetTester tester, int index, String text) async {
-  await tester.enterText(find.byType(EditableText).at(index), text);
+  final fields = find.byType(EditableText);
+  if (fields.evaluate().length <= index) {
+    final page = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    );
+    if (page.evaluate().isNotEmpty) {
+      await tester.drag(page.first, const Offset(0, 3000));
+      await settle(tester);
+    }
+  }
+  await tester.enterText(fields.at(index), text);
+  await tester.pump();
+}
+
+/// Types into the `MaxxField` labelled [label], scrolling it into view.
+Future<void> typeIntoField(
+  WidgetTester tester,
+  String label,
+  String text,
+) async {
+  final labelFinder = find.text(label);
+  if (labelFinder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      labelFinder,
+      -200,
+      scrollable: find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+  }
+  final field = find.descendant(
+    of: find.ancestor(of: labelFinder, matching: find.byType(MaxxField)),
+    matching: find.byType(EditableText),
+  );
+  await tester.ensureVisible(field);
+  await settle(tester);
+  await tester.enterText(field, text);
   await tester.pump();
 }
