@@ -1,0 +1,8 @@
+# Keep GitHub language stats on Dart. Platform projects and docs stay in the tree.
+android/** linguist-vendored
+ios/** linguist-vendored
+*.md linguist-detectable=false
+*.yaml linguist-detectable=false
+*.yml linguist-detectable=false
+*.png linguist-vendored
+*.ttf linguist-vendored
