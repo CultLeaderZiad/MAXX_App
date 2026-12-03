@@ -4,7 +4,6 @@ import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
 import 'package:maxx/features/auth/data/demo_auth_repository.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
-import 'package:maxx/features/coach/data/demo_coach_repository.dart';
 import 'package:maxx/features/content/data/demo_content_repository.dart';
 
 void main() {
@@ -172,14 +171,15 @@ void main() {
       expect(a?['id'], isNot(c?['id']));
     });
 
-    test('community feed: newest first, respect is counted', () async {
+    test('streaks: demo NoFap row is seeded and can be restarted', () async {
       final repo = DemoContentRepository(db);
-      final posts = await repo.posts(oldest: false);
-      expect(posts.first['id'], 'post-1');
-      await repo.respect('demo-user', 'post-1', 19);
-      expect(await repo.alreadyRespected('demo-user', 'post-1'), isTrue);
-      final updated = await repo.posts(oldest: false);
-      expect(updated.first['respect_count'], 19);
+      final seeded = await repo.streak('demo-user', 'nofap');
+      expect(seeded?['longest_streak'], 30);
+      await repo.saveStreak('demo-user', 'nofap', {'longest_streak': 31});
+      final updated = await repo.streak('demo-user', 'nofap');
+      expect(updated?['longest_streak'], 31);
+      await repo.saveStreak('new-user', 'nofap', {'longest_streak': 0});
+      expect(await repo.streak('new-user', 'nofap'), isNotNull);
     });
 
     test('stack builder matches goal tags', () async {
@@ -193,30 +193,6 @@ void main() {
       final found = await repo.adminUsers('karim');
       expect(found.single['full_name'], 'Karim Mansour');
       expect(await repo.countTable('profiles', status: 'trialing'), 2);
-    });
-  });
-
-  group('DemoCoachRepository', () {
-    test('scores a richer bio higher than an empty one', () async {
-      const coach = DemoCoachRepository();
-      final empty = await coach.auditProfile(platform: 'Instagram', bio: '');
-      final rich = await coach.auditProfile(
-        platform: 'Instagram',
-        bio:
-            'Engineer in Cairo, lifting 4x a week and learning Japanese. '
-            'Best koshary spot?',
-      );
-      expect(rich['score']! as double, greaterThan(empty['score']! as double));
-    });
-
-    test('replies follow the scenario script', () async {
-      const coach = DemoCoachRepository();
-      final reply = await coach.reply(
-        scenario: 'maxx_mentor',
-        history: const [],
-        message: 'I want to get stronger this month?',
-      );
-      expect(reply, contains('goal'));
     });
   });
 }

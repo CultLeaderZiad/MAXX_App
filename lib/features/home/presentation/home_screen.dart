@@ -133,7 +133,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               runSpacing: 8,
               children: [
                 _action(context, 'TRAIN', '/train'),
-                _action(context, 'FOCUS', '/focus'),
+                _action(context, 'MIND', '/focus'),
                 _action(context, 'SUPPS', '/supplements'),
                 _action(context, 'LIBRARY', '/library'),
               ],

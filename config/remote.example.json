@@ -1,5 +1,4 @@
 {
   "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
-  "SUPABASE_ANON_KEY": "your-public-anon-key",
-  "BACKEND_URL": "https://your-ai-backend.example.com"
+  "SUPABASE_ANON_KEY": "your-public-anon-key"
 }

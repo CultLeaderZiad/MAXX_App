@@ -81,6 +81,13 @@ Map<String, List<JsonMap>> demoSeed({DateTime? now}) {
         'current_streak': 12,
         'longest_streak': 21,
       },
+      {
+        'id': 'streak-nofap',
+        'user_id': DemoAccount.userId,
+        'streak_type': 'nofap',
+        'started_at': daysAgo(9),
+        'longest_streak': 30,
+      },
     ],
     'workout_completions': [
       for (var i = 0; i < 23; i++)
@@ -106,8 +113,6 @@ Map<String, List<JsonMap>> demoSeed({DateTime? now}) {
         'description': 'Seven days in a row.',
       },
     ],
-    'community_posts': _posts(daysAgo),
-    'post_respects': <JsonMap>[],
     'supplement_catalog': _supplements,
     'supplement_stacks': <JsonMap>[],
     'library_books': _books,
@@ -520,54 +525,6 @@ const _mentors = <JsonMap>[
     'is_active': true,
   },
 ];
-
-List<JsonMap> _posts(String Function(int) daysAgo) {
-  const posts = [
-    (
-      'Omar H.',
-      'Day 30 of no sugar. Skin is clearer and I sleep through the '
-          'night. Small wins stack.',
-      18,
-    ),
-    (
-      'Karim M.',
-      'Hit a 140 kg deadlift today. Six months ago I could not '
-          'touch 80.',
-      42,
-    ),
-    (
-      'Anonymous Brother',
-      'Had my first conversation lab practice and then '
-          'actually asked her for coffee. She said yes.',
-      35,
-    ),
-    (
-      'Mostafa N.',
-      'Posture reset for 3 weeks. My neck pain from work is gone.',
-      12,
-    ),
-    (
-      'Ali S.',
-      'Reminder: missing one day is an accident, missing two is a new '
-          'habit. Get back on it.',
-      27,
-    ),
-  ];
-  return [
-    for (var i = 0; i < posts.length; i++)
-      {
-        'id': 'post-${i + 1}',
-        'user_id': 'member-${i + 1}',
-        'anon_display_name': posts[i].$1,
-        'content': posts[i].$2,
-        'respect_count': posts[i].$3,
-        'post_type': 'win',
-        'is_flagged': false,
-        'created_at': daysAgo(i),
-        'profile': {'full_name': posts[i].$1, 'role': 'user'},
-      },
-  ];
-}
 
 const _supplements = <JsonMap>[
   {

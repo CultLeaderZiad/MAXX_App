@@ -100,7 +100,7 @@ void main() {
       ('18_library', '/library', null),
       ('19_library_book', '/library-book?id=book-1', null),
       ('20_library_video', '/library-video?id=video-1', null),
-      ('21_social', '/social', null),
+      ('21_track', '/track', null),
       ('22_profile', '/profile', null),
       ('23_favorites', '/favorites', null),
       ('24_supplements', '/supplements', null),
@@ -122,7 +122,7 @@ void main() {
       ('40_home_dark', '/home', null),
       ('41_train_dark', '/train', null),
       ('42_focus_dark', '/focus', null),
-      ('43_social_dark', '/social', null),
+      ('43_track_dark', '/track', null),
       ('44_profile_dark', '/profile', null),
       ('45_welcome_dark', '/', null),
     ]) {

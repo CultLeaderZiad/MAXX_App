@@ -51,7 +51,7 @@ class _SupplementsScreenState extends ConsumerState<SupplementsScreen> {
         children: [
           const Text('MAXX PHARMA'),
           MaxxButton(
-            title: 'GENERATE MY STACK (AI)',
+            title: 'BUILD MY STACK',
             onPressed: () => context.push('/stack-builder'),
           ),
           const SizedBox(height: 12),
@@ -171,38 +171,29 @@ class StackBuilderScreen extends ConsumerStatefulWidget {
 class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
   final _goals = <String>{};
   List<JsonMap> _results = const [];
-  var _scanning = false;
-
-  Future<void> _scan() async {
+  Future<void> _build() async {
     if (_goals.isEmpty) {
       await showMaxxAlert(
         context,
         title: 'Select Goals',
-        message: 'Pick at least one vector.',
+        message: 'Pick at least one goal.',
       );
       return;
     }
-    setState(() => _scanning = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
     final rows = await ref
         .read(contentRepositoryProvider)
         .stackForGoals(_goals.toList());
-    if (mounted) {
-      setState(() {
-        _results = rows;
-        _scanning = false;
-      });
-    }
+    if (mounted) setState(() => _results = rows);
   }
 
   @override
   Widget build(BuildContext context) {
     return MaxxPage(
-      title: 'GENOME ANALYZER',
+      title: 'STACK BUILDER',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('SELECT OPTIMIZATION VECTORS'),
+          const Text('What do you want to improve?'),
           Wrap(
             spacing: 6,
             children: [
@@ -216,25 +207,15 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          MaxxButton(
-            title: _scanning ? 'SCANNING BIOMARKERS...' : 'START ANALYTIC SCAN',
-            loading: _scanning,
-            onPressed: _scan,
-          ),
+          MaxxButton(title: 'BUILD MY STACK', onPressed: _build),
           for (var i = 0; i < _results.length; i++)
             ListTile(
               title: Text(readString(_results[i], 'name')),
-              subtitle: Text(
-                i == 0
-                    ? 'CRITICAL'
-                    : i == 1
-                    ? 'HIGH'
-                    : 'MEDIUM',
-              ),
+              subtitle: Text(readString(_results[i], 'what_it_does')),
             ),
           if (_results.isNotEmpty)
             MaxxButton(
-              title: 'ENCRYPT & SAVE PROTOCOL',
+              title: 'SAVE STACK',
               onPressed: () async {
                 final userId = ref.read(authControllerProvider).userId;
                 if (userId == null) return;

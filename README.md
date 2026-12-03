@@ -2,15 +2,15 @@
 
 [![Flutter CI](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml)
 
-A men's self-improvement app built with Flutter: training programs for jaw, posture and body, body calculators, supplements, a focus area with wisdom and conversation practice, a brotherhood feed, and an admin console.
+A men's self-improvement app built with Flutter for building your body and mind from home: home workouts with no-gym substitutes, body calculators, streak and NoFap tracking, a mind library, and a supplement guide.
 
 It runs fully offline out of the box on a seeded demo database, so anyone can clone it, press F5 and use every screen without keys or a server.
 
 <table>
   <tr><td align="center"><img src="docs/screenshots/01_splash.png" width="180" alt="Splash"><br><sub>Splash</sub></td><td align="center"><img src="docs/screenshots/02_welcome.png" width="180" alt="Welcome"><br><sub>Welcome</sub></td><td align="center"><img src="docs/screenshots/03_login.png" width="180" alt="Sign in (demo)"><br><sub>Sign in (demo)</sub></td><td align="center"><img src="docs/screenshots/08_goals.png" width="180" alt="Onboarding"><br><sub>Onboarding</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/13_home.png" width="180" alt="Mission control"><br><sub>Mission control</sub></td><td align="center"><img src="docs/screenshots/14_train.png" width="180" alt="Train"><br><sub>Train</sub></td><td align="center"><img src="docs/screenshots/17_focus.png" width="180" alt="Focus"><br><sub>Focus</sub></td><td align="center"><img src="docs/screenshots/21_social.png" width="180" alt="Social"><br><sub>Social</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/13_home.png" width="180" alt="Mission control"><br><sub>Mission control</sub></td><td align="center"><img src="docs/screenshots/14_train.png" width="180" alt="Train"><br><sub>Train</sub></td><td align="center"><img src="docs/screenshots/17_focus.png" width="180" alt="Mind"><br><sub>Mind</sub></td><td align="center"><img src="docs/screenshots/21_track.png" width="180" alt="Track"><br><sub>Track</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/22_profile.png" width="180" alt="Profile"><br><sub>Profile</sub></td><td align="center"><img src="docs/screenshots/16_calculator.png" width="180" alt="Calculators"><br><sub>Calculators</sub></td><td align="center"><img src="docs/screenshots/24_supplements.png" width="180" alt="Supplements"><br><sub>Supplements</sub></td><td align="center"><img src="docs/screenshots/19_library_book.png" width="180" alt="Library"><br><sub>Library</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/40_home_dark.png" width="180" alt="Home · dark"><br><sub>Home · dark</sub></td><td align="center"><img src="docs/screenshots/41_train_dark.png" width="180" alt="Train · dark"><br><sub>Train · dark</sub></td><td align="center"><img src="docs/screenshots/42_focus_dark.png" width="180" alt="Focus · dark"><br><sub>Focus · dark</sub></td><td align="center"><img src="docs/screenshots/44_profile_dark.png" width="180" alt="Profile · dark"><br><sub>Profile · dark</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/40_home_dark.png" width="180" alt="Home · dark"><br><sub>Home · dark</sub></td><td align="center"><img src="docs/screenshots/41_train_dark.png" width="180" alt="Train · dark"><br><sub>Train · dark</sub></td><td align="center"><img src="docs/screenshots/42_focus_dark.png" width="180" alt="Mind · dark"><br><sub>Mind · dark</sub></td><td align="center"><img src="docs/screenshots/44_profile_dark.png" width="180" alt="Profile · dark"><br><sub>Profile · dark</sub></td></tr>
 </table>
 
 All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screenshots/). They are rendered from the real app with its bundled Cinzel and Inter fonts (`tool/screenshots/capture.sh`).
@@ -20,8 +20,8 @@ All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screens
 - **Onboarding**: 5-step sign-up with validation, email code, goals, weak spots and body stats.
 - **Mission control**: daily missions with XP, streaks, a rank ladder and a trial countdown.
 - **Train**: jaw, body and posture programs with set and rest timers, form videos, and six body calculators (calories, hydration, sleep, FFMI, BMI and body fat, macros).
-- **Focus**: daily wisdom, confidence modules, 28 conversation scenarios with a coach, and a book and video library.
-- **Social**: profile audit, dating lessons, and a brotherhood feed with respect votes.
+- **Mind**: daily wisdom, confidence modules, and a library of books and videos.
+- **Track**: NoFap streak with milestones and an SOS screen for urges, training streak, rank and badges.
 - **Supplements**: catalog with plan gating and a stack builder.
 - **Favorites**: save books, videos and exercises to a wishlist.
 - **Account**: profile with avatar, edit profile, change password, light and dark theme, support form, and an admin console for users, content and logs.
@@ -33,17 +33,16 @@ All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screens
 flowchart TD
   UI["Screens and widgets<br/>lib/features/*/presentation"] --> State["Riverpod controllers and providers"]
   Router["go_router<br/>auth and onboarding redirects"] --> UI
-  State --> Repos{"Repository interfaces<br/>auth · content · coach"}
+  State --> Repos{"Repository interfaces<br/>auth · content"}
   Repos -->|default| Demo["Demo repositories"]
   Repos -->|USE_REMOTE=true| Remote["Remote repositories"]
   Demo --> DB["LocalDatabase<br/>seeded JSON tables"]
   DB --> KV["shared_preferences"]
   Remote --> Supabase["Supabase<br/>auth + Postgres"]
-  Remote --> Api["MAXX API (FastAPI)<br/>AI coach, profile audit"]
   Supabase --> Secure["Session in flutter_secure_storage"]
 ```
 
-Screens never call a backend directly. They read controllers, and controllers talk to a repository interface. `remoteModeProvider` picks the demo or the remote implementation once at start-up, so both modes run the same UI code. Errors are typed (`AuthFailure`, `CoachException`, `BackendException`) and shown to the user; nothing is swallowed silently.
+Screens never call a backend directly. They read controllers, and controllers talk to a repository interface. `remoteModeProvider` picks the demo or the remote implementation once at start-up, so both modes run the same UI code. Errors are typed (`AuthFailure`) and shown to the user; nothing is swallowed silently.
 
 ## Tech stack
 
@@ -52,7 +51,7 @@ Screens never call a backend directly. They read controllers, and controllers ta
 | Framework | Flutter 3.50 (stable), Dart 3.14, Material 3 |
 | State | Riverpod 3 with code generation |
 | Navigation | go_router 18 |
-| Backend (optional) | Supabase (`supabase_flutter`), MAXX API over `http` |
+| Backend (optional) | Supabase (`supabase_flutter`) today; Firebase planned |
 | Storage | `shared_preferences` (demo data), `flutter_secure_storage` (session) |
 | Media | `webview_flutter` (form videos), `image_picker`, `url_launcher`, `share_plus` |
 | Quality | `very_good_analysis` (strict), unit, widget and integration tests, GitHub Actions |
@@ -76,8 +75,7 @@ flutter run                     # offline demo
 
 flutter run --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL=... \
-  --dart-define=SUPABASE_ANON_KEY=... \
-  --dart-define=BACKEND_URL=...  # live backend
+  --dart-define=SUPABASE_ANON_KEY=...  # live backend
 ```
 
 ## Quality checks
@@ -91,7 +89,7 @@ flutter test -d flutter-tester integration_test
 
 CI runs all four on every pull request and also builds a debug APK, uploaded as a build artifact.
 
-Integration tests drive the real app through demo sign-in, sign-up and onboarding, training, focus, social, and profile and settings.
+Integration tests drive the real app through demo sign-in, sign-up and onboarding, training, the mind library, the NoFap tracker, and profile and settings.
 
 ## Project layout
 

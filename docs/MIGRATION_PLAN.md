@@ -326,8 +326,8 @@ About the old backend: `https://maxx-app.onrender.com/api/status` was re-checked
 | Home, missions, XP, streaks | Works, verified | |
 | Train programs, exercise timer | Works, verified (screenshots) | Form videos play in a WebView on devices; not rendered in tests. |
 | Body calculators (6) | Works, verified | Pure functions in `body_math.dart` with unit tests. |
-| Focus: wisdom, confidence, convo lab, library | Works, verified | Convo lab uses the coach repository: scripted replies offline, `/api/conversation` in remote mode. |
-| Social: feed, respect, dating lessons, profile audit | Works, verified | Audit is a local heuristic offline, `/api/profile-audit` in remote mode. |
+| Mind (was Focus): wisdom, confidence modules, library | Works, verified | Convo lab removed (off-concept); see the removed log. |
+| Track: NoFap streak, training streak, rank, badges | Works, verified | New tab replacing Social. NoFap counts calendar days, keeps the best run, links to the SOS screen. |
 | Profile, favorites, settings, edit profile, change password | Works, verified | Avatar is stored on the device (data URI), capped at 512 px. |
 | Supplements, detail, stack builder | Works, verified (screenshots) | Stack builder filters the catalog; it does not call Gemini. |
 | Support form | Works in demo | Stored as a local `support_tickets` row. |
@@ -394,11 +394,12 @@ Everything removed is listed with its reason and PR in the [Removed features log
 | `app/(tabs)/train.tsx` | `train/presentation/train_screen.dart` | Done | `14_train`, `41_train_dark`, integration |
 | `app/exercise.tsx` | `exercise/presentation/exercise_screen.dart` | Done | `15_exercise` |
 | `app/calculator.tsx` | `calculator/presentation/calculator_screen.dart` | Done | `16_calculator`, integration, unit |
-| `app/(tabs)/focus.tsx` | `focus/presentation/focus_screen.dart` | Done | `17_focus`, `42_focus_dark`, integration |
+| `app/(tabs)/focus.tsx` | `focus/presentation/focus_screen.dart` | Done as the Mind tab; convo lab removed | `17_focus`, `42_focus_dark`, integration |
 | `app/library.tsx` | `library/presentation/library_screens.dart` | Done | `18_library`, integration |
 | `app/library-book.tsx` | same file | Done; buy button shows even with no link (PR #8 hides it) | `19_library_book` |
 | `app/library-video.tsx` | same file | Done | `20_library_video` |
-| `app/(tabs)/social.tsx` | `social/presentation/social_screen.dart` | Done; realtime replaced by refetch | `21_social`, `43_social_dark`, integration |
+| `app/(tabs)/social.tsx` | none | Removed: off-concept (dating lessons, profile audit, feed) | n/a |
+| (new) | `track/presentation/track_screen.dart` | Done | `21_track`, `43_track_dark`, integration |
 | `app/(tabs)/profile.tsx` | `profile/presentation/profile_screen.dart` | Done | `22_profile`, `44_profile_dark`, integration |
 | `app/favorites.tsx` | `library/presentation/library_screens.dart` | Done | `23_favorites` (empty state) |
 | `app/supplements.tsx` | `supplements/presentation/supplement_screens.dart` | Done | `24_supplements` |
@@ -406,7 +407,7 @@ Everything removed is listed with its reason and PR in the [Removed features log
 | `app/stack-builder.tsx` | same file | Done (catalog filter, as in Expo) | `26_stack_builder` |
 | `app/emergency.tsx` | `emergency/presentation/emergency_screen.dart` | Done | `27_emergency` |
 | `app/nofap.tsx` | `plans/presentation/plan_screens.dart` (`/retention`) | Done | `28_retention` |
-| `app/settings/index.tsx` | `settings/presentation/settings_screens.dart` | Done; Face ID and delete account as in Expo | `29_settings`, integration |
+| `app/settings/index.tsx` | `settings/presentation/settings_screens.dart` | Done; non-working Face ID, delete account, AI engine and cancel items removed | `29_settings`, integration |
 | `app/settings/edit-profile.tsx` | same file | Done | `30_edit_profile` |
 | `app/settings/change-password.tsx` | same file | Done; old password not checked (see REPLACE) | `31_change_password` |
 | `app/support.tsx` | same file | Done; ticket is saved | `32_support` |
@@ -441,3 +442,12 @@ Paths are relative to `frontend/` (Expo) and `lib/features/` (Dart). The full fi
 | Convo lab "AI engine settings" (user Gemini key + model picker) | The key was stored in plain shared preferences and posted to the backend; the backend it targeted is dead. AI keys belong on the server only. | PR 2 |
 | Hard-coded `BACKEND_URL` default `https://maxx-app.onrender.com` | The app must start without a host outside this repo. (Re-checked 2026-12-03: the host answers after a ~20 s cold start.) The app runs offline by default; set `BACKEND_URL` for remote mode. | PR 2 |
 | ~~Library videos in demo mode~~ | Restored in PR 6 with three videos whose YouTube IDs were verified through YouTube oEmbed. | PR 2 → PR 6 |
+| Social tab: Instagram/TikTok profile audit, "Dating IQ" lessons, brotherhood feed with respect votes | Off-concept: MAXX is about building body and mind from home. The audit and lessons were dating coaching; the feed had no moderation without the AI backend. Replaced by the **Track** tab. | PR 7 (#12) |
+| Convo Lab (28 conversation scenarios with an AI coach) | Off-concept dating practice; the remote path needed the old FastAPI + Gemini service. | PR 7 (#12) |
+| `CoachRepository`, `BackendApi`, `BACKEND_URL`, `http` dependency | Only the two features above used them. The planned backend is Firebase, which needs no extra HTTP service. | PR 7 (#12) |
+| Settings: Face ID, Delete Account, AI Engine, Cancel | None did anything: Face ID showed an alert, Delete Account only signed out, AI Engine opened the removed convo lab, Cancel explained there was nothing to cancel. Account deletion is ranked #1 in "Features to ADD". | PR 7 (#12) |
+| Train "NoFap" button that opened the trial page | It led to the subscription countdown, not a tracker. NoFap now has a real tracker in Track. | PR 7 (#12) |
+| Stack builder "genome analyzer" (1.2 s fake scan, invented CRITICAL/HIGH/MEDIUM ranks) | Pretended to analyse something; it only filters the catalog by goal. Now says so and shows what each supplement does. | PR 7 (#12) |
+| Weak-spot options "No confidence with girls" and "Weak social media" | Off-concept for a body-and-mind-at-home app. | PR 7 (#12) |
+| Plan features "AI Face Coach", "Profile audit", "Convo simulator", "Brotherhood feed", "1-on-1 session" | Not built; plans now list only features that exist. | PR 7 (#12) |
+| Support FAQs about face data and the AI engine | Described features that do not exist. | PR 7 (#12) |

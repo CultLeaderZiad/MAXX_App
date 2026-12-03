@@ -1,10 +1,7 @@
 import 'dart:async';
 
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
 import 'package:maxx/core/network/json_read.dart';
@@ -12,15 +9,13 @@ import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
-import 'package:maxx/features/coach/data/coach_repository.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
 
 class FocusScreen extends ConsumerStatefulWidget {
-  const FocusScreen({this.initialTab, this.scenario, super.key});
+  const FocusScreen({this.initialTab, super.key});
 
   final String? initialTab;
-  final String? scenario;
 
   @override
   ConsumerState<FocusScreen> createState() => _FocusScreenState();
@@ -32,9 +27,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   @override
   void initState() {
     super.initState();
-    _tab = widget.scenario == null
-        ? (widget.initialTab ?? 'Wisdom')
-        : 'Convo Lab';
+    _tab = widget.initialTab ?? 'Wisdom';
   }
 
   @override
@@ -42,7 +35,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return Scaffold(
       backgroundColor: context.maxx.bgPrimary,
       appBar: AppBar(
-        title: const Text('Focus'),
+        title: const Text('Mind'),
         automaticallyImplyLeading: false,
       ),
       body: Column(
@@ -54,7 +47,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 for (final tab in const [
                   'Wisdom',
                   'Confidence',
-                  'Convo Lab',
                   'Library',
                 ])
                   Padding(
@@ -70,7 +62,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           Expanded(
             child: switch (_tab) {
               'Confidence' => const _ConfidenceTab(),
-              'Convo Lab' => _ConvoTab(initialScenario: widget.scenario),
               'Library' => const _LibraryTab(),
               _ => const _WisdomTab(),
             },
@@ -223,188 +214,6 @@ class _ConfidenceTab extends ConsumerWidget {
               );
             },
           ),
-      ],
-    );
-  }
-}
-
-class _ConvoTab extends ConsumerStatefulWidget {
-  const _ConvoTab({this.initialScenario});
-
-  final String? initialScenario;
-
-  @override
-  ConsumerState<_ConvoTab> createState() => _ConvoTabState();
-}
-
-class _ConvoTabState extends ConsumerState<_ConvoTab> {
-  String _filter = 'all';
-  ScenarioData? _scenario;
-  final _messages = <JsonMap>[];
-  final _input = TextEditingController();
-  var _sending = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.initialScenario != null) {
-      for (final scenario in convoScenarios) {
-        if (scenario.id == widget.initialScenario) _scenario = scenario;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _input.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send(String text) async {
-    final scenario = _scenario;
-    if (scenario == null || text.trim().isEmpty) return;
-    final gate = PlanGate(ref.read(authControllerProvider).profile);
-    final blocked = gate.gateMessage('convo_lab');
-    if (blocked != null && !gate.canAccess('convo_lab')) {
-      ref.read(premiumPromptProvider.notifier).show(blocked);
-      return;
-    }
-    setState(() => _sending = true);
-    final history = [
-      for (final message in _messages)
-        {
-          'role': readString(message, 'role'),
-          'content': readString(message, 'content'),
-        },
-    ];
-    setState(() {
-      _messages.add({'role': 'user', 'content': text.trim()});
-    });
-    _input.clear();
-    try {
-      final reply = await ref
-          .read(coachRepositoryProvider)
-          .reply(scenario: scenario.id, history: history, message: text.trim());
-      if (!mounted) return;
-      setState(() {
-        _messages.add({'role': 'assistant', 'content': reply});
-      });
-    } on CoachException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _messages.add({'role': 'assistant', 'content': error.message});
-      });
-    }
-    if (mounted) setState(() => _sending = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scenario = _scenario;
-    if (scenario == null) {
-      final visible = convoScenarios.where(
-        (item) => _filter == 'all' || item.category == _filter,
-      );
-      return ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Wrap(
-            spacing: 6,
-            children: [
-              for (final filter in const [
-                'all',
-                'mentor',
-                'dating',
-                'social',
-                'professional',
-              ])
-                GestureDetector(
-                  onTap: () => setState(() => _filter = filter),
-                  child: BadgeChip(label: filter, active: _filter == filter),
-                ),
-            ],
-          ),
-          for (final item in visible)
-            ListTile(
-              title: Text(item.title),
-              subtitle: Text(
-                '${item.difficulty} · ${item.plan} · ${item.description}',
-              ),
-              onTap: () => setState(() => _scenario = item),
-            ),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        ListTile(
-          title: Text(scenario.title),
-          trailing: IconButton(
-            onPressed: () => setState(() {
-              _scenario = null;
-              _messages.clear();
-            }),
-            icon: const Icon(Icons.close),
-          ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              for (final message in _messages)
-                Align(
-                  alignment: readString(message, 'role') == 'user'
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(10),
-                    color: context.maxx.bgSurface,
-                    child: Text(readString(message, 'content')),
-                  ),
-                ),
-              if (_sending) const LoadingSpinner(),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  decoration: const InputDecoration(
-                    hintText: 'Message Agent...',
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () async {
-                  final file = await ImagePicker().pickImage(
-                    source: ImageSource.gallery,
-                    imageQuality: 50,
-                  );
-                  if (file == null) return;
-                  final bytes = await file.readAsBytes();
-                  await _send('See the attached image.');
-                  if (!mounted) return;
-                  setState(() {
-                    _messages.add({
-                      'role': 'user',
-                      'content': base64Encode(bytes).substring(0, 12),
-                    });
-                  });
-                },
-                icon: const Icon(Icons.image_outlined),
-              ),
-              IconButton(
-                onPressed: _sending ? null : () => _send(_input.text),
-                icon: const Icon(Icons.send),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
