@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/locale/locale_controller.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_colors.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/l10n/l10n.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -47,6 +49,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final strings = lookupAppLocalizations(ref.watch(localeControllerProvider));
     final colors = context.maxx;
     final auth = ref.watch(authControllerProvider);
     final theme = ref.watch(themeControllerProvider);
@@ -87,7 +90,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             right: 8,
             child: ThemeToggleButton(
               dark: theme == ThemeChoice.dark,
-              onPressed: () => ref.read(themeControllerProvider.notifier).toggle(),
+              onPressed: () =>
+                  ref.read(themeControllerProvider.notifier).toggle(),
             ),
           ),
           SafeArea(
@@ -144,7 +148,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                   ScaleTransition(
                     scale: Tween<double>(begin: 1, end: 1.04).animate(_pulse),
                     child: MaxxButton(
-                      title: 'START YOUR FREE 7 DAYS',
+                      title: strings.startTrial,
                       onPressed: () => context.push('/register'),
                     ),
                   ),
@@ -155,7 +159,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                   ),
                   const SizedBox(height: 12),
                   MaxxButton(
-                    title: 'I ALREADY HAVE AN ACCOUNT',
+                    title: strings.haveAccount,
                     variant: MaxxButtonVariant.secondary,
                     onPressed: () => context.push('/login'),
                   ),
@@ -165,7 +169,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                         ref.read(authControllerProvider.notifier).enterDemo();
                         context.go('/home');
                       },
-                      child: const Text('EXPLORE DEMO'),
+                      child: Text(strings.exploreDemo),
                     ),
                   const SizedBox(height: 18),
                   Text(

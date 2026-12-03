@@ -57,20 +57,59 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final cases = <_Shot>[
-    _Shot('welcome', const WelcomeScreen(), find.text('START YOUR FREE 7 DAYS')),
-    _Shot('login', const LoginScreen(), find.text('Welcome Back'), action: _tapSignIn),
-    _Shot('register', const RegisterScreen(), find.text('Create Account'), action: _tapContinueEmpty),
+    _Shot(
+      'welcome',
+      const WelcomeScreen(),
+      find.text('START YOUR FREE 7 DAYS'),
+    ),
+    _Shot(
+      'login',
+      const LoginScreen(),
+      find.text('Welcome Back'),
+      action: _tapSignIn,
+    ),
+    _Shot(
+      'register',
+      const RegisterScreen(),
+      find.text('Create Account'),
+      action: _tapContinueEmpty,
+    ),
     _Shot(
       'otp',
       const OtpScreen(email: 'brother@maxx.app', mode: 'signup'),
       find.text("Verify It's You"),
       action: _tapVerifyEmpty,
     ),
-    _Shot('forgot-password', const ForgotPasswordScreen(), find.text('Reset Password'), action: _tapResetEmpty),
-    _Shot('reset-password', const ResetPasswordScreen(), find.text('New Password'), action: _tapUpdatePasswordEmpty),
-    _Shot('goals', const GoalsScreen(), find.text('Prime targets?'), action: _tapBeginner),
-    _Shot('weakspots', const WeakSpotsScreen(goals: 'Beginner'), find.text('Weak spots'), action: _tapWeakJaw),
-    _Shot('stats', const StatsScreen(), find.text('Quick Stats'), action: _tapHeightUnit),
+    _Shot(
+      'forgot-password',
+      const ForgotPasswordScreen(),
+      find.text('Reset Password'),
+      action: _tapResetEmpty,
+    ),
+    _Shot(
+      'reset-password',
+      const ResetPasswordScreen(),
+      find.text('New Password'),
+      action: _tapUpdatePasswordEmpty,
+    ),
+    _Shot(
+      'goals',
+      const GoalsScreen(),
+      find.text('Prime targets?'),
+      action: _tapBeginner,
+    ),
+    _Shot(
+      'weakspots',
+      const WeakSpotsScreen(goals: 'Beginner'),
+      find.text('Weak spots'),
+      action: _tapWeakJaw,
+    ),
+    _Shot(
+      'stats',
+      const StatsScreen(),
+      find.text('Quick Stats'),
+      action: _tapHeightUnit,
+    ),
     _Shot('plans', const PlansScreen(), find.text('GRIND')),
     _Shot(
       'payment',
@@ -78,12 +117,44 @@ void main() {
       find.text('Checkout'),
       action: _assertHonestTrial,
     ),
-    _Shot('retention', const RetentionScreen(), find.text('Retention Protocol')),
-    _Shot('home', const HomeScreen(), find.text('MISSION CONTROL'), auth: _signedIn),
-    _Shot('train', const TrainScreen(), find.text("The Captain's Gym"), action: _tapBodyTab, auth: _signedIn),
-    _Shot('focus', const FocusScreen(), find.text('Focus'), action: _openConfidenceModule, auth: _signedIn),
-    _Shot('social', const SocialScreen(), find.text('Social'), action: _tapDatingIq, auth: _signedIn),
-    _Shot('profile', const ProfileScreen(), find.text('Profile'), auth: _signedIn),
+    _Shot(
+      'retention',
+      const RetentionScreen(),
+      find.text('Retention Protocol'),
+    ),
+    _Shot(
+      'home',
+      const HomeScreen(),
+      find.text('MISSION CONTROL'),
+      auth: _signedIn,
+    ),
+    _Shot(
+      'train',
+      const TrainScreen(),
+      find.text("The Captain's Gym"),
+      action: _tapBodyTab,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'focus',
+      const FocusScreen(),
+      find.text('Focus'),
+      action: _openConfidenceModule,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'social',
+      const SocialScreen(),
+      find.text('Social'),
+      action: _tapDatingIq,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'profile',
+      const ProfileScreen(),
+      find.text('Profile'),
+      auth: _signedIn,
+    ),
     _Shot(
       'exercise',
       const ExerciseScreen(
@@ -97,7 +168,12 @@ void main() {
       action: _startExercise,
       auth: _signedIn,
     ),
-    _Shot('emergency', const EmergencyScreen(), find.text("DON'T GIVE UP"), action: _checkPushUps),
+    _Shot(
+      'emergency',
+      const EmergencyScreen(),
+      find.text("DON'T GIVE UP"),
+      action: _checkPushUps,
+    ),
     _Shot(
       'calculator',
       const CalculatorScreen(type: 'calorie'),
@@ -105,7 +181,13 @@ void main() {
       action: _tapCalculate,
       auth: _signedIn,
     ),
-    _Shot('supplements', const SupplementsScreen(), find.text('SUPPLEMENTS'), action: _tapSleepCategory, auth: _signedIn),
+    _Shot(
+      'supplements',
+      const SupplementsScreen(),
+      find.text('SUPPLEMENTS'),
+      action: _tapSleepCategory,
+      auth: _signedIn,
+    ),
     _Shot(
       'supplement-detail',
       const SupplementDetailScreen(
@@ -120,8 +202,20 @@ void main() {
       find.text('Zinc'),
       auth: _signedIn,
     ),
-    _Shot('stack-builder', const StackBuilderScreen(), find.text('GENOME ANALYZER'), action: _scanWithoutGoals, auth: _signedIn),
-    _Shot('library', const LibraryScreen(), find.text('THE LIBRARY'), action: _tapWatching, auth: _signedIn),
+    _Shot(
+      'stack-builder',
+      const StackBuilderScreen(),
+      find.text('GENOME ANALYZER'),
+      action: _scanWithoutGoals,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'library',
+      const LibraryScreen(),
+      find.text('THE LIBRARY'),
+      action: _tapWatching,
+      auth: _signedIn,
+    ),
     _Shot(
       'library-book',
       const LibraryBookScreen(id: 'book-1'),
@@ -134,10 +228,32 @@ void main() {
       find.text('Mewing, the quiet version'),
       auth: _signedIn,
     ),
-    _Shot('favorites', const FavoritesScreen(), find.text('WISHLIST & BOOKMARKS'), auth: _signedIn),
-    _Shot('support', const SupportScreen(), find.text('SUPPORT'), action: _sendEmptySupport, auth: _signedIn),
-    _Shot('settings', const SettingsScreen(), find.text('Settings'), action: _toggleDarkMode, auth: _signedIn),
-    _Shot('edit-profile', const EditProfileScreen(), find.text('Edit Profile'), auth: _signedIn),
+    _Shot(
+      'favorites',
+      const FavoritesScreen(),
+      find.text('WISHLIST & BOOKMARKS'),
+      auth: _signedIn,
+    ),
+    _Shot(
+      'support',
+      const SupportScreen(),
+      find.text('SUPPORT'),
+      action: _sendEmptySupport,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'settings',
+      const SettingsScreen(),
+      find.text('Settings'),
+      action: _toggleDarkMode,
+      auth: _signedIn,
+    ),
+    _Shot(
+      'edit-profile',
+      const EditProfileScreen(),
+      find.text('Edit Profile'),
+      auth: _signedIn,
+    ),
     _Shot(
       'change-password',
       const ChangePasswordScreen(),
@@ -145,7 +261,13 @@ void main() {
       action: _tapChangePasswordEmpty,
       auth: _signedIn,
     ),
-    _Shot('admin', const AdminScreen(), find.text('SUPER ADMIN'), action: _openContentTab, auth: _admin),
+    _Shot(
+      'admin',
+      const AdminScreen(),
+      find.text('SUPER ADMIN'),
+      action: _openContentTab,
+      auth: _admin,
+    ),
   ];
 
   for (final shot in cases) {

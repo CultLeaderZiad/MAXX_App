@@ -39,31 +39,33 @@ class AuthController extends _$AuthController {
     final userId = session?.user.id;
     RealtimeChannel? profileChannel;
     if (userId != null) {
-      profileChannel = ref.read(contentRepositoryProvider).listen(
-        name: 'profile:$userId',
-        table: 'profiles',
-        event: PostgresChangeEvent.update,
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'id',
-          value: userId,
-        ),
-        onChange: (payload) {
-          final row = asJsonMap(payload.newRecord);
-          if (row == null) return;
-          final profile = Profile.fromJson(row);
-          if (profile.banned) {
-            unawaited(signOut());
-            return;
-          }
-          state = AuthSnapshot(
-            userId: userId,
-            email: repo.currentEmail(),
-            profile: profile,
-            configured: repo.isConfigured,
+      profileChannel = ref
+          .read(contentRepositoryProvider)
+          .listen(
+            name: 'profile:$userId',
+            table: 'profiles',
+            event: PostgresChangeEvent.update,
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'id',
+              value: userId,
+            ),
+            onChange: (payload) {
+              final row = asJsonMap(payload.newRecord);
+              if (row == null) return;
+              final profile = Profile.fromJson(row);
+              if (profile.banned) {
+                unawaited(signOut());
+                return;
+              }
+              state = AuthSnapshot(
+                userId: userId,
+                email: repo.currentEmail(),
+                profile: profile,
+                configured: repo.isConfigured,
+              );
+            },
           );
-        },
-      );
     }
     ref.onDispose(() {
       subscription.cancel();
@@ -162,7 +164,9 @@ class AuthController extends _$AuthController {
   }
 
   void enterDemo() {
-    final trialEnd = DateTime.now().add(const Duration(days: 5)).toIso8601String();
+    final trialEnd = DateTime.now()
+        .add(const Duration(days: 5))
+        .toIso8601String();
     state = AuthSnapshot(
       userId: 'demo-user',
       email: 'demo@maxx.app',

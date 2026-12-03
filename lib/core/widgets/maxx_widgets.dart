@@ -57,17 +57,22 @@ class MaxxButton extends StatelessWidget {
       ),
       MaxxButtonVariant.ghost => const BoxDecoration(),
     };
-    return Opacity(
-      opacity: locked ? 0.55 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: locked ? null : onPressed,
-          borderRadius: BorderRadius.circular(MaxxRadius.md),
-          child: Ink(
-            height: 48,
-            decoration: decoration,
-            child: Center(child: child),
+    return Semantics(
+      button: true,
+      enabled: !locked,
+      label: title,
+      child: Opacity(
+        opacity: locked ? 0.55 : 1,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: locked ? null : onPressed,
+            borderRadius: BorderRadius.circular(MaxxRadius.md),
+            child: Ink(
+              height: 48,
+              decoration: decoration,
+              child: Center(child: child),
+            ),
           ),
         ),
       ),
@@ -76,6 +81,24 @@ class MaxxButton extends StatelessWidget {
 }
 
 enum MaxxButtonVariant { primary, secondary, danger, ghost }
+
+/// Centers page content on a tablet width. Phones keep the full width.
+class MaxxFrame extends StatelessWidget {
+  const MaxxFrame({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 840),
+        child: child,
+      ),
+    );
+  }
+}
 
 class MaxxField extends StatelessWidget {
   const MaxxField({
@@ -183,10 +206,15 @@ class MaxxPage extends StatelessWidget {
               elevation: 0,
               automaticallyImplyLeading: false,
               leading: showBack
-                  ? IconButton(
-                      onPressed:
-                          onBack ?? () => safeBack(context, fallback: fallback),
-                      icon: const Icon(Icons.arrow_back),
+                  ? Semantics(
+                      button: true,
+                      label: 'Back',
+                      child: IconButton(
+                        onPressed:
+                            onBack ??
+                            () => safeBack(context, fallback: fallback),
+                        icon: const Icon(Icons.arrow_back),
+                      ),
                     )
                   : null,
               title: title == null
@@ -200,7 +228,7 @@ class MaxxPage extends StatelessWidget {
                     ),
               actions: actions,
             ),
-      body: body,
+      body: MaxxFrame(child: body),
     );
   }
 }
@@ -291,7 +319,11 @@ class LoadingSpinner extends StatelessWidget {
 }
 
 class CaptainCard extends StatelessWidget {
-  const CaptainCard({required this.child, this.title = 'Your gym bro says:', super.key});
+  const CaptainCard({
+    required this.child,
+    this.title = 'Your gym bro says:',
+    super.key,
+  });
 
   final Widget child;
   final String title;
@@ -418,7 +450,11 @@ class BadgeChip extends StatelessWidget {
 }
 
 class ThemeToggleButton extends StatelessWidget {
-  const ThemeToggleButton({required this.dark, required this.onPressed, super.key});
+  const ThemeToggleButton({
+    required this.dark,
+    required this.onPressed,
+    super.key,
+  });
 
   final bool dark;
   final VoidCallback onPressed;
@@ -449,7 +485,10 @@ Future<void> showMaxxAlert(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(action)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(action),
+        ),
       ],
     ),
   );

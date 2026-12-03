@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "appTitle": "ماكس",
+  "startTrial": "ابدأ ٧ أيام مجانية",
+  "haveAccount": "لدي حساب بالفعل",
+  "exploreDemo": "استكشف النسخة التجريبية",
+  "missionControl": "غرفة المهام",
+  "demoBanner": "بيانات تجريبية · اربط Supabase للحفظ",
+  "settings": "الإعدادات",
+  "darkMode": "الوضع الداكن",
+  "language": "اللغة",
+  "english": "English",
+  "arabic": "العربية",
+  "back": "رجوع"
+}

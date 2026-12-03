@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:maxx/core/logging/maxx_log.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/content/data/demo_catalog.dart';
@@ -36,7 +37,9 @@ class ContentRepository {
 
   Future<List<JsonMap>> exercisesFor(List<String> programIds) {
     if (programIds.isEmpty) return Future.value(const []);
-    if (client == null) return Future.value(DemoCatalog.exercisesFor(programIds));
+    if (client == null) {
+      return Future.value(DemoCatalog.exercisesFor(programIds));
+    }
     return _rows(
       () => client!
           .from('exercises')
@@ -99,7 +102,9 @@ class ContentRepository {
   }
 
   Future<JsonMap?> dailyMissions(String userId, String day) {
-    if (client == null) return Future.value(DemoCatalog.dailyMissions(userId, day));
+    if (client == null) {
+      return Future.value(DemoCatalog.dailyMissions(userId, day));
+    }
     return _maybe(
       () => client!
           .from('daily_missions')
@@ -129,7 +134,8 @@ class ContentRepository {
           .select('id')
           .eq('user_id', userId);
       return asJsonList(rows).length;
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('workout count failed', error, stack);
       return 0;
     }
   }
@@ -337,7 +343,10 @@ class ContentRepository {
         .uploadBinary(
           path,
           bytes,
-          fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'),
+          fileOptions: const FileOptions(
+            upsert: true,
+            contentType: 'image/jpeg',
+          ),
         );
     return current.storage.from('avatars').getPublicUrl(path);
   }
@@ -436,7 +445,8 @@ class ContentRepository {
           .select('id')
           .eq('subscription_status', status);
       return asJsonList(rows).length;
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('count $table failed', error, stack);
       return 0;
     }
   }
@@ -470,7 +480,8 @@ class ContentRepository {
     if (client == null) return const [];
     try {
       return asJsonList(await query());
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('row query failed', error, stack);
       return const [];
     }
   }
@@ -479,7 +490,8 @@ class ContentRepository {
     if (client == null) return null;
     try {
       return asJsonMap(await query());
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('single-row query failed', error, stack);
       return null;
     }
   }

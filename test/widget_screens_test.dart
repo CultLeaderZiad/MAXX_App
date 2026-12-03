@@ -18,7 +18,9 @@ void main() {
     expect(find.text('Developed by Ziad Sabry'), findsOneWidget);
   });
 
-  testWidgets('login requires both fields before calling Supabase', (tester) async {
+  testWidgets('login requires both fields before calling Supabase', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -32,7 +34,9 @@ void main() {
     expect(find.text('Please fill in all fields'), findsOneWidget);
   });
 
-  testWidgets('home shows mission control for a signed-in profile', (tester) async {
+  testWidgets('home shows mission control for a signed-in profile', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

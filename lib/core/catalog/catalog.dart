@@ -187,20 +187,17 @@ const protocols = <ChoiceItem>[
   ChoiceItem(
     key: 'alpha',
     label: 'Alpha Protocol',
-    detail:
-        'Access Alpha Training Programs|Unlock Convo Lab AI|Confidence Audio Modules|Custom Diet Tracking',
+    detail: 'Access Alpha Training Programs|Unlock Convo Lab AI|Confidence Audio Modules|Custom Diet Tracking',
   ),
   ChoiceItem(
     key: 'grind',
     label: 'Grind Protocol',
-    detail:
-        'Advanced Body Calculations|Pro Supplement Scaffolding|Priority Gym Routines',
+    detail: 'Advanced Body Calculations|Pro Supplement Scaffolding|Priority Gym Routines',
   ),
   ChoiceItem(
     key: 'sigma',
     label: 'Sigma Protocol',
-    detail:
-        'Unlimited AI Mentor Scenarios|Complete Library Access|Full MAXX Ecosystem Unlocked',
+    detail: 'Unlimited AI Mentor Scenarios|Complete Library Access|Full MAXX Ecosystem Unlocked',
   ),
 ];
 
@@ -268,10 +265,8 @@ const confidenceModules = <ModuleData>[
     plan: 'trial',
     duration: '5 min',
     xp: 30,
-    content:
-        'Your body speaks before your mouth opens. Hold eye contact about 3 seconds. Shoulders back, chest open. Slow movement by 20%. Speak from the chest and pause before answering.',
-    challenge:
-        'For the next 24 hours: hold eye contact 1 second longer than feels comfortable.',
+    content: 'Your body speaks before your mouth opens. Hold eye contact about 3 seconds. Shoulders back, chest open. Slow movement by 20%. Speak from the chest and pause before answering.',
+    challenge: 'For the next 24 hours: hold eye contact 1 second longer than feels comfortable.',
   ),
   ModuleData(
     id: 2,
@@ -279,8 +274,7 @@ const confidenceModules = <ModuleData>[
     plan: 'trial',
     duration: '5 min',
     xp: 30,
-    content:
-        'Rejection is data, not judgment. The man who approaches and gets rejected has more data than the man who quit after three tries. Rejection means you are in the game.',
+    content: 'Rejection is data, not judgment. The man who approaches and gets rejected has more data than the man who quit after three tries. Rejection means you are in the game.',
     challenge: 'Ask for something today where the answer might be no.',
   ),
   ModuleData(
@@ -289,8 +283,7 @@ const confidenceModules = <ModuleData>[
     plan: 'alpha',
     duration: '6 min',
     xp: 35,
-    content:
-        'Every room has a hierarchy. Enter calmly. Lead by making a decision: suggest the venue. People follow those who move with certainty.',
+    content: 'Every room has a hierarchy. Enter calmly. Lead by making a decision: suggest the venue. People follow those who move with certainty.',
     challenge:
         'In your next social situation, speak 30% less than usual. Observe.',
   ),
@@ -300,10 +293,8 @@ const confidenceModules = <ModuleData>[
     plan: 'alpha',
     duration: '5 min',
     xp: 30,
-    content:
-        'Availability kills attraction. Have things you will not cancel: training, reading, work.',
-    challenge:
-        'Today: do not cancel any plan for anyone who does not deserve that priority.',
+    content: 'Availability kills attraction. Have things you will not cancel: training, reading, work.',
+    challenge: 'Today: do not cancel any plan for anyone who does not deserve that priority.',
   ),
   ModuleData(
     id: 5,
@@ -311,10 +302,8 @@ const confidenceModules = <ModuleData>[
     plan: 'alpha',
     duration: '6 min',
     xp: 35,
-    content:
-        'Most men perform confidence. Real confidence does not need approval and does not need to win every argument.',
-    challenge:
-        'Notice one moment today when you seek approval. Catch it. Do not act on it.',
+    content: 'Most men perform confidence. Real confidence does not need approval and does not need to win every argument.',
+    challenge: 'Notice one moment today when you seek approval. Catch it. Do not act on it.',
   ),
   ModuleData(
     id: 6,
@@ -322,10 +311,8 @@ const confidenceModules = <ModuleData>[
     plan: 'sigma',
     duration: '7 min',
     xp: 50,
-    content:
-        'Sigma is an operating mode, not a social rank. You do not need the room to recognize you. You are not performing for the room.',
-    challenge:
-        'Define one personal standard today that you will not explain to anyone.',
+    content: 'Sigma is an operating mode, not a social rank. You do not need the room to recognize you. You are not performing for the room.',
+    challenge: 'Define one personal standard today that you will not explain to anyone.',
   ),
   ModuleData(
     id: 7,
@@ -333,10 +320,8 @@ const confidenceModules = <ModuleData>[
     plan: 'grind',
     duration: '5 min',
     xp: 35,
-    content:
-        'Speak from the diaphragm. Drop your pitch at the end of sentences. Slightly slower than conversational speed. Pauses are power.',
-    challenge:
-        'Record yourself talking for 2 minutes. Listen back. Identify one thing to improve.',
+    content: 'Speak from the diaphragm. Drop your pitch at the end of sentences. Slightly slower than conversational speed. Pauses are power.',
+    challenge: 'Record yourself talking for 2 minutes. Listen back. Identify one thing to improve.',
   ),
   ModuleData(
     id: 8,
@@ -344,10 +329,8 @@ const confidenceModules = <ModuleData>[
     plan: 'grind',
     duration: '6 min',
     xp: 40,
-    content:
-        'Emotions are data, not directives. When provoked: breathe once, think twice, speak once. Do not decide at the peak of emotion.',
-    challenge:
-        'Today, when you feel irritated or anxious, wait 10 seconds before responding.',
+    content: 'Emotions are data, not directives. When provoked: breathe once, think twice, speak once. Do not decide at the peak of emotion.',
+    challenge: 'Today, when you feel irritated or anxious, wait 10 seconds before responding.',
   ),
   ModuleData(
     id: 9,
@@ -355,10 +338,8 @@ const confidenceModules = <ModuleData>[
     plan: 'alpha',
     duration: '7 min',
     xp: 45,
-    content:
-        'Facts tell. Stories sell. Structure: setup, tension, resolution. Specific details hit harder than generic nouns.',
-    challenge:
-        'Prepare one 2-minute personal story. Tell it to someone today.',
+    content: 'Facts tell. Stories sell. Structure: setup, tension, resolution. Specific details hit harder than generic nouns.',
+    challenge: 'Prepare one 2-minute personal story. Tell it to someone today.',
   ),
   ModuleData(
     id: 10,
@@ -366,10 +347,8 @@ const confidenceModules = <ModuleData>[
     plan: 'sigma',
     duration: '8 min',
     xp: 55,
-    content:
-        'Scarcity says this is the only chance. Abundance says this is one of many. If this does not work, another will.',
-    challenge:
-        'Write one backup option for a goal you have been treating as all-or-nothing.',
+    content: 'Scarcity says this is the only chance. Abundance says this is one of many. If this does not work, another will.',
+    challenge: 'Write one backup option for a goal you have been treating as all-or-nothing.',
   ),
 ];
 
@@ -382,34 +361,230 @@ const convoGuidelines = <String>[
 ];
 
 const convoScenarios = <ScenarioData>[
-  ScenarioData(id: 'maxx_mentor', title: 'MAXX AI Mentor', difficulty: 'MEDIUM', description: 'Discuss goals, strategies, and mindset.', plan: 'alpha', category: 'mentor'),
-  ScenarioData(id: 'porn_avoidance', title: 'Brain Rewire (Stop Porn)', difficulty: 'HARD', description: 'Handle urges and rewire your reward system.', plan: 'grind', category: 'social'),
-  ScenarioData(id: 'money_mastery', title: 'Wealth Strategist', difficulty: 'MEDIUM', description: 'Identify high-value skills and money routes.', plan: 'alpha', category: 'professional'),
-  ScenarioData(id: 'skill_acquisition', title: 'The Polymath (Learn Fast)', difficulty: 'MEDIUM', description: 'Learn anything faster with deliberate practice.', plan: 'alpha', category: 'mentor'),
-  ScenarioData(id: 'speak_women', title: 'Master Social Calibration', difficulty: 'MEDIUM', description: 'Speak to women naturally with less anxiety.', plan: 'grind', category: 'dating'),
-  ScenarioData(id: 'first_date', title: 'First Date', difficulty: 'EASY', description: 'Break the ice and build rapport over coffee.', plan: 'trial', category: 'dating'),
-  ScenarioData(id: 'cold_approach', title: 'Street Cold Approach', difficulty: 'HARD', description: 'Stop her on the street naturally.', plan: 'trial', category: 'dating'),
-  ScenarioData(id: 'gym_approach', title: 'Gym Approach', difficulty: 'HARD', description: 'Navigate the gym environment.', plan: 'grind', category: 'dating'),
-  ScenarioData(id: 'bar_approach', title: 'Bar / Club Approach', difficulty: 'MEDIUM', description: 'High energy social opening.', plan: 'grind', category: 'dating'),
-  ScenarioData(id: 'library_approach', title: 'Library / Bookstore Approach', difficulty: 'MEDIUM', description: 'A quieter, calibrated opener.', plan: 'alpha', category: 'dating'),
-  ScenarioData(id: 'number_close', title: 'The Number Close', difficulty: 'MEDIUM', description: 'Move from conversation to a number.', plan: 'alpha', category: 'dating'),
-  ScenarioData(id: 'texting_game', title: 'Texting Game', difficulty: 'EASY', description: 'Keep texting interesting without chasing.', plan: 'sigma', category: 'dating'),
-  ScenarioData(id: 'salary_negotiation', title: 'Salary Negotiation', difficulty: 'MEDIUM', description: 'Hold a number with a hiring manager.', plan: 'grind', category: 'professional'),
-  ScenarioData(id: 'conflict_frame', title: 'Hold Your Frame', difficulty: 'MEDIUM', description: 'Disagree without collapsing.', plan: 'alpha', category: 'social'),
-  ScenarioData(id: 'group_social', title: 'Group Social', difficulty: 'HARD', description: 'Join a group without forcing it.', plan: 'alpha', category: 'social'),
-  ScenarioData(id: 'friend_zone_escape', title: 'Friend Zone Escape', difficulty: 'HARD', description: 'Change the frame of a friendship.', plan: 'grind', category: 'dating'),
-  ScenarioData(id: 'mentor_connection', title: 'Mentor Connection', difficulty: 'MEDIUM', description: 'Ask for guidance without being needy.', plan: 'trial', category: 'professional'),
-  ScenarioData(id: 'group_amog', title: 'Group Dominance (AMOG)', difficulty: 'HARD', description: 'Stay composed when challenged in a group.', plan: 'sigma', category: 'social'),
-  ScenarioData(id: 'ex_conversation', title: 'Post-Breakup Frame', difficulty: 'HARD', description: 'Talk after a breakup without chasing.', plan: 'alpha', category: 'dating'),
-  ScenarioData(id: 'interview_alpha', title: 'Leadership Interview', difficulty: 'MEDIUM', description: 'Interview like someone who leads.', plan: 'grind', category: 'professional'),
-  ScenarioData(id: 'networking_event', title: 'Networking Event Power Move', difficulty: 'MEDIUM', description: 'Work a room with intent.', plan: 'grind', category: 'professional'),
-  ScenarioData(id: 'confrontation', title: 'Verbal Confrontation', difficulty: 'HARD', description: 'Respond when someone pushes.', plan: 'alpha', category: 'social'),
-  ScenarioData(id: 'social_proof', title: 'The Social Proof Approach', difficulty: 'MEDIUM', description: 'Open with context instead of a line.', plan: 'alpha', category: 'dating'),
-  ScenarioData(id: 'boundary_setting', title: 'Setting Boundaries', difficulty: 'MEDIUM', description: 'Say no without a speech.', plan: 'trial', category: 'social'),
-  ScenarioData(id: 'public_speaking', title: 'Public Speaking Challenge', difficulty: 'HARD', description: 'Hold a room for a minute.', plan: 'sigma', category: 'professional'),
-  ScenarioData(id: 'parent_conversation', title: 'Serious Talk with Parents', difficulty: 'MEDIUM', description: 'A hard conversation at home.', plan: 'grind', category: 'social'),
-  ScenarioData(id: 'dating_app_openers', title: 'Dating App Texting', difficulty: 'EASY', description: 'Open a match without a gimmick.', plan: 'trial', category: 'dating'),
-  ScenarioData(id: 'gym_approach_v2', title: 'Gym Approach (Advanced)', difficulty: 'MEDIUM', description: 'A second pass at gym calibration.', plan: 'trial', category: 'dating'),
+  ScenarioData(
+    id: 'maxx_mentor',
+    title: 'MAXX AI Mentor',
+    difficulty: 'MEDIUM',
+    description: 'Discuss goals, strategies, and mindset.',
+    plan: 'alpha',
+    category: 'mentor',
+  ),
+  ScenarioData(
+    id: 'porn_avoidance',
+    title: 'Brain Rewire (Stop Porn)',
+    difficulty: 'HARD',
+    description: 'Handle urges and rewire your reward system.',
+    plan: 'grind',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'money_mastery',
+    title: 'Wealth Strategist',
+    difficulty: 'MEDIUM',
+    description: 'Identify high-value skills and money routes.',
+    plan: 'alpha',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'skill_acquisition',
+    title: 'The Polymath (Learn Fast)',
+    difficulty: 'MEDIUM',
+    description: 'Learn anything faster with deliberate practice.',
+    plan: 'alpha',
+    category: 'mentor',
+  ),
+  ScenarioData(
+    id: 'speak_women',
+    title: 'Master Social Calibration',
+    difficulty: 'MEDIUM',
+    description: 'Speak to women naturally with less anxiety.',
+    plan: 'grind',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'first_date',
+    title: 'First Date',
+    difficulty: 'EASY',
+    description: 'Break the ice and build rapport over coffee.',
+    plan: 'trial',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'cold_approach',
+    title: 'Street Cold Approach',
+    difficulty: 'HARD',
+    description: 'Stop her on the street naturally.',
+    plan: 'trial',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'gym_approach',
+    title: 'Gym Approach',
+    difficulty: 'HARD',
+    description: 'Navigate the gym environment.',
+    plan: 'grind',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'bar_approach',
+    title: 'Bar / Club Approach',
+    difficulty: 'MEDIUM',
+    description: 'High energy social opening.',
+    plan: 'grind',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'library_approach',
+    title: 'Library / Bookstore Approach',
+    difficulty: 'MEDIUM',
+    description: 'A quieter, calibrated opener.',
+    plan: 'alpha',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'number_close',
+    title: 'The Number Close',
+    difficulty: 'MEDIUM',
+    description: 'Move from conversation to a number.',
+    plan: 'alpha',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'texting_game',
+    title: 'Texting Game',
+    difficulty: 'EASY',
+    description: 'Keep texting interesting without chasing.',
+    plan: 'sigma',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'salary_negotiation',
+    title: 'Salary Negotiation',
+    difficulty: 'MEDIUM',
+    description: 'Hold a number with a hiring manager.',
+    plan: 'grind',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'conflict_frame',
+    title: 'Hold Your Frame',
+    difficulty: 'MEDIUM',
+    description: 'Disagree without collapsing.',
+    plan: 'alpha',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'group_social',
+    title: 'Group Social',
+    difficulty: 'HARD',
+    description: 'Join a group without forcing it.',
+    plan: 'alpha',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'friend_zone_escape',
+    title: 'Friend Zone Escape',
+    difficulty: 'HARD',
+    description: 'Change the frame of a friendship.',
+    plan: 'grind',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'mentor_connection',
+    title: 'Mentor Connection',
+    difficulty: 'MEDIUM',
+    description: 'Ask for guidance without being needy.',
+    plan: 'trial',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'group_amog',
+    title: 'Group Dominance (AMOG)',
+    difficulty: 'HARD',
+    description: 'Stay composed when challenged in a group.',
+    plan: 'sigma',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'ex_conversation',
+    title: 'Post-Breakup Frame',
+    difficulty: 'HARD',
+    description: 'Talk after a breakup without chasing.',
+    plan: 'alpha',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'interview_alpha',
+    title: 'Leadership Interview',
+    difficulty: 'MEDIUM',
+    description: 'Interview like someone who leads.',
+    plan: 'grind',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'networking_event',
+    title: 'Networking Event Power Move',
+    difficulty: 'MEDIUM',
+    description: 'Work a room with intent.',
+    plan: 'grind',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'confrontation',
+    title: 'Verbal Confrontation',
+    difficulty: 'HARD',
+    description: 'Respond when someone pushes.',
+    plan: 'alpha',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'social_proof',
+    title: 'The Social Proof Approach',
+    difficulty: 'MEDIUM',
+    description: 'Open with context instead of a line.',
+    plan: 'alpha',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'boundary_setting',
+    title: 'Setting Boundaries',
+    difficulty: 'MEDIUM',
+    description: 'Say no without a speech.',
+    plan: 'trial',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'public_speaking',
+    title: 'Public Speaking Challenge',
+    difficulty: 'HARD',
+    description: 'Hold a room for a minute.',
+    plan: 'sigma',
+    category: 'professional',
+  ),
+  ScenarioData(
+    id: 'parent_conversation',
+    title: 'Serious Talk with Parents',
+    difficulty: 'MEDIUM',
+    description: 'A hard conversation at home.',
+    plan: 'grind',
+    category: 'social',
+  ),
+  ScenarioData(
+    id: 'dating_app_openers',
+    title: 'Dating App Texting',
+    difficulty: 'EASY',
+    description: 'Open a match without a gimmick.',
+    plan: 'trial',
+    category: 'dating',
+  ),
+  ScenarioData(
+    id: 'gym_approach_v2',
+    title: 'Gym Approach (Advanced)',
+    difficulty: 'MEDIUM',
+    description: 'A second pass at gym calibration.',
+    plan: 'trial',
+    category: 'dating',
+  ),
 ];
 
 const calculatorTypes = <ChoiceItem>[

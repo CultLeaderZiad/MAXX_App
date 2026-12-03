@@ -27,21 +27,31 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   @override
   void initState() {
     super.initState();
-    _tab = widget.scenario == null ? (widget.initialTab ?? 'Wisdom') : 'Convo Lab';
+    _tab = widget.scenario == null
+        ? (widget.initialTab ?? 'Wisdom')
+        : 'Convo Lab';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.maxx.bgPrimary,
-      appBar: AppBar(title: const Text('Focus'), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: const Text('Focus'),
+        automaticallyImplyLeading: false,
+      ),
       body: Column(
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final tab in const ['Wisdom', 'Confidence', 'Convo Lab', 'Library'])
+                for (final tab in const [
+                  'Wisdom',
+                  'Confidence',
+                  'Convo Lab',
+                  'Library',
+                ])
                   Padding(
                     padding: const EdgeInsets.all(4),
                     child: GestureDetector(
@@ -108,7 +118,9 @@ class _WisdomTabState extends ConsumerState<_WisdomTab> {
       children: [
         const SectionHeader(title: "TODAY'S WISDOM DROP"),
         Text(quote, style: const TextStyle(fontSize: 18)),
-        Text(readString(_card ?? const {}, 'author', fallback: 'MAXX Doctrine')),
+        Text(
+          readString(_card ?? const {}, 'author', fallback: 'MAXX Doctrine'),
+        ),
         if (readString(_card ?? const {}, 'action_today').isNotEmpty)
           CaptainCard(child: Text(readString(_card!, 'action_today'))),
         TextButton(
@@ -116,7 +128,9 @@ class _WisdomTabState extends ConsumerState<_WisdomTab> {
             final id = readString(_card ?? const {}, 'id');
             final userId = ref.read(authControllerProvider).userId;
             if (id.isEmpty || userId == null) return;
-            await ref.read(contentRepositoryProvider).saveWisdomFavorite(userId, id);
+            await ref
+                .read(contentRepositoryProvider)
+                .saveWisdomFavorite(userId, id);
           },
           child: const Text('Bookmark'),
         ),
@@ -150,7 +164,9 @@ class _ConfidenceTab extends ConsumerWidget {
         for (final module in confidenceModules)
           ListTile(
             title: Text(module.title),
-            subtitle: Text('${module.duration} · ${module.plan} · +${module.xp} XP'),
+            subtitle: Text(
+              '${module.duration} · ${module.plan} · +${module.xp} XP',
+            ),
             onTap: () {
               final blocked = gate.gateMessage(module.plan);
               if (blocked != null) {
@@ -164,7 +180,13 @@ class _ConfidenceTab extends ConsumerWidget {
                   padding: const EdgeInsets.all(20),
                   child: ListView(
                     children: [
-                      Text(module.title, style: const TextStyle(fontFamily: 'Cinzel', fontSize: 22)),
+                      Text(
+                        module.title,
+                        style: const TextStyle(
+                          fontFamily: 'Cinzel',
+                          fontSize: 22,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Text(module.content),
                       const SizedBox(height: 12),
@@ -173,13 +195,17 @@ class _ConfidenceTab extends ConsumerWidget {
                       MaxxButton(
                         title: 'MARK COMPLETE · +${module.xp} XP',
                         onPressed: () async {
-                          final userId = ref.read(authControllerProvider).userId;
+                          final userId = ref
+                              .read(authControllerProvider)
+                              .userId;
                           if (userId != null) {
-                            await ref.read(contentRepositoryProvider).logXp(
-                              userId: userId,
-                              amount: module.xp,
-                              reason: module.title,
-                            );
+                            await ref
+                                .read(contentRepositoryProvider)
+                                .logXp(
+                                  userId: userId,
+                                  amount: module.xp,
+                                  reason: module.title,
+                                );
                           }
                           if (context.mounted) Navigator.pop(context);
                         },
@@ -242,16 +268,26 @@ class _LibraryTabState extends ConsumerState<_LibraryTab> {
         ),
         Expanded(
           child: _items.isEmpty
-              ? EmptyState(message: _videos ? 'No videos match this filter.' : 'No books match this filter.')
+              ? EmptyState(
+                  message: _videos
+                      ? 'No videos match this filter.'
+                      : 'No books match this filter.',
+                )
               : ListView(
                   children: [
                     for (final item in _items)
                       ListTile(
                         title: Text(readString(item, 'title')),
-                        subtitle: Text(readString(item, _videos ? 'creator' : 'author')),
+                        subtitle: Text(
+                          readString(item, _videos ? 'creator' : 'author'),
+                        ),
                         onTap: () {
                           final id = readString(item, 'id');
-                          context.push(_videos ? '/library-video?id=$id' : '/library-book?id=$id');
+                          context.push(
+                            _videos
+                                ? '/library-video?id=$id'
+                                : '/library-book?id=$id',
+                          );
                         },
                       ),
                   ],

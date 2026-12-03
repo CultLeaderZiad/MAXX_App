@@ -1,3 +1,4 @@
+import 'package:maxx/core/logging/maxx_log.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -196,7 +197,8 @@ class AuthRepository {
       return await _createDefaultProfile(userId);
     } on AuthException {
       rethrow;
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('profile fetch failed', error, stack);
       return _createDefaultProfile(userId);
     }
   }
@@ -228,7 +230,8 @@ class AuthRepository {
       final map = asJsonMap(inserted);
       if (map == null) return null;
       return Profile.fromJson(map);
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('profile insert failed', error, stack);
       return Profile(
         id: userId,
         fullName: _metaString(meta, 'full_name', 'Brother'),
@@ -256,7 +259,8 @@ class AuthRepository {
       final map = asJsonMap(row);
       if (map == null) return false;
       return readBool(map, 'banned');
-    } on PostgrestException {
+    } on PostgrestException catch (error, stack) {
+      MaxxLog.error('banned check failed', error, stack);
       return false;
     }
   }

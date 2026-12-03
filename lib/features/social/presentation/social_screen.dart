@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
+import 'package:maxx/core/result/result.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
@@ -30,7 +31,10 @@ class _SocialScreenState extends ConsumerState<SocialScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.maxx.bgPrimary,
-      appBar: AppBar(title: const Text('Social'), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: const Text('Social'),
+        automaticallyImplyLeading: false,
+      ),
       body: Column(
         children: [
           SingleChildScrollView(
@@ -108,7 +112,9 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
   }
 
   Future<void> _load() async {
-    final rows = await ref.read(contentRepositoryProvider).posts(oldest: _oldest);
+    final rows = await ref
+        .read(contentRepositoryProvider)
+        .posts(oldest: _oldest);
     if (mounted) setState(() => _posts = rows);
   }
 
@@ -116,29 +122,39 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
     final content = _text.text.trim();
     if (content.isEmpty) return;
     if (containsBlockedKeyword(content)) {
-      await showMaxxAlert(context, title: 'Blocked', message: 'Keyword blocked');
+      await showMaxxAlert(
+        context,
+        title: 'Blocked',
+        message: 'Keyword blocked',
+      );
       return;
     }
     final userId = ref.read(authControllerProvider).userId;
     if (userId == null) return;
-    final token = ref.read(authRepositoryProvider).currentSession()?.accessToken;
+    final token = ref
+        .read(authRepositoryProvider)
+        .currentSession()
+        ?.accessToken;
     if (token != null) {
-      try {
-        final verdict = await BackendApi(token: token).post('/api/moderate-post', {
-          'content': content,
-        });
-        final approved = verdict['approved'];
+      final verdict = await BackendApi(token: token)
+          .post('/api/moderate-post', {
+            'content': content,
+          });
+      if (verdict is Ok<JsonMap>) {
+        final approved = verdict.value['approved'];
         if (approved is bool && !approved) {
           if (!mounted) return;
           await showMaxxAlert(
             context,
             title: 'Blocked',
-            message: readString(verdict, 'reason', fallback: 'Guidelines.'),
+            message: readString(
+              verdict.value,
+              'reason',
+              fallback: 'Guidelines.',
+            ),
           );
           return;
         }
-      } on BackendException {
-        // The feed still posts when the moderator is offline, matching a failed network call.
       }
     }
     final anon = 'Alpha_${Random().nextInt(9000) + 1000}';
@@ -204,7 +220,9 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                             : const Icon(Icons.image),
                         trailing: TextButton(
                           onPressed: () async {
-                            final userId = ref.read(authControllerProvider).userId;
+                            final userId = ref
+                                .read(authControllerProvider)
+                                .userId;
                             final id = readString(post, 'id');
                             if (userId == null || id.isEmpty) return;
                             final repo = ref.read(contentRepositoryProvider);
@@ -216,7 +234,9 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                             );
                             await _load();
                           },
-                          child: Text('Respect ${readInt(post, 'respect_count')}'),
+                          child: Text(
+                            'Respect ${readInt(post, 'respect_count')}',
+                          ),
                         ),
                       ),
                   ],
@@ -227,12 +247,21 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              Expanded(child: TextField(controller: _text, maxLength: 500, decoration: const InputDecoration(hintText: 'Broadcast'))),
+              Expanded(
+                child: TextField(
+                  controller: _text,
+                  maxLength: 500,
+                  decoration: const InputDecoration(hintText: 'Broadcast'),
+                ),
+              ),
               DropdownButton<String>(
                 value: _type,
                 items: const [
                   DropdownMenuItem(value: 'win', child: Text('win')),
-                  DropdownMenuItem(value: 'milestone', child: Text('milestone')),
+                  DropdownMenuItem(
+                    value: 'milestone',
+                    child: Text('milestone'),
+                  ),
                   DropdownMenuItem(value: 'insight', child: Text('insight')),
                 ],
                 onChanged: (value) => setState(() => _type = value ?? 'win'),
@@ -245,7 +274,10 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                   );
                   if (file == null) return;
                   final bytes = await file.readAsBytes();
-                  setState(() => _image = 'data:image/jpeg;base64,${base64Encode(bytes)}');
+                  setState(
+                    () => _image =
+                        'data:image/jpeg;base64,${base64Encode(bytes)}',
+                  );
                 },
                 icon: Icon(_image == null ? Icons.image_outlined : Icons.image),
               ),
@@ -279,24 +311,24 @@ class _AuditTabState extends ConsumerState<_AuditTab> {
 
   Future<void> _analyse() async {
     setState(() => _busy = true);
-    try {
-      final session = ref.read(authRepositoryProvider).currentSession();
-      final data = await BackendApi(token: session?.accessToken).post('/api/profile-audit', {
-        'platform': _platform,
-        'bio': _bio.text,
-      });
-      setState(() => _result = data);
-    } on BackendException catch (error) {
-      setState(() {
-        _result = {
+    final session = ref.read(authRepositoryProvider).currentSession();
+    final data = await BackendApi(token: session?.accessToken)
+        .post('/api/profile-audit', {
+          'platform': _platform,
+          'bio': _bio.text,
+        });
+    setState(() {
+      _result = switch (data) {
+        Ok(:final value) => value,
+        Err(:final failure) => {
           'score': 5,
           'strengths': ['Has some personality'],
-          'improvements': [error.message],
+          'improvements': [failure.message],
           'rewritten_bio': _bio.text,
           'quick_wins': ['Add one specific detail'],
-        };
-      });
-    }
+        },
+      };
+    });
     if (mounted) setState(() => _busy = false);
   }
 
@@ -319,13 +351,21 @@ class _AuditTabState extends ConsumerState<_AuditTab> {
         ),
         MaxxField(label: 'BIO', controller: _bio, maxLines: 4),
         const SizedBox(height: 12),
-        MaxxButton(title: _busy ? 'ANALYSING...' : 'ANALYSE PROFILE', loading: _busy, onPressed: _analyse),
+        MaxxButton(
+          title: _busy ? 'ANALYSING...' : 'ANALYSE PROFILE',
+          loading: _busy,
+          onPressed: _analyse,
+        ),
         if (result != null) ...[
           Text('Profile Score ${readDouble(result, 'score')} / 10'),
           Text('Strengths: ${readStringList(result, 'strengths').join(', ')}'),
-          Text('Improvements: ${readStringList(result, 'improvements').join(', ')}'),
+          Text(
+            'Improvements: ${readStringList(result, 'improvements').join(', ')}',
+          ),
           Text('Rewritten: ${readString(result, 'rewritten_bio')}'),
-          Text('Quick wins: ${readStringList(result, 'quick_wins').join(', ')}'),
+          Text(
+            'Quick wins: ${readStringList(result, 'quick_wins').join(', ')}',
+          ),
         ],
       ],
     );

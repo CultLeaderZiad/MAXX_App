@@ -5,6 +5,7 @@ analyzer:
     - "**/*.g.dart"
     - lib/generated_plugin_registrant.dart
     - build/**
+    - lib/l10n/generated/**
     - android/**
     - ios/**
 

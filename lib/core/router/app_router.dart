@@ -58,15 +58,18 @@ GoRouter appRouter(Ref ref) {
     routes: [
       GoRoute(
         path: '/',
-        pageBuilder: (context, state) => maxxTransition(state, const WelcomeScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const WelcomeScreen()),
       ),
       GoRoute(
         path: '/login',
-        pageBuilder: (context, state) => maxxTransition(state, const LoginScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const LoginScreen()),
       ),
       GoRoute(
         path: '/register',
-        pageBuilder: (context, state) => maxxTransition(state, const RegisterScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const RegisterScreen()),
       ),
       GoRoute(
         path: '/otp',
@@ -90,7 +93,8 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/goals',
-        pageBuilder: (context, state) => maxxTransition(state, const GoalsScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const GoalsScreen()),
       ),
       GoRoute(
         path: '/weakspots',
@@ -101,11 +105,13 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/stats',
-        pageBuilder: (context, state) => maxxTransition(state, const StatsScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const StatsScreen()),
       ),
       GoRoute(
         path: '/plans',
-        pageBuilder: (context, state) => maxxTransition(state, const PlansScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const PlansScreen()),
       ),
       GoRoute(
         path: '/payment',
@@ -145,8 +151,8 @@ GoRouter appRouter(Ref ref) {
                 pageBuilder: (context, state) => maxxTransition(
                   state,
                   FocusScreen(
-                  initialTab: state.uri.queryParameters['tab'],
-                  scenario: state.uri.queryParameters['scenario'],
+                    initialTab: state.uri.queryParameters['tab'],
+                    scenario: state.uri.queryParameters['scenario'],
                   ),
                 ),
               ),
@@ -209,7 +215,9 @@ GoRouter appRouter(Ref ref) {
         path: '/calculator',
         pageBuilder: (context, state) => maxxTransition(
           state,
-          CalculatorScreen(type: state.uri.queryParameters['type'] ?? 'calorie'),
+          CalculatorScreen(
+            type: state.uri.queryParameters['type'] ?? 'calorie',
+          ),
         ),
       ),
       GoRoute(
@@ -275,7 +283,8 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/admin',
-        pageBuilder: (context, state) => maxxTransition(state, const AdminScreen()),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const AdminScreen()),
       ),
     ],
   );

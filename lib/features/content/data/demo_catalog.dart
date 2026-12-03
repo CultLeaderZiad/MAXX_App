@@ -37,7 +37,12 @@ abstract final class DemoCatalog {
       'user_id': userId,
       'mission_date': day,
       'tasks': [
-        {'id': '1', 'title': 'Complete a workout', 'xp': 40, 'completed': false},
+        {
+          'id': '1',
+          'title': 'Complete a workout',
+          'xp': 40,
+          'completed': false,
+        },
         {'id': '2', 'title': 'Daily meditation', 'xp': 30, 'completed': true},
         {'id': '3', 'title': 'Log supplements', 'xp': 30, 'completed': false},
       ],
@@ -64,11 +69,13 @@ abstract final class DemoCatalog {
   static List<JsonMap> catalog() => _supplements;
 
   static List<JsonMap> stackForGoals(List<String> goals) {
-    final matched = _supplements.where((row) {
-      final tags = row['goal_tags'];
-      if (tags is! List) return false;
-      return tags.any(goals.contains);
-    }).take(4);
+    final matched = _supplements
+        .where((row) {
+          final tags = row['goal_tags'];
+          if (tags is! List) return false;
+          return tags.any(goals.contains);
+        })
+        .take(4);
     final rows = matched.toList();
     if (rows.isNotEmpty) return rows;
     return _supplements.take(3).toList();
@@ -236,7 +243,11 @@ abstract final class DemoCatalog {
       'title': 'The Daily Protocol',
       'author': 'MAXX Doctrine',
       'description': 'A short field manual: train, eat, speak, and sleep in the same order every day.',
-      'key_lessons': ['One hard set before noon', 'No phone for the first hour', 'Write the day down at night'],
+      'key_lessons': [
+        'One hard set before noon',
+        'No phone for the first hour',
+        'Write the day down at night',
+      ],
       'is_active': true,
     },
   ];
@@ -254,7 +265,8 @@ abstract final class DemoCatalog {
 
   static const _wisdom = <String, Object?>{
     'id': 'wisdom-today',
-    'quote': 'Discipline is choosing what you want most over what you want now.',
+    'quote':
+        'Discipline is choosing what you want most over what you want now.',
     'author': 'MAXX Doctrine',
     'action_today': 'Do the first set before you open a feed.',
     'content': 'One kept promise beats a perfect plan.',
@@ -280,7 +292,8 @@ abstract final class DemoCatalog {
     {
       'id': 'post-1',
       'anon_display_name': 'Alpha_1842',
-      'content': 'Finished the jaw set on a walk. Nobody noticed. That was the point.',
+      'content':
+          'Finished the jaw set on a walk. Nobody noticed. That was the point.',
       'post_type': 'win',
       'respect_count': 6,
       'is_flagged': false,

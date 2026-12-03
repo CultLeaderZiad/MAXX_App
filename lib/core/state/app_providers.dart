@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
+import 'package:maxx/core/storage/secret_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -8,6 +10,11 @@ enum ThemeChoice { dark, light }
 
 @Riverpod(keepAlive: true)
 KeyValueStore keyValueStore(Ref ref) => MemoryStore();
+
+/// Tests and demo mode use memory. `main` overrides this with secure storage.
+final Provider<SecretStore> secretStoreProvider = Provider<SecretStore>(
+  (ref) => MemorySecretStore(),
+);
 
 @Riverpod(keepAlive: true)
 SupabaseClient? supabaseClient(Ref ref) => null;
