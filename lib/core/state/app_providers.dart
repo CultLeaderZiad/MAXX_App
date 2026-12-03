@@ -15,9 +15,13 @@ KeyValueStore keyValueStore(Ref ref) => MemoryStore();
 @Riverpod(keepAlive: true)
 SupabaseClient? supabaseClient(Ref ref) => null;
 
-/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+/// The backend chosen at build time (`--dart-define=BACKEND=...`).
 @Riverpod(keepAlive: true)
-bool remoteMode(Ref ref) => Env.useRemote;
+BackendKind backendKind(Ref ref) => Env.backend;
+
+/// `true` for any backend other than the on-device demo.
+@Riverpod(keepAlive: true)
+bool remoteMode(Ref ref) => ref.watch(backendKindProvider) != BackendKind.demo;
 
 /// On-device database behind every demo repository.
 @Riverpod(keepAlive: true)

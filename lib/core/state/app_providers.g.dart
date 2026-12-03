@@ -92,16 +92,62 @@ final class SupabaseClientProvider
 
 String _$supabaseClientHash() => r'e034314418ad8d758342b69de8cf5438dfb7b7e1';
 
-/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+/// The backend chosen at build time (`--dart-define=BACKEND=...`).
+
+@ProviderFor(backendKind)
+final backendKindProvider = BackendKindProvider._();
+
+/// The backend chosen at build time (`--dart-define=BACKEND=...`).
+
+final class BackendKindProvider
+    extends $FunctionalProvider<BackendKind, BackendKind, BackendKind>
+    with $Provider<BackendKind> {
+  /// The backend chosen at build time (`--dart-define=BACKEND=...`).
+  BackendKindProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backendKindProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backendKindHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackendKind> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BackendKind create(Ref ref) {
+    return backendKind(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackendKind value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackendKind>(value),
+    );
+  }
+}
+
+String _$backendKindHash() => r'049ffb9496e4a118261195d92bd4c7546f1db9f4';
+
+/// `true` for any backend other than the on-device demo.
 
 @ProviderFor(remoteMode)
 final remoteModeProvider = RemoteModeProvider._();
 
-/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+/// `true` for any backend other than the on-device demo.
 
 final class RemoteModeProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+  /// `true` for any backend other than the on-device demo.
   RemoteModeProvider._()
     : super(
         from: null,
@@ -135,7 +181,7 @@ final class RemoteModeProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$remoteModeHash() => r'f30520c18e269b782630b21cfe91e6ad3b619fda';
+String _$remoteModeHash() => r'5ef93684fd315d1a1757143297d3d4bc1e95a3de';
 
 /// On-device database behind every demo repository.
 

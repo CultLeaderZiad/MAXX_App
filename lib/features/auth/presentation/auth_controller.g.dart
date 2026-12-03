@@ -48,7 +48,7 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'7725c15e1bd84c6539b997fd0bbac854507985d5';
+String _$authRepositoryHash() => r'e847c75a3368ad4e7ebf75d7a8c760e9f13349cb';
 
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
@@ -82,7 +82,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'b1d046150ffbb7cf3e55f88018fadd23c4522af2';
+String _$authControllerHash() => r'a98fd4565b8b28ef5794d2b61654ea8804abcbf6';
 
 abstract class _$AuthController extends $Notifier<AuthSnapshot> {
   AuthSnapshot build();

@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:maxx/core/config/env.dart';
+import 'package:maxx/core/errors/backend_not_connected.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
 import 'package:maxx/features/auth/data/demo_auth_repository.dart';
+import 'package:maxx/features/auth/data/firebase_auth_repository.dart';
 import 'package:maxx/features/auth/data/supabase_auth_repository.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
@@ -13,13 +16,16 @@ part 'auth_controller.g.dart';
 
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  if (ref.watch(remoteModeProvider)) {
-    return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
-  }
-  return DemoAuthRepository(
-    ref.watch(localDatabaseProvider),
-    ref.watch(keyValueStoreProvider),
-  );
+  return switch (ref.watch(backendKindProvider)) {
+    BackendKind.demo => DemoAuthRepository(
+      ref.watch(localDatabaseProvider),
+      ref.watch(keyValueStoreProvider),
+    ),
+    BackendKind.supabase => SupabaseAuthRepository(
+      ref.watch(supabaseClientProvider),
+    ),
+    BackendKind.firebase => const FirebaseAuthRepository(),
+  };
 }
 
 @Riverpod(keepAlive: true)
@@ -127,7 +133,7 @@ class AuthController extends _$AuthController {
   Future<String?> updateProfile(JsonMap values) async {
     final repo = ref.read(authRepositoryProvider);
     final userId = state.userId;
-    if (!repo.isConfigured) return _missing;
+    if (!repo.isConfigured) return _missing();
     if (userId == null) return 'Not logged in';
     final error = await repo.updateProfile(userId, values);
     if (error == null) await refreshProfile();
@@ -145,11 +151,14 @@ class AuthController extends _$AuthController {
     Future<String?> Function(AuthRepository repo) action,
   ) async {
     final repo = ref.read(authRepositoryProvider);
-    if (!repo.isConfigured) return _missing;
+    if (!repo.isConfigured) return _missing();
     return action(repo);
   }
 
-  static const _missing =
-      'Remote mode is on but Supabase is not configured. Set SUPABASE_URL and '
-      'SUPABASE_ANON_KEY, or run without USE_REMOTE for the offline demo.';
+  String _missing() => switch (ref.read(backendKindProvider)) {
+    BackendKind.supabase =>
+      'Supabase is selected but not configured. Set SUPABASE_URL and '
+          'SUPABASE_ANON_KEY, or run without BACKEND for the offline demo.',
+    final kind => BackendNotConnected(kind.label).message,
+  };
 }

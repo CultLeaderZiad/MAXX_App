@@ -147,15 +147,14 @@ flutter run \
 
 ## Data modes
 
-Every screen talks to a repository interface, never to Supabase or HTTP directly:
+Every screen talks to a repository interface, never to a backend directly. `--dart-define=BACKEND=demo|supabase|firebase` picks the implementation (demo when unset). Details and the Firebase rollout guide: [`BACKEND_ADAPTERS.md`](BACKEND_ADAPTERS.md).
 
-| Interface | Demo (default) | Remote (`USE_REMOTE=true`) |
-| --- | --- | --- |
-| `AuthRepository` (`lib/features/auth/data/`) | `DemoAuthRepository`: on-device accounts, salted SHA-256 passwords, session in prefs, OTP `123456` | `SupabaseAuthRepository`: Supabase Auth; session stored with `flutter_secure_storage` (`SecureSessionStorage`) |
-| `ContentRepository` (`lib/features/content/data/`) | `DemoContentRepository` over `LocalDatabase` | `SupabaseContentRepository`: the original Supabase queries |
-| `CoachRepository` (`lib/features/coach/data/`) | `DemoCoachRepository`: scripted, rule-based coach and bio audit | `RemoteCoachRepository`: `POST /api/conversation`, `POST /api/profile-audit` on `BACKEND_URL` |
+| Interface | Demo (default) | Supabase (`BACKEND=supabase`) | Firebase (`BACKEND=firebase`) |
+| --- | --- | --- | --- |
+| `AuthRepository` (`lib/features/auth/data/`) | `DemoAuthRepository`: on-device accounts, salted SHA-256 passwords, session in prefs, OTP `123456` | `SupabaseAuthRepository`: Supabase Auth; session stored with `flutter_secure_storage` (`SecureSessionStorage`) | `FirebaseAuthRepository`: skeleton, reports "not connected" |
+| `ContentRepository` (`lib/features/content/data/`) | `DemoContentRepository` over `LocalDatabase` | `SupabaseContentRepository`: the original Supabase queries | `FirebaseContentRepository`: skeleton with the Firestore path for each method |
 
-`LocalDatabase` (`lib/core/data/`) is a small JSON table store seeded from `demo_seed.dart` (programs, exercises, guides, wisdom cards, mentors, community posts, supplements, books, 9 member profiles, admin logs) and persisted to shared preferences after every write, so demo progress survives restarts. Seed dates are relative to the first launch.
+`LocalDatabase` (`lib/core/data/`) is a small JSON table store seeded from `demo_seed.dart` (programs, exercises, guides, wisdom cards, mentors, supplements, books, 9 member profiles, admin logs) and persisted to shared preferences after every write, so demo progress survives restarts. Seed dates are relative to the first launch.
 
 Demo account: `demo@maxx.app` / `MaxxDemo1!` (admin, Alpha plan). The sign-in screen shows it and has a one-tap fill button in demo mode.
 

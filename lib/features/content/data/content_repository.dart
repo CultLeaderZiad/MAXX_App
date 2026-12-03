@@ -1,25 +1,31 @@
 import 'dart:typed_data';
 
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/content/data/demo_content_repository.dart';
+import 'package:maxx/features/content/data/firebase_content_repository.dart';
 import 'package:maxx/features/content/data/supabase_content_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'content_repository.g.dart';
 
-/// Demo data by default; Supabase with `--dart-define=USE_REMOTE=true`.
+/// Picks the implementation for the backend chosen at build time.
 @Riverpod(keepAlive: true)
 ContentRepository contentRepository(Ref ref) {
-  if (ref.watch(remoteModeProvider)) {
-    return SupabaseContentRepository(ref.watch(supabaseClientProvider));
-  }
-  return DemoContentRepository(ref.watch(localDatabaseProvider));
+  return switch (ref.watch(backendKindProvider)) {
+    BackendKind.demo => DemoContentRepository(ref.watch(localDatabaseProvider)),
+    BackendKind.supabase => SupabaseContentRepository(
+      ref.watch(supabaseClientProvider),
+    ),
+    BackendKind.firebase => const FirebaseContentRepository(),
+  };
 }
 
-/// Content, progress, community and admin data. Implemented by
-/// `DemoContentRepository` (offline seeded data, default) and
-/// `SupabaseContentRepository` (`--dart-define=USE_REMOTE=true`).
+/// Content, progress and admin data. Implemented by `DemoContentRepository`
+/// (offline seeded data, default), `SupabaseContentRepository`
+/// (`BACKEND=supabase`) and the `FirebaseContentRepository` skeleton
+/// (`BACKEND=firebase`).
 abstract interface class ContentRepository {
   bool get isReady;
 

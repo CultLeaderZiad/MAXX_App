@@ -10,14 +10,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Starts MAXX. Offline demo data by default; pass
-/// `--dart-define=USE_REMOTE=true` (plus the Supabase defines) for the live
-/// backend.
+/// `--dart-define=BACKEND=supabase` (plus the Supabase defines) for the live
+/// backend. `BACKEND=firebase` selects the Firebase skeleton; see
+/// `docs/BACKEND_ADAPTERS.md` for wiring it up.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
   SupabaseClient? client;
-  if (Env.remoteEnabled) {
+  // Firebase: call `await Firebase.initializeApp(...)` here once the
+  // firebase_core package and the platform config files are added.
+  if (Env.supabaseEnabled) {
     await Supabase.initialize(
       url: Env.supabaseUrl,
       publishableKey: Env.supabaseAnonKey,
