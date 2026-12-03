@@ -308,6 +308,114 @@ Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and t
 - Backend Python. This rebuild is the client. `server.py` bugs are listed above and were not changed.
 - iOS binary. No macOS/Xcode in this environment. The `ios/` project is generated and the bundle id is set.
 
+## Analysis (December 2026)
+
+This section is the current state after PRs #6, #7, #9, #10 and the screenshot pass. "Verified" means checked on the box: an integration test in `integration_test/core_flows_test.dart`, a screenshot in `docs/screenshots/`, or both. Nothing here was run on a physical phone or on iOS.
+
+About the old backend: `https://maxx-app.onrender.com/api/status` was re-checked on 2026-12-03 at 09:58 (Cairo). The first request timed out after 20 s (Render free-tier cold start), and the next one returned `{"status":"online","supabase":"connected"}`. So the API is alive, but slow to wake and outside this repo. The app still runs **offline by default** and only talks to it with `--dart-define=USE_REMOTE=true` plus `BACKEND_URL`.
+
+### (a) What exists and its status
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Offline demo mode | Works, verified | Seeded `LocalDatabase` (JSON tables in `shared_preferences`). Demo account `demo@maxx.app`, codes `123456`. |
+| Remote mode (Supabase + MAXX API) | Built, not verified end to end | Same screens through the remote repositories. Needs a Supabase project and keys; none are in the repo. |
+| Auth: sign in, sign up, email code, forgot and reset password | Works in demo, verified | Passwords hashed with salt (SHA-256) in demo; Supabase session in `flutter_secure_storage`. |
+| Onboarding: goals, weak spots, stats, plans | Works, verified | PR #10 fixed `/plans` and `/payment` bouncing to Home after onboarding. |
+| Payment | UI only, like the original | Writes plan and a 7-day trial; no real charge. |
+| Home, missions, XP, streaks | Works, verified | |
+| Train programs, exercise timer | Works, verified (screenshots) | Form videos play in a WebView on devices; not rendered in tests. |
+| Body calculators (6) | Works, verified | Pure functions in `body_math.dart` with unit tests. |
+| Focus: wisdom, confidence, convo lab, library | Works, verified | Convo lab uses the coach repository: scripted replies offline, `/api/conversation` in remote mode. |
+| Social: feed, respect, dating lessons, profile audit | Works, verified | Audit is a local heuristic offline, `/api/profile-audit` in remote mode. |
+| Profile, favorites, settings, edit profile, change password | Works, verified | Avatar is stored on the device (data URI), capped at 512 px. |
+| Supplements, detail, stack builder | Works, verified (screenshots) | Stack builder filters the catalog; it does not call Gemini. |
+| Support form | Works in demo | Stored as a local `support_tickets` row. |
+| Admin console | Works for the admin role | The demo account is an admin. |
+| Light/dark theme | Works | Dark is the default. Full token theme, l10n (EN/AR, RTL) and accessibility are PR #8's scope. |
+| Android build | Works | `com.ziad.maxxapp`, min SDK 24, debug APK built in CI. No release signing in the repo. |
+| iOS | Not verified | Project, Podfile and bundle id are set; there is no Mac here. |
+| Tests and CI | Works | Unit, widget and 6 integration flows; CI runs format, analyze, tests and a debug APK. |
+
+### (b) Features to ADD, ranked by value and effort
+
+| # | Feature | Value | Effort | Why |
+| --- | --- | --- | --- | --- |
+| 1 | Server-side account deletion | High | Low | Required by the App Store and Play policies for apps with sign-up; today the button only signs out. |
+| 2 | Release signing and a Play internal-testing track | High | Low | Needs Ziad's keystore; nothing else blocks a test release. |
+| 3 | A real Supabase project for remote mode, with row-level security reviewed | High | Medium | Remote code paths exist but have not been run against a live project. |
+| 4 | Daily mission reminders (local notifications) | High | Medium | Streaks are the core loop; reminders are the cheapest retention win. |
+| 5 | Progress charts (XP, workouts, weight over time) | Medium | Low | The data already exists in `xp_log`, `daily_missions` and the profile. |
+| 6 | Crash and error reporting (Sentry or Crashlytics) | Medium | Low | Typed errors are logged today but never leave the device. |
+| 7 | Store billing (`in_app_purchase` or RevenueCat) instead of the mock checkout | High | High | Needed before charging anyone; plan gating already reads `plan` and `trial_end`. |
+| 8 | Move demo progress into a new account on sign-up | Medium | Medium | Lets a demo user keep their streak when they register. |
+| 9 | AI stack builder through `/api/supplement-stack` | Medium | Medium | The route exists on the API; the screen only filters the catalog. |
+| 10 | Biometric app lock (`local_auth`) | Low | Low | The settings switch is still an alert. |
+
+### (c) What to REPLACE
+
+| Today | Replace with | Reason |
+| --- | --- | --- |
+| Mock Apple Pay / Stripe / PayPal checkout | Store billing (`in_app_purchase` / RevenueCat) | Stores require their own billing for digital subscriptions. |
+| FastAPI on Render free tier (20 s cold start) | A paid always-on instance, or Supabase Edge Functions | First AI request after idle waits ~20 s or times out. |
+| Two XP ladders (home 500/1500/5000, profile 1000/3000/6000) | One ladder in `domain/` | Users see different ranks on two screens. |
+| Avatar as a data URI in the profile row | Supabase Storage with a URL in the profile | Keeps profile rows small and works across devices. |
+| Change password without checking the old one | Re-authenticate, then update | Same weakness as the Expo screen. |
+| YouTube in a WebView with unrestricted JavaScript | `youtube_player_iframe`, or open the YouTube app | Smaller attack surface and a better player. |
+| JSON tables in `shared_preferences` for demo data | `drift` (SQLite) if the demo grows | Fine at today's size; it rewrites a whole table on each change. |
+
+### (d) What was REMOVED, and why
+
+Everything removed is listed with its reason and PR in the [Removed features log](#removed-features-log) at the end of this file. In short:
+
+- The Expo / React Native client and the Python API code (PR #6). They are in git history at `21acb88`.
+- The in-app Gemini key and model picker (PR #7). The key sat in plain storage and was sent to the server; AI keys belong on the server only.
+- The hard-coded `BACKEND_URL` default (PR #7). The app must not depend on a host outside the repo to start.
+- Cleartext HTTP, camera and media permissions on Android (PR #9). Nothing in the app needs them.
+- Things never ported, with reasons, are under [Not ported, and why](#not-ported-and-why).
+
+### Parity checklist: TSX → Dart → status
+
+| Expo source (`21acb88`) | Dart | Status | Verified by |
+| --- | --- | --- | --- |
+| `app/index.tsx` | `welcome/presentation/welcome_screen.dart` | Done | `02_welcome`, `45_welcome_dark`, integration |
+| `app/login.tsx` | `auth/presentation/login_screen.dart` | Done | `03_login`, integration |
+| `app/register.tsx` | `auth/presentation/register_screen.dart` | Done; photo stays local | `04_register`, integration |
+| `app/otp.tsx` | `auth/presentation/otp_screen.dart` | Done | `05_otp`, integration |
+| `app/forgot-password.tsx` | `auth/presentation/password_screens.dart` | Done | `06_forgot_password` |
+| `app/reset-password.tsx` | `auth/presentation/password_screens.dart` | Done | `07_reset_password` |
+| `app/goals.tsx` | `onboarding/presentation/onboarding_screens.dart` | Done | `08_goals`, integration |
+| `app/weakspots.tsx` | same file | Done | `09_weak_spots`, integration |
+| `app/stats.tsx` | same file | Done; unit bug fixed | `10_stats`, integration |
+| `app/plans.tsx` | `plans/presentation/plan_screens.dart` | Done | `11_plans`, integration |
+| `app/payment.tsx` | same file | Done (mock, as in Expo) | `12_payment` |
+| `app/(tabs)/_layout.tsx` | `shell/presentation/main_shell.dart` | Done | integration (tab bar) |
+| `app/(tabs)/index.tsx` | `home/presentation/home_screen.dart` | Done | `13_home`, `40_home_dark`, integration |
+| `app/(tabs)/train.tsx` | `train/presentation/train_screen.dart` | Done | `14_train`, `41_train_dark`, integration |
+| `app/exercise.tsx` | `exercise/presentation/exercise_screen.dart` | Done | `15_exercise` |
+| `app/calculator.tsx` | `calculator/presentation/calculator_screen.dart` | Done | `16_calculator`, integration, unit |
+| `app/(tabs)/focus.tsx` | `focus/presentation/focus_screen.dart` | Done | `17_focus`, `42_focus_dark`, integration |
+| `app/library.tsx` | `library/presentation/library_screens.dart` | Done | `18_library`, integration |
+| `app/library-book.tsx` | same file | Done; buy button shows even with no link (PR #8 hides it) | `19_library_book` |
+| `app/library-video.tsx` | same file | Done | `20_library_video` |
+| `app/(tabs)/social.tsx` | `social/presentation/social_screen.dart` | Done; realtime replaced by refetch | `21_social`, `43_social_dark`, integration |
+| `app/(tabs)/profile.tsx` | `profile/presentation/profile_screen.dart` | Done | `22_profile`, `44_profile_dark`, integration |
+| `app/favorites.tsx` | `library/presentation/library_screens.dart` | Done | `23_favorites` (empty state) |
+| `app/supplements.tsx` | `supplements/presentation/supplement_screens.dart` | Done | `24_supplements` |
+| `app/supplement-detail.tsx` | same file | Done | `25_supplement_detail` |
+| `app/stack-builder.tsx` | same file | Done (catalog filter, as in Expo) | `26_stack_builder` |
+| `app/emergency.tsx` | `emergency/presentation/emergency_screen.dart` | Done | `27_emergency` |
+| `app/nofap.tsx` | `plans/presentation/plan_screens.dart` (`/retention`) | Done | `28_retention` |
+| `app/settings/index.tsx` | `settings/presentation/settings_screens.dart` | Done; Face ID and delete account as in Expo | `29_settings`, integration |
+| `app/settings/edit-profile.tsx` | same file | Done | `30_edit_profile` |
+| `app/settings/change-password.tsx` | same file | Done; old password not checked (see REPLACE) | `31_change_password` |
+| `app/support.tsx` | same file | Done; ticket is saved | `32_support` |
+| `app/admin/index.tsx` | `admin/presentation/admin_screen.dart` | Done | `33_admin` |
+| `app/+html.tsx` | none | Dropped (Expo web shell) | n/a |
+| Native splash (`app.json`) | `flutter_native_splash.yaml` | Done | `01_splash` (composed from the splash config) |
+
+Paths are relative to `frontend/` (Expo) and `lib/features/` (Dart). The full file map, including contexts, hooks and libraries, is in [File map](#file-map-ts--tsx--dart).
+
 ## Open questions for Ziad
 
 1. ~~Which live API?~~ Answered: both old hosts are dead. The app runs offline by default; a new backend can be plugged in via `BACKEND_URL` + `USE_REMOTE=true`.
@@ -331,5 +439,5 @@ Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and t
 | Removed | Why | PR |
 | --- | --- | --- |
 | Convo lab "AI engine settings" (user Gemini key + model picker) | The key was stored in plain shared preferences and posted to the backend; the backend it targeted is dead. AI keys belong on the server only. | PR 2 |
-| Hard-coded `BACKEND_URL` default `https://maxx-app.onrender.com` | Host is dead; the app now runs offline by default. | PR 2 |
-| Library videos in demo mode | No verified YouTube IDs to seed; the list shows its empty state instead of broken players. Remote mode still reads `library_videos`. | PR 2 |
+| Hard-coded `BACKEND_URL` default `https://maxx-app.onrender.com` | The app must start without a host outside this repo. (Re-checked 2026-12-03: the host answers after a ~20 s cold start.) The app runs offline by default; set `BACKEND_URL` for remote mode. | PR 2 |
+| ~~Library videos in demo mode~~ | Restored in PR 6 with three videos whose YouTube IDs were verified through YouTube oEmbed. | PR 2 → PR 6 |
