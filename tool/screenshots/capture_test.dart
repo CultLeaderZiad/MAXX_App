@@ -125,9 +125,15 @@ void main() {
       ('41_train_dark', '/train', null),
       ('42_focus_dark', '/focus', null),
       ('43_track_dark', '/track', null),
-      ('44_supplements_dark', '/supplements', null),
       ('44_profile_dark', '/profile', null),
-      ('45_welcome_dark', '/', null),
+      ('45_supplements_dark', '/supplements', null),
+      (
+        '46_exercise_dark',
+        '/exercise?id=ex-squat&name=Squat&sets=4&rest=120&xp=40'
+            '&youtube=ultWZbUMPL8&swap=Backpack%20squat&swapYoutube=aclHkVaku9U',
+        null,
+      ),
+      ('47_welcome_dark', '/', null),
     ]) {
       if (shot.$2 == '/') await auth.signOut();
       await shoot(shot);
