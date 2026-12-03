@@ -1,0 +1,20 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - lib/generated_plugin_registrant.dart
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    # App UI copy and widget trees are not documentation pages.
+    public_member_api_docs: false
+    # Gold/black layouts and user-facing strings routinely exceed 80 columns.
+    lines_longer_than_80_chars: false
+    # Button handlers and navigation calls are fire-and-forget on purpose.
+    discarded_futures: false
+    # Riverpod notifiers update `state`; they are not Dart property setters.
+    use_setters_to_change_properties: false

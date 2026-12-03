@@ -40,10 +40,16 @@ pip-delete-this-directory.txt
 .lucid
 .replit
 
-# Mobile development
+# Mobile development (Expo native projects are generated locally)
 .expo/
-android/
-ios/
+/android/
+/ios/
+
+# The Flutter rebuild commits its own platform projects.
+!/flutter_app/android/
+!/flutter_app/android/**
+!/flutter_app/ios/
+!/flutter_app/ios/**
 
 # System files
 .DS_Store

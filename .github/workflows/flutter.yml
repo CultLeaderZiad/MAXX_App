@@ -1,0 +1,24 @@
+name: Flutter
+
+on:
+  pull_request:
+  push:
+    branches:
+      - flutter-rebuild
+      - "cursor/flutter-*"
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
