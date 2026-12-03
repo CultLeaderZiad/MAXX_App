@@ -1,3 +1,6 @@
+import 'package:maxx/core/config/env.dart';
+import 'package:maxx/core/data/demo_seed.dart';
+import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +14,16 @@ KeyValueStore keyValueStore(Ref ref) => MemoryStore();
 
 @Riverpod(keepAlive: true)
 SupabaseClient? supabaseClient(Ref ref) => null;
+
+/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+@Riverpod(keepAlive: true)
+bool remoteMode(Ref ref) => Env.useRemote;
+
+/// On-device database behind every demo repository.
+@Riverpod(keepAlive: true)
+LocalDatabase localDatabase(Ref ref) {
+  return LocalDatabase.open(ref.watch(keyValueStoreProvider), seed: demoSeed);
+}
 
 @Riverpod(keepAlive: true)
 class ThemeController extends _$ThemeController {

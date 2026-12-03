@@ -3,12 +3,12 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/coach/data/coach_repository.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/exercise/domain/youtube_catalog.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
@@ -238,23 +238,19 @@ class _AuditTabState extends ConsumerState<_AuditTab> {
   Future<void> _analyse() async {
     setState(() => _busy = true);
     try {
-      final session = ref.read(authRepositoryProvider).currentSession();
-      final data = await BackendApi(token: session?.accessToken)
-          .post('/api/profile-audit', {
-            'platform': _platform,
-            'bio': _bio.text,
-          });
-      setState(() => _result = data);
-    } on BackendException catch (error) {
-      setState(() {
-        _result = {
-          'score': 5,
-          'strengths': ['Has some personality'],
-          'improvements': [error.message],
-          'rewritten_bio': _bio.text,
-          'quick_wins': ['Add one specific detail'],
-        };
-      });
+      final data = await ref
+          .read(coachRepositoryProvider)
+          .auditProfile(platform: _platform, bio: _bio.text);
+      if (mounted) setState(() => _result = data);
+    } on CoachException catch (error) {
+      if (mounted) {
+        setState(() => _result = null);
+        await showMaxxAlert(
+          context,
+          title: 'Audit unavailable',
+          message: error.message,
+        );
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
