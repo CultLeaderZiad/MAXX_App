@@ -1,56 +1,59 @@
-# IDE and editors
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
 .idea/
-.vscode/
 
-# Dependencies
-node_modules/
-/node_modules
-.yarn/
-.pnp
-.pnp.js
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
 
-# Testing
-/coverage
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
 
-# Production builds
-/build
-dist/
+# Symbolication related
+app.*.symbols
 
-# Environment files
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# Secrets and local environment (never commit)
 .env
 *.env
-*.env.*
-.env.local
-.env.production
-backend/.env
-frontend/.env
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-*.pyo
-*.pyd
-.Python
-env/
-pip-log.txt
-pip-delete-this-directory.txt
-.toast
-.lucid
-.replit
-
-# Mobile development (Expo native projects are generated locally)
-.expo/
-/android/
-/ios/
-
-# The Flutter rebuild commits its own platform projects.
-!/flutter_app/android/
-!/flutter_app/android/**
-!/flutter_app/ios/
-!/flutter_app/ios/**
-
-# System files
-.DS_Store
-Thumbs.db
+.env.*
+*.jks
+*.keystore
+key.properties
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
