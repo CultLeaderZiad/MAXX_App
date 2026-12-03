@@ -108,6 +108,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: TextStyle(fontFamily: 'Cinzel', fontSize: 22),
             ),
             Text(profile?.displayName ?? 'OPERATIVE'),
+            if (profile?.id == 'demo-user')
+              Text(
+                'Demo data · connect Supabase to save',
+                style: TextStyle(color: colors.textMuted, fontSize: 12),
+              ),
             const SizedBox(height: 12),
             Text(rank.name, style: TextStyle(color: colors.gold, fontSize: 20)),
             Text('PROGRESS TO ${rank.nextName}'),

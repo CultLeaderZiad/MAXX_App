@@ -41,6 +41,14 @@ ThemeData maxxThemeData(MaxxColors colors) {
       );
   return base.copyWith(
     scaffoldBackgroundColor: colors.bgPrimary,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+      },
+    ),
     canvasColor: colors.bgPrimary,
     textTheme: text,
     primaryTextTheme: text,

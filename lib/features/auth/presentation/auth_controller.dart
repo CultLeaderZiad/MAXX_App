@@ -161,6 +161,34 @@ class AuthController extends _$AuthController {
     return error;
   }
 
+  void enterDemo() {
+    final trialEnd = DateTime.now().add(const Duration(days: 5)).toIso8601String();
+    state = AuthSnapshot(
+      userId: 'demo-user',
+      email: 'demo@maxx.app',
+      profile: Profile(
+        id: 'demo-user',
+        fullName: 'Ziad Sabry',
+        username: 'ziad',
+        bio: 'Demo profile. Nothing here is saved.',
+        onboardingCompleted: true,
+        xp: 860,
+        powerLevel: 540,
+        plan: 'alpha',
+        subscriptionStatus: 'trialing',
+        trialEnd: trialEnd,
+        streakDays: 12,
+        rank: 'Intermediate',
+        heightCm: 180,
+        weightKg: 78,
+        sleepHours: 7.5,
+        createdAt: DateTime.now()
+            .subtract(const Duration(days: 18))
+            .toIso8601String(),
+      ),
+    );
+  }
+
   Future<void> signOut() async {
     await ref.read(authRepositoryProvider).signOut();
     state = AuthSnapshot(

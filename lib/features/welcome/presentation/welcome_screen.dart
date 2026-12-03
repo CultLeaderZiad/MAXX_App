@@ -159,6 +159,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                     variant: MaxxButtonVariant.secondary,
                     onPressed: () => context.push('/login'),
                   ),
+                  if (!auth.configured)
+                    TextButton(
+                      onPressed: () {
+                        ref.read(authControllerProvider.notifier).enterDemo();
+                        context.go('/home');
+                      },
+                      child: const Text('EXPLORE DEMO'),
+                    ),
                   const SizedBox(height: 18),
                   Text(
                     'Developed by Ziad Sabry',

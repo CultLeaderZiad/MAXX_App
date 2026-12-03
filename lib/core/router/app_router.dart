@@ -56,41 +56,65 @@ GoRouter appRouter(Ref ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const WelcomeScreen()),
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/',
+        pageBuilder: (context, state) => maxxTransition(state, const WelcomeScreen()),
+      ),
+      GoRoute(
+        path: '/login',
+        pageBuilder: (context, state) => maxxTransition(state, const LoginScreen()),
+      ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterScreen(),
+        pageBuilder: (context, state) => maxxTransition(state, const RegisterScreen()),
       ),
       GoRoute(
         path: '/otp',
-        builder: (context, state) => OtpScreen(
-          email: state.uri.queryParameters['email'] ?? '',
-          mode: state.uri.queryParameters['mode'] ?? 'signup',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          OtpScreen(
+            email: state.uri.queryParameters['email'] ?? '',
+            mode: state.uri.queryParameters['mode'] ?? 'signup',
+          ),
         ),
       ),
       GoRoute(
         path: '/forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const ForgotPasswordScreen()),
       ),
       GoRoute(
         path: '/reset-password',
-        builder: (context, state) => const ResetPasswordScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const ResetPasswordScreen()),
       ),
-      GoRoute(path: '/goals', builder: (context, state) => const GoalsScreen()),
+      GoRoute(
+        path: '/goals',
+        pageBuilder: (context, state) => maxxTransition(state, const GoalsScreen()),
+      ),
       GoRoute(
         path: '/weakspots',
-        builder: (context, state) => WeakSpotsScreen(
-          goals: state.uri.queryParameters['goals'] ?? '',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          WeakSpotsScreen(goals: state.uri.queryParameters['goals'] ?? ''),
         ),
       ),
-      GoRoute(path: '/stats', builder: (context, state) => const StatsScreen()),
-      GoRoute(path: '/plans', builder: (context, state) => const PlansScreen()),
+      GoRoute(
+        path: '/stats',
+        pageBuilder: (context, state) => maxxTransition(state, const StatsScreen()),
+      ),
+      GoRoute(
+        path: '/plans',
+        pageBuilder: (context, state) => maxxTransition(state, const PlansScreen()),
+      ),
       GoRoute(
         path: '/payment',
-        builder: (context, state) => PaymentScreen(
-          plan: state.uri.queryParameters['plan'] ?? 'grind',
-          price: state.uri.queryParameters['price'] ?? r'$9.99',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          PaymentScreen(
+            plan: state.uri.queryParameters['plan'] ?? 'grind',
+            price: state.uri.queryParameters['price'] ?? r'$9.99',
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -100,7 +124,8 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const HomeScreen(),
+                pageBuilder: (context, state) =>
+                    maxxTransition(state, const HomeScreen()),
               ),
             ],
           ),
@@ -108,7 +133,8 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/train',
-                builder: (context, state) => const TrainScreen(),
+                pageBuilder: (context, state) =>
+                    maxxTransition(state, const TrainScreen()),
               ),
             ],
           ),
@@ -116,9 +142,12 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/focus',
-                builder: (context, state) => FocusScreen(
+                pageBuilder: (context, state) => maxxTransition(
+                  state,
+                  FocusScreen(
                   initialTab: state.uri.queryParameters['tab'],
                   scenario: state.uri.queryParameters['scenario'],
+                  ),
                 ),
               ),
             ],
@@ -127,7 +156,8 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/social',
-                builder: (context, state) => const SocialScreen(),
+                pageBuilder: (context, state) =>
+                    maxxTransition(state, const SocialScreen()),
               ),
             ],
           ),
@@ -135,7 +165,8 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
+                pageBuilder: (context, state) =>
+                    maxxTransition(state, const ProfileScreen()),
               ),
             ],
           ),
@@ -143,95 +174,135 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/exercise',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           String q(String key) =>
               Uri.decodeComponent(state.uri.queryParameters[key] ?? '');
-          return ExerciseScreen(
-            id: q('id'),
-            name: q('name').isEmpty ? 'Exercise' : q('name'),
-            sets: int.tryParse(q('sets')) ?? 3,
-            rest: int.tryParse(q('rest')) ?? 30,
-            xp: int.tryParse(q('xp')) ?? 30,
-            hold: int.tryParse(q('hold')) ?? 45,
-            youtubeId: q('youtube'),
-            description: q('description'),
-            coachNote: q('coach'),
-            proTip: q('tip'),
-            gifUrl: q('gif'),
+          return maxxTransition(
+            state,
+            ExerciseScreen(
+              id: q('id'),
+              name: q('name').isEmpty ? 'Exercise' : q('name'),
+              sets: int.tryParse(q('sets')) ?? 3,
+              rest: int.tryParse(q('rest')) ?? 30,
+              xp: int.tryParse(q('xp')) ?? 30,
+              hold: int.tryParse(q('hold')) ?? 45,
+              youtubeId: q('youtube'),
+              description: q('description'),
+              coachNote: q('coach'),
+              proTip: q('tip'),
+              gifUrl: q('gif'),
+            ),
           );
         },
       ),
       GoRoute(
         path: '/emergency',
-        builder: (context, state) => const EmergencyScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const EmergencyScreen()),
       ),
       GoRoute(
         path: '/retention',
-        builder: (context, state) => const RetentionScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const RetentionScreen()),
       ),
       GoRoute(
         path: '/calculator',
-        builder: (context, state) => CalculatorScreen(
-          type: state.uri.queryParameters['type'] ?? 'calorie',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          CalculatorScreen(type: state.uri.queryParameters['type'] ?? 'calorie'),
         ),
       ),
       GoRoute(
         path: '/supplements',
-        builder: (context, state) => const SupplementsScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const SupplementsScreen()),
       ),
       GoRoute(
         path: '/supplement-detail',
-        builder: (context, state) {
-          final extra = state.extra;
-          return SupplementDetailScreen(
-            item: asJsonMap(extra) ?? const {},
-          );
-        },
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          SupplementDetailScreen(item: asJsonMap(state.extra) ?? const {}),
+        ),
       ),
       GoRoute(
         path: '/stack-builder',
-        builder: (context, state) => const StackBuilderScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const StackBuilderScreen()),
       ),
       GoRoute(
         path: '/library',
-        builder: (context, state) => const LibraryScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const LibraryScreen()),
       ),
       GoRoute(
         path: '/library-book',
-        builder: (context, state) => LibraryBookScreen(
-          id: state.uri.queryParameters['id'] ?? '',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          LibraryBookScreen(id: state.uri.queryParameters['id'] ?? ''),
         ),
       ),
       GoRoute(
         path: '/library-video',
-        builder: (context, state) => LibraryVideoScreen(
-          id: state.uri.queryParameters['id'] ?? '',
+        pageBuilder: (context, state) => maxxTransition(
+          state,
+          LibraryVideoScreen(id: state.uri.queryParameters['id'] ?? ''),
         ),
       ),
       GoRoute(
         path: '/favorites',
-        builder: (context, state) => const FavoritesScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const FavoritesScreen()),
       ),
       GoRoute(
         path: '/support',
-        builder: (context, state) => const SupportScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const SupportScreen()),
       ),
       GoRoute(
         path: '/settings',
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const SettingsScreen()),
       ),
       GoRoute(
         path: '/settings/edit-profile',
-        builder: (context, state) => const EditProfileScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const EditProfileScreen()),
       ),
       GoRoute(
         path: '/settings/change-password',
-        builder: (context, state) => const ChangePasswordScreen(),
+        pageBuilder: (context, state) =>
+            maxxTransition(state, const ChangePasswordScreen()),
       ),
       GoRoute(
         path: '/admin',
-        builder: (context, state) => const AdminScreen(),
+        pageBuilder: (context, state) => maxxTransition(state, const AdminScreen()),
       ),
     ],
+  );
+}
+
+CustomTransitionPage<void> maxxTransition(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, secondary, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.04, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
   );
 }

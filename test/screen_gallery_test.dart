@@ -125,13 +125,13 @@ void main() {
     _Shot(
       'library-book',
       const LibraryBookScreen(id: 'book-1'),
-      find.text('ARCHIVE DATA'),
+      find.text('The Daily Protocol'),
       auth: _signedIn,
     ),
     _Shot(
       'library-video',
       const LibraryVideoScreen(id: 'video-1'),
-      find.text('ARCHIVE FEED'),
+      find.text('Mewing, the quiet version'),
       auth: _signedIn,
     ),
     _Shot('favorites', const FavoritesScreen(), find.text('WISHLIST & BOOKMARKS'), auth: _signedIn),

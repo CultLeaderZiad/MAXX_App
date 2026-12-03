@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
+import 'package:maxx/features/content/data/demo_catalog.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,6 +21,7 @@ class ContentRepository {
   bool get isReady => client != null;
 
   Future<List<JsonMap>> programs(String category) {
+    if (client == null) return Future.value(DemoCatalog.programs(category));
     return _rows(
       () => client!
           .from('training_programs')
@@ -34,6 +36,7 @@ class ContentRepository {
 
   Future<List<JsonMap>> exercisesFor(List<String> programIds) {
     if (programIds.isEmpty) return Future.value(const []);
+    if (client == null) return Future.value(DemoCatalog.exercisesFor(programIds));
     return _rows(
       () => client!
           .from('exercises')
@@ -45,6 +48,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> guides(String table) {
+    if (client == null) return Future.value(DemoCatalog.guides(table));
     return _rows(
       () => client!
           .from(table)
@@ -55,6 +59,7 @@ class ContentRepository {
   }
 
   Future<JsonMap?> wisdomFor(String day) async {
+    if (client == null) return DemoCatalog.wisdomFor(day);
     final today = await _maybe(
       () => client!
           .from('wisdom_cards')
@@ -76,6 +81,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> recentWisdom() {
+    if (client == null) return Future.value(DemoCatalog.recentWisdom());
     return _rows(
       () => client!
           .from('wisdom_cards')
@@ -86,12 +92,14 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> mentors() {
+    if (client == null) return Future.value(DemoCatalog.mentors());
     return _rows(
       () => client!.from('mentors').select().eq('is_active', true),
     );
   }
 
   Future<JsonMap?> dailyMissions(String userId, String day) {
+    if (client == null) return Future.value(DemoCatalog.dailyMissions(userId, day));
     return _maybe(
       () => client!
           .from('daily_missions')
@@ -107,13 +115,14 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> streaks(String userId) {
+    if (client == null) return Future.value(DemoCatalog.streaks());
     return _rows(
       () => client!.from('streaks').select().eq('user_id', userId),
     );
   }
 
   Future<int> workoutCount(String userId) async {
-    if (client == null) return 0;
+    if (client == null) return DemoCatalog.workoutCount();
     try {
       final rows = await client!
           .from('workout_completions')
@@ -126,6 +135,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> badges(String userId) {
+    if (client == null) return Future.value(DemoCatalog.badges());
     return _rows(
       () => client!.from('badges').select().eq('user_id', userId),
     );
@@ -166,6 +176,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> posts({required bool oldest}) {
+    if (client == null) return Future.value(DemoCatalog.posts(oldest: oldest));
     return _rows(
       () => client!
           .from('community_posts')
@@ -204,12 +215,14 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> catalog() {
+    if (client == null) return Future.value(DemoCatalog.catalog());
     return _rows(
       () => client!.from('supplement_catalog').select().order('sort_order'),
     );
   }
 
   Future<List<JsonMap>> stackForGoals(List<String> goals) {
+    if (client == null) return Future.value(DemoCatalog.stackForGoals(goals));
     return _rows(
       () => client!
           .from('supplement_catalog')
@@ -242,12 +255,14 @@ class ContentRepository {
   }
 
   Future<JsonMap?> book(String id) {
+    if (client == null) return Future.value(DemoCatalog.book(id));
     return _maybe(
       () => client!.from('library_books').select().eq('id', id).maybeSingle(),
     );
   }
 
   Future<JsonMap?> video(String id) {
+    if (client == null) return Future.value(DemoCatalog.video(id));
     return _maybe(
       () => client!
           .from('library_videos')
@@ -258,6 +273,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> favorites(String userId) {
+    if (client == null) return Future.value(DemoCatalog.favorites());
     return _rows(
       () => client!
           .from('favorites')
@@ -365,6 +381,15 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> adminUsers(String query) {
+    if (client == null) {
+      final needle = query.toLowerCase();
+      final rows = DemoCatalog.adminUsers().where((row) {
+        if (needle.isEmpty) return true;
+        return readString(row, 'full_name').toLowerCase().contains(needle) ||
+            readString(row, 'username').toLowerCase().contains(needle);
+      }).toList();
+      return Future.value(rows);
+    }
     const columns =
         'id, full_name, username, email, plan, subscription_status, role, banned, last_active, created_at, xp, power_level';
     if (query.isEmpty) {
@@ -400,7 +425,7 @@ class ContentRepository {
   }
 
   Future<int> countTable(String table, {String? status}) async {
-    if (client == null) return 0;
+    if (client == null) return DemoCatalog.count(table);
     try {
       if (status == null) {
         final rows = await client!.from(table).select('id');
@@ -431,6 +456,7 @@ class ContentRepository {
   }
 
   Future<List<JsonMap>> adminLogs() {
+    if (client == null) return Future.value(DemoCatalog.adminLogs());
     return _rows(
       () => client!
           .from('admin_logs')
