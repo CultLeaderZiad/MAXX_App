@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/data/local_database.dart';
@@ -22,6 +23,12 @@ BackendKind backendKind(Ref ref) => Env.backend;
 /// `true` for any backend other than the on-device demo.
 @Riverpod(keepAlive: true)
 bool remoteMode(Ref ref) => ref.watch(backendKindProvider) != BackendKind.demo;
+
+/// Debug-only developer tools (the dev menu and its trial clock). Never on
+/// in release/profile builds or with a remote backend.
+@Riverpod(keepAlive: true)
+bool devToolsEnabled(Ref ref) =>
+    kDebugMode && ref.watch(backendKindProvider) == BackendKind.demo;
 
 /// On-device database behind every demo repository.
 @Riverpod(keepAlive: true)

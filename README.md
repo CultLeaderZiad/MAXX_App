@@ -66,13 +66,40 @@ Screens never call a backend directly. They read controllers, and controllers ta
 
 ## Run in VS Code
 
-1. Install [Flutter](https://docs.flutter.dev/get-started/install) (stable) and VS Code, then open this folder.
-2. Accept the recommended extensions (Dart, Flutter).
-3. Start an Android emulator or iOS simulator and press **F5**.
+Zero setup: no keys, no Firebase files, no code generation. The app runs offline on demo data.
 
-**MAXX (demo, debug)** is the default launch config: offline, no keys. **MAXX (demo, profile)** is for performance checks. **MAXX (supabase, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored). **MAXX (firebase skeleton, debug)** shows the Firebase seam; see [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md).
+1. Install [Flutter](https://docs.flutter.dev/get-started/install) **3.50 or newer** (stable, Dart 3.14), [Android Studio](https://developer.android.com/studio) (for the Android SDK and an emulator) and VS Code. Run `flutter doctor` until Android shows a green tick.
+2. Clone and open the folder in VS Code: `git clone https://github.com/CultLeaderZiad/MAXX_App && code MAXX_App`. Accept the recommended extensions (Dart, Flutter).
+3. In the VS Code terminal: `flutter pub get`.
+4. Start a device: an Android emulator (Command Palette → **Flutter: Launch Emulator**) or an Android phone with USB debugging. iOS needs a Mac. The app targets Android and iOS only, so Chrome/Windows are not options.
+5. Press **F5**. The default launch config is **MAXX (demo, debug)**.
 
-Demo account: `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen fills it in for you). Email codes in demo mode are `123456`. Demo progress is saved on the device.
+### What to try
+
+| Flow | How |
+| --- | --- |
+| Demo account | Sign in with `demo@maxx.app` / `MaxxDemo1!` (scroll down on the sign-in screen and tap **USE DEMO ACCOUNT**). It is an admin on the ALPHA plan, so everything is open. |
+| New account and email code | **START YOUR FREE 7 DAYS** → fill the 5 steps → the code is always `123456` in demo mode. |
+| Google | **Continue with Google (demo)** on the sign-in screen or step 1 of sign-up. It creates or reuses the local account `demo.google@gmail.com`; no real Google account is used. |
+| Forgot password | Sign-in → **Forgot Password?** → code `123456` → new password (8+ characters, a letter and a number). |
+| Session restore | Sign in, stop the app, press F5 again: you are still signed in. **Settings → SIGN OUT** clears it. |
+| Free trial | With a new account (or the demo account after the dev menu steps below), finish onboarding and pick a plan: Home shows `GRIND · FREE TRIAL` and the days/hours left. |
+| Locked features | On GRIND, open **Settings → Supplements** (ALPHA) or the confidence modules in Mind (ALPHA): you get the locked card with **UPGRADE**. |
+| Trial end and checkout | Use the dev menu (below) → **End trial now**: the app moves to checkout. Pick **SIGMA** → **ACTIVATE DEMO PLAN**: everything unlocks. No payment is taken in demo mode. |
+
+### Dev menu (debug builds only)
+
+**Settings → Developer tools (debug only)** opens `/dev`. It only exists in debug builds of the offline demo; release builds and remote backends do not have the route, and the clock offset is ignored there.
+
+- **+1 hour / +1 day / +3 days**: move the app clock forward; the countdown updates right away.
+- **1 minute before trial ends** and **End trial now**: jump to the edge of the trial.
+- **Reset clock to real time**.
+- **Restart trial (clear plan)**: back to "pick a plan", with a fresh trial.
+- **Admin access** switch: turn it off to test plan gating with the demo account.
+
+The clock offset is saved, so it survives a hot restart. Reset it before judging real countdowns.
+
+**Other launch configs**: **MAXX (demo, profile)** is for performance checks. **MAXX (supabase, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored). **MAXX (firebase skeleton, debug)** shows the Firebase seam; see [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md). Demo progress is saved on the device; uninstall the app to start from the seed again.
 
 ### From the command line
 
@@ -114,6 +141,7 @@ docs/                      migration plan, analysis, screenshots
 
 - [`docs/CODE_WALKTHROUGH.md`](docs/CODE_WALKTHROUGH.md): a file-by-file tour (app start, routing, Riverpod, data layer and demo mode, one screen end to end, tests and CI).
 - [`docs/AUTH.md`](docs/AUTH.md): every auth flow, validation and typed errors, the Google sign-in seam and how to connect real Google sign-in.
+- [`docs/CONFIG_AND_SECURITY.md`](docs/CONFIG_AND_SECURITY.md): where every config value lives, the hard-coded-value audit, and what the client can and cannot be trusted with.
 - [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md): demo, Supabase and Firebase adapters, and how to finish Firebase.
 - [`docs/PAYMENTS.md`](docs/PAYMENTS.md): payment providers, connecting Whop and PayPal, webhooks, store rules.
 

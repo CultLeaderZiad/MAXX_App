@@ -90,7 +90,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ? LockedFeature(feature: Feature.fullLibrary, access: access)
                 : _items.isEmpty
                 ? const EmptyState(
-                    message: 'The archive is empty until Supabase has rows.',
+                    message: 'Nothing in this section yet.',
                   )
                 : ListView(
                     children: [
@@ -284,7 +284,7 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
               if (youtube.isEmpty) return;
               unawaited(
                 SharePlus.instance.share(
-                  ShareParams(text: 'https://youtu.be/$youtube'),
+                  ShareParams(text: youtubeWatchUrl(youtube)),
                 ),
               );
             },

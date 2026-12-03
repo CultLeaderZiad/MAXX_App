@@ -185,7 +185,7 @@ class _ProgramsState extends ConsumerState<_Programs> {
                 final requiredPlan = readString(
                   program,
                   'required_plan',
-                  fallback: 'grind',
+                  fallback: PlanTier.grind.name,
                 );
                 final locked =
                     (profile?.powerLevel ?? 0) <

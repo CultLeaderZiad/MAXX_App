@@ -23,7 +23,7 @@ Future<void> signInWithDemo(WidgetTester tester) async {
   await launchApp(tester);
   await tapText(tester, 'I ALREADY HAVE AN ACCOUNT');
   await tapText(tester, 'USE DEMO ACCOUNT');
-  expect(find.text('OFFLINE DEMO'), findsOneWidget);
+  expect(find.textContaining('OFFLINE DEMO'), findsOneWidget);
   await tapText(tester, 'SIGN IN');
   expect(find.text('MISSION CONTROL'), findsOneWidget);
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'clock.g.dart';
@@ -34,8 +35,52 @@ class FakeClock implements Clock {
   void set(DateTime value) => _now = value;
 }
 
+/// The real time shifted by [offset]. Used by the debug-only dev menu to
+/// fast-forward the free trial.
+class OffsetClock implements Clock {
+  const OffsetClock(this.offset);
+
+  final Duration offset;
+
+  @override
+  DateTime now() => DateTime.now().add(offset);
+}
+
+/// System time, plus the dev-menu offset in debug demo builds. Release and
+/// remote builds always get the plain system clock.
 @Riverpod(keepAlive: true)
-Clock clock(Ref ref) => const SystemClock();
+Clock clock(Ref ref) {
+  final offset = ref.watch(devClockOffsetProvider);
+  return offset == Duration.zero ? const SystemClock() : OffsetClock(offset);
+}
+
+/// How far the dev menu has moved the app clock. Always zero unless
+/// [devToolsEnabledProvider] is true (debug build + offline demo). Stored so
+/// it survives a hot restart.
+@Riverpod(keepAlive: true)
+class DevClockOffset extends _$DevClockOffset {
+  static const storageKey = 'maxx_dev_clock_offset_minutes';
+
+  @override
+  Duration build() {
+    if (!ref.watch(devToolsEnabledProvider)) return Duration.zero;
+    final stored = ref.watch(keyValueStoreProvider).getString(storageKey);
+    return Duration(minutes: int.tryParse(stored ?? '') ?? 0);
+  }
+
+  Future<void> advance(Duration by) => set(state + by);
+
+  Future<void> set(Duration offset) async {
+    if (!ref.read(devToolsEnabledProvider)) return;
+    state = offset;
+    final store = ref.read(keyValueStoreProvider);
+    if (offset == Duration.zero) {
+      await store.remove(storageKey);
+    } else {
+      await store.setString(storageKey, '${offset.inMinutes}');
+    }
+  }
+}
 
 /// Ticks once a minute so countdowns refresh and an expiring trial sends
 /// the user to checkout without a restart. Tests call [bump] after moving

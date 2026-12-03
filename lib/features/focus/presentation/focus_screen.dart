@@ -154,6 +154,13 @@ class _WisdomTabState extends ConsumerState<_WisdomTab> {
 class _ConfidenceTab extends ConsumerWidget {
   const _ConfidenceTab();
 
+  /// The plan a module really needs: its own tier, but never below the
+  /// tier that unlocks confidence modules at all.
+  static PlanTier _needed(ModuleData module) {
+    final feature = Feature.confidenceModules.minimumTier;
+    return module.plan.includes(feature) ? module.plan : feature;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(entitlementProvider);
@@ -164,17 +171,12 @@ class _ConfidenceTab extends ConsumerWidget {
           ListTile(
             title: Text(module.title),
             subtitle: Text(
-              '${module.duration} · ${module.plan} · +${module.xp} XP',
+              '${module.duration} · ${_needed(module).label} · '
+              '+${module.xp} XP',
             ),
             onTap: () {
-              if (!access.can(Feature.confidenceModules) ||
-                  !access.canOpen(module.plan)) {
-                final needed =
-                    PlanTier.required(module.plan).includes(
-                      Feature.confidenceModules.minimumTier,
-                    )
-                    ? PlanTier.required(module.plan)
-                    : Feature.confidenceModules.minimumTier;
+              final needed = _needed(module);
+              if (!access.canOpen(needed.name)) {
                 ref
                     .read(premiumPromptProvider.notifier)
                     .show(access.upgradeMessage(needed));

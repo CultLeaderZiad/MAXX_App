@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
+import 'package:maxx/core/config/app_config.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
@@ -47,9 +48,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const ListTile(title: Text('SUBSCRIPTION')),
           ListTile(
-            title: Text(
-              'Current plan ${(profile?.plan ?? 'trial').toUpperCase()}',
-            ),
+            title: const Text('Compare plans'),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/plans'),
           ),
           const ListTile(title: Text('SUPPORT')),
@@ -73,7 +73,16 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ),
-          const ListTile(title: Text('MAXX 1.0.0 · Flutter rebuild')),
+          if (ref.watch(devToolsEnabledProvider))
+            ListTile(
+              leading: const Icon(Icons.developer_mode),
+              title: const Text('Developer tools (debug only)'),
+              subtitle: const Text('Fast-forward the trial clock'),
+              onTap: () => context.push('/dev'),
+            ),
+          const ListTile(
+            title: Text('${AppConfig.appName} ${AppConfig.version}'),
+          ),
         ],
       ),
     );
@@ -252,13 +261,13 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('ZIAD SABRY'),
+          Text(AppConfig.developer.toUpperCase()),
           TextButton(
-            onPressed: () => launchUrl(Uri.parse('https://wa.me/201557242579')),
+            onPressed: () => launchUrl(AppConfig.whatsAppUri),
             child: const Text('WhatsApp'),
           ),
           TextButton(
-            onPressed: () => launchUrl(Uri.parse('mailto:ziad@softcode.cloud')),
+            onPressed: () => launchUrl(AppConfig.supportEmailUri),
             child: const Text('Email'),
           ),
           DropdownButton<String>(
@@ -290,14 +299,26 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 return;
               }
               final profile = ref.read(authControllerProvider).profile;
-              await ref.read(contentRepositoryProvider).supportTicket({
-                'name': profile?.fullName ?? 'Brother',
-                'email': ref.read(authControllerProvider).email ?? '',
-                'category': _category,
-                'subject': _subject.text.trim(),
-                'message': _message.text.trim(),
-              });
+              try {
+                await ref.read(contentRepositoryProvider).supportTicket({
+                  'name': profile?.fullName ?? 'Brother',
+                  'email': ref.read(authControllerProvider).email ?? '',
+                  'category': _category,
+                  'subject': _subject.text.trim(),
+                  'message': _message.text.trim(),
+                });
+              } on Object {
+                if (!context.mounted) return;
+                await showMaxxAlert(
+                  context,
+                  title: 'Not sent',
+                  message: 'Check your connection and try again.',
+                );
+                return;
+              }
               if (!context.mounted) return;
+              _subject.clear();
+              _message.clear();
               await showMaxxAlert(
                 context,
                 title: 'Transmission Sent',

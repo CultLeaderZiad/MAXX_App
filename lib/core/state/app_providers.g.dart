@@ -183,6 +183,55 @@ final class RemoteModeProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$remoteModeHash() => r'5ef93684fd315d1a1757143297d3d4bc1e95a3de';
 
+/// Debug-only developer tools (the dev menu and its trial clock). Never on
+/// in release/profile builds or with a remote backend.
+
+@ProviderFor(devToolsEnabled)
+final devToolsEnabledProvider = DevToolsEnabledProvider._();
+
+/// Debug-only developer tools (the dev menu and its trial clock). Never on
+/// in release/profile builds or with a remote backend.
+
+final class DevToolsEnabledProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Debug-only developer tools (the dev menu and its trial clock). Never on
+  /// in release/profile builds or with a remote backend.
+  DevToolsEnabledProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'devToolsEnabledProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$devToolsEnabledHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return devToolsEnabled(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$devToolsEnabledHash() => r'bfa6655dc31ede2e82d93d54f635a40610716d61';
+
 /// On-device database behind every demo repository.
 
 @ProviderFor(localDatabase)
