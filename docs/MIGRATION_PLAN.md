@@ -184,7 +184,7 @@ Flagged, not secret keys:
 | Login skips the banned-user check that `AuthContext.signIn` implements. | `frontend/app/login.tsx`, `frontend/context/AuthContext.tsx` |
 | Mission completion updates XP and local state, not `daily_missions`. Dart writes the row when it has an id. | `frontend/app/(tabs)/index.tsx` |
 | Goals onboarding overwrites `profiles.goals` with a single rank and drops registration `fitness_goals`. | `frontend/app/goals.tsx` |
-| Two different plan systems. Screens use `frontend/hooks/usePlan.ts`. `PlanProvider` in `frontend/context/PlanContext.tsx` is mounted and mostly unused. Unknown keys such as `convo_lab` are level 0, so the "Alpha only" copy is wrong during a trial. | both files, `frontend/app/_layout.tsx` |
+| Two different plan systems. Screens use `frontend/hooks/usePlan.ts`. `PlanProvider` in `frontend/context/PlanContext.tsx` is mounted and mostly unused. Unknown keys such as `convo_lab` are level 0, so the "Alpha only" copy is wrong during a trial. | both files, `frontend/app/_layout.tsx` **Fixed in PR #17:** one entitlement model (`entitlements.dart`). |
 | Two XP rank scales (home 500/1500/5000, profile 1000/3000/6000). Dart keeps both. | `frontend/app/(tabs)/index.tsx`, `frontend/app/(tabs)/profile.tsx` |
 | Duplicate HTTP clients. `frontend/src/services/api.ts` throws at import if `EXPO_PUBLIC_BACKEND_URL` is missing. `payment.tsx` imports it and does not call it. | `frontend/src/services/api.ts`, `frontend/lib/api.ts` |
 | Status docs contradict the code (Mongo JWT vs Supabase JWT, endpoints that are gone). | `HANDOFF_STATUS.md`, `PROJECT_STATUS.md`, `DEEP_AUDIT.md` |
@@ -235,8 +235,8 @@ Flagged, not secret keys:
 | `frontend/app/settings/change-password.tsx` | same file |
 | `frontend/app/admin/index.tsx` | `lib/features/admin/presentation/admin_screen.dart` |
 | `frontend/context/AuthContext.tsx` | `lib/features/auth/presentation/auth_controller.dart`, `lib/features/auth/data/auth_repository.dart`, `lib/features/auth/domain/profile.dart` |
-| `frontend/context/PlanContext.tsx` | `lib/features/plans/domain/plan_gate.dart` (feature table fallback not used; the hook is what screens call) |
-| `frontend/hooks/usePlan.ts` | `lib/features/plans/domain/plan_gate.dart` |
+| `frontend/context/PlanContext.tsx` | `lib/features/plans/domain/entitlements.dart` (merged with `usePlan` into one model) |
+| `frontend/hooks/usePlan.ts` | `lib/features/plans/domain/entitlements.dart`, `plans/presentation/entitlement.dart` |
 | `frontend/src/context/ThemeContext.tsx` | `lib/core/state/app_providers.dart` (`ThemeController`) |
 | `frontend/src/constants/theme.ts` | `lib/core/theme/maxx_colors.dart` |
 | `frontend/src/constants/mockData.ts` | `lib/core/catalog/catalog.dart` |
@@ -247,7 +247,7 @@ Flagged, not secret keys:
 | `frontend/lib/youtubePlayer.ts` | `lib/features/exercise/domain/youtube_catalog.dart` |
 | `frontend/src/components/Button.tsx` | `MaxxButton` in `maxx_widgets.dart` |
 | `frontend/src/components/PremiumModal.tsx` | `PremiumPrompt` listener in `lib/app.dart` |
-| `frontend/src/components/TrialBanner.tsx` | `TrialBanner` in `maxx_widgets.dart` |
+| `frontend/src/components/TrialBanner.tsx` | `PlanStatusCard` in `plans/presentation/entitlement.dart` |
 | `frontend/src/components/XPToast.tsx` | `XpToast` |
 | `frontend/src/components/CaptainCard.tsx` | `CaptainCard` |
 | `frontend/src/components/EmptyState.tsx` | `EmptyState` |
@@ -457,6 +457,9 @@ Paths are relative to `frontend/` (Expo) and `lib/features/` (Dart). The full fi
 | Supplement "Coming Soon / No buy link yet" alert, "MAXX PHARMA" label, "ACQUIRE" and "+ ADD TO BIO-STACK" buttons | Every supplement now has a checked product page behind **View product**; the add button only showed "Saved locally" without saving. Replaced by "Add to a stack", which opens the stack builder. | PR 10 (#15) |
 | Supplement filter chip "General" | No supplement matched it, and the other chips only matched the category field, so Testosterone, Recovery and Skin always showed nothing. Chips now match category or goal tags; "General" became "Energy". | PR 10 (#15) |
 | Video page "Playback Notice — if embed fails, open YouTube." | Replaced by a thumbnail with a play button that opens YouTube. | PR 10 (#15) |
+| Two plan systems: `PlanGate` (the Expo `usePlan` hook: hierarchy, `isInTrial`, `gateMessage`) next to `TrialClock` / `trialDaysLeft` / `TrialBanner` (the Expo `PlanProvider` countdown), plus the `protocols` list and per-card feature lists in `catalog.dart` | Duplicate sources of truth that disagreed. Home showed "7-DAY TRIAL REMAINING 0d 00:00:00" to an active ALPHA user because the countdown ignored the subscription. Replaced by one model: `PlanTier`, `Feature` and `Entitlement` in `features/plans/domain/entitlements.dart`, and `PlanStatusCard` for the countdown. | PR 12 (#17) |
+| Trial starting at sign-up (demo sign-up wrote `plan: trial` and `trial_end`) | The trial now starts when the user picks a plan, through `SubscriptionRepository.startTrial`. | PR 12 (#17) |
+| "Profile: CURRENT PLAN + UPGRADE" text row, Home "ALPHA ONBOARDING" | Replaced by the plan status card (countdown or active plan) and "Make the most of your trial", which only shows during a trial. | PR 12 (#17) |
 
 ## Content links (December 2026)
 
@@ -473,3 +476,15 @@ Every external link in the demo content was checked on 2026-12-03 with `tool/ver
 Videos load only when the user taps play: a thumbnail (or a designed placeholder when offline) shows first, so screens open fast and no web view is built for people who skip the video.
 
 The demo database key moved to `maxx_demo_db_v2`, so demo installs pick up the new content.
+
+## Free trial and plan gating (December 2026)
+
+- **Trial.** It starts when a plan is picked, and lasts 7 days (`trialLength`).
+  - The countdown shows on Home, Profile, Settings and the plans page.
+  - On expiry the router sends gated pages to checkout.
+  - Demo activation is client-side and demo-only. Production must grant access server-side (a `startTrial` function and the payment webhooks); see `docs/PAYMENTS.md`.
+- **Single source of truth.** `lib/features/plans/domain/entitlements.dart` maps feature keys to their minimum tier. SIGMA, the top tier, unlocks everything. ALPHA is marked "most popular" but is the middle tier.
+- **Tests.**
+  - `test/entitlements_test.dart` covers the feature map, the states, the ALPHA countdown bug, and trial expiry with a fast-forwarded `FakeClock`.
+  - `integration_test/trial_flow_test.dart` runs sign-up → pick GRIND → countdown `7d 0h left` → `3d 22h left` → expiry → checkout → demo-activate SIGMA → every gated page unlocked.
+- **Screenshots.** `11_plans` (new account), `35_trial_home` (countdown), `36_locked` (locked feature), `37_plans_trialing`, `38_trial_ended` (checkout after expiry).

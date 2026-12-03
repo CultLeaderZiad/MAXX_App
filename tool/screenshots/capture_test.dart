@@ -79,15 +79,47 @@ void main() {
       ('08_goals', '/goals', null),
       ('09_weak_spots', '/weakspots?goals=Intermediate', null),
       ('10_stats', '/stats', null),
+      // A new account has no plan yet: every card offers the free trial.
+      ('11_plans', '/plans', null),
     ]) {
       await shoot(shot);
     }
     await auth.signOut();
     await auth.signIn(DemoAccount.email, DemoAccount.password);
 
+    // Trial states: a GRIND trial with its countdown, a locked SIGMA page,
+    // and the checkout a user lands on when the trial is over.
+    // Let the sign-in reach the auth controller before editing the profile.
+    await _settle(tester);
+    final now = DateTime.now().toUtc();
+    await auth.updateProfile({
+      'role': 'user',
+      'plan': 'grind',
+      'subscription_status': 'trialing',
+      'trial_end': now
+          .add(const Duration(days: 4, hours: 13, minutes: 30))
+          .toIso8601String(),
+    });
+    for (final shot in const <_Shot>[
+      ('35_trial_home', '/home', null),
+      ('36_locked', '/stack-builder', null),
+      ('37_plans_trialing', '/plans', null),
+    ]) {
+      await shoot(shot);
+    }
+    await auth.updateProfile({
+      'plan': 'alpha',
+      'trial_end': now.subtract(const Duration(hours: 1)).toIso8601String(),
+    });
+    await shoot(('38_trial_ended', '/payment?plan=alpha&expired=1', null));
+    await auth.updateProfile({
+      'role': 'admin',
+      'plan': 'alpha',
+      'subscription_status': 'active',
+    });
+
     for (final shot in <_Shot>[
-      ('11_plans', '/plans', null),
-      ('12_payment', r'/payment?plan=alpha&price=$19.99', null),
+      ('12_payment', '/payment?plan=alpha', null),
       ('13_home', '/home', null),
       ('14_train', '/train', null),
       (

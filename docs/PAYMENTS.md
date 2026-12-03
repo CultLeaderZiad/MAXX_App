@@ -6,11 +6,64 @@ MAXX hands buyers off to a payment provider's **hosted checkout page**. The app 
 
 | Build | Checkout screen |
 | --- | --- |
-| Demo (default) | A **Demo checkout** card: "No payment is taken". **Activate demo plan** unlocks the plan on this device for 7 days. Whop and PayPal are listed with a **Not connected** badge. |
+| Demo (default) | A **Demo checkout** card: "No payment is taken". **Activate demo plan** marks the plan active on this device only, and says so. Whop and PayPal are listed with a **Not connected** badge. |
 | Any build with checkout links | The provider shows **Connected**. **Continue to Whop/PayPal** opens that plan's hosted page in the browser, then the app says the plan unlocks once the provider confirms payment. |
 | Remote build without links | Providers show **Not connected**; choosing one explains that it is not connected for this plan. Nothing is charged and no plan changes. |
 
-Screenshot: `docs/screenshots/12_payment.png`.
+Screenshots: `docs/screenshots/12_payment.png` (checkout), `38_trial_ended.png` (checkout after the trial ends), `11_plans.png` (plan picker).
+
+## Free trial and plan gating
+
+> **Read this first.** In this repo the trial and the demo plan are written **by the app** to make the offline demo work. That is **not secure** and is for demo builds only. In production, access must be granted **server-side**: a backend function starts the trial, and the payment provider's **webhook** marks a plan active. The app only reads the result.
+
+### The flow
+
+1. **Sign up.** No plan and no trial yet (`subscription_status: none`). Every gated page redirects to the plan picker (`/plans`).
+2. **Pick a plan.** "Start 7-day free trial" calls `SubscriptionRepository.startTrial`. It writes `plan`, `subscription_status: trialing`, `trial_start` and `trial_end = start + 7 days`. Each account gets one trial.
+3. **During the trial.** Home, Profile, Settings and the plans page show a countdown (`GRIND · FREE TRIAL · 4d 13h left`) through `PlanStatusCard`. The user gets the features of the plan they picked.
+4. **Trial ends.** Once `now ≥ trial_end`, the router sends every gated page to `/payment?plan=<their plan>&expired=1`: "Your free trial has ended. Choose a plan to keep going." The plan can be switched there. A once-a-minute tick (`clockTickProvider`) re-checks access, so this happens without a restart.
+5. **Plan active.**
+   - Live: the provider's webhook sets `subscription_status: active` and `plan` on the server.
+   - Demo builds: **Activate demo plan** does it on the device (`plan_source: demo`) and says no payment was taken. `activateDemoPlan` refuses to run in remote builds.
+
+Pages that never need a plan: plans, checkout, settings, support and the SOS page.
+
+### One place decides who gets what
+
+`lib/features/plans/domain/entitlements.dart`:
+
+- `PlanTier`: `grind < alpha < sigma`. The top tier unlocks everything.
+- `Feature`: each feature key with its label and its minimum tier.
+- `Entitlement.of(profile, now)`: the access state (`none`, `trialing`, `active`, `expired`) and the tier in force. Admins get the top tier.
+
+| Feature | GRIND | ALPHA | SIGMA |
+| --- | :---: | :---: | :---: |
+| Home workout programs | ✓ | ✓ | ✓ |
+| Body calculators | ✓ | ✓ | ✓ |
+| Streak and NoFap tracker | ✓ | ✓ | ✓ |
+| Daily wisdom and missions | ✓ | ✓ | ✓ |
+| Mind library: books | ✓ | ✓ | ✓ |
+| Full mind library: videos and podcasts | | ✓ | ✓ |
+| Confidence modules | | ✓ | ✓ |
+| Supplement guide | | ✓ | ✓ |
+| Supplement stack builder | | | ✓ |
+| All premium programs and early access | | | ✓ |
+
+The plan cards, the "Your plan" page, the checkout summary, the locked pages and the router all read this table, so changing a tier is a one-line edit. Content rows tagged `required_plan` (programs, supplements, modules) use `Entitlement.canOpen`. The legacy values `trial` and `free` mean "any active plan".
+
+**Locked state.** `FeatureGate` wraps each gated route. When the user's tier is too low, they see a lock card instead of a broken page: the feature name, "Included in SIGMA", and an Upgrade button that opens checkout for that tier (`36_locked.png`).
+
+**Clock.** Everything reads the time through `clockProvider` (`lib/core/time/clock.dart`). Tests override it with `FakeClock` and fast-forward past the trial end: `test/entitlements_test.dart`, and the end-to-end flow in `integration_test/trial_flow_test.dart`.
+
+### Mapping to a backend
+
+| Field on the profile / `users/{uid}` | Written by (production) |
+| --- | --- |
+| `plan`, `trial_start`, `trial_end`, `subscription_status: trialing` | A `startTrial` callable function (checks one trial per account and uses server time) |
+| `subscription_status: active` / `expired`, `plan` | The Whop or PayPal webhook |
+| `plan_source: demo` | Demo builds only, never in production |
+
+All of these must be server-owned in the database rules (see `docs/BACKEND_ADAPTERS.md`). `ProfileSubscriptionRepository` is the seam: swap it for one that calls the function, and the screens stay the same.
 
 ## Code
 
@@ -47,12 +100,12 @@ The links are public URLs, not secrets, but they stay out of the repo so each bu
 
 ## Granting the plan after payment (backend work)
 
-The app deliberately does **not** set `plan` when the browser opens. The plan must be granted by the backend when the provider confirms payment:
+The app deliberately does **not** set `plan` when the browser opens. Real access must be granted by the backend when the provider confirms payment. The demo activation above is client-side and for the demo only:
 
 - **Whop:** a webhook for membership/payment events. A plain checkout link carries no MAXX user id. To match a payment to a user, either have the backend create a checkout configuration (`POST /api/v1/checkout_configurations` with `plan_id` and `metadata: {uid}`) and open its `purchase_url`, or match on the buyer's email.
 - **PayPal:** subscription webhooks (`BILLING.SUBSCRIPTION.ACTIVATED`, `.CANCELLED`, `.EXPIRED`). A plain subscription link cannot carry a custom id. Create the subscription through the API with `custom_id` for exact matching, or match by email.
 
-With Firebase (see `docs/BACKEND_ADAPTERS.md`), that is an HTTPS Cloud Function that verifies the webhook signature and writes `plan`, `trial_start` and `trial_end` on `users/{uid}`. The security rules there already stop users from writing `plan` themselves. When the backend returns a per-user URL, `HostedCheckoutProvider` can take it as a link, or a new provider can fetch it.
+With Firebase (see `docs/BACKEND_ADAPTERS.md`), that is an HTTPS Cloud Function that verifies the webhook signature and writes `plan` and `subscription_status` on `users/{uid}`. The security rules there already stop users from writing `plan` themselves. When the backend returns a per-user URL, `HostedCheckoutProvider` can take it as a link, or a new provider can fetch it.
 
 ## Store rules: read before shipping
 

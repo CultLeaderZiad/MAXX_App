@@ -14,6 +14,7 @@ lib/
   app.dart                  MaterialApp.router, theme, the premium dialog
   core/
     config/env.dart         build-time settings (--dart-define), BackendKind
+    time/clock.dart         Clock (system / fake) and the once-a-minute tick
     router/app_router.dart  every route, plus the sign-in / onboarding redirect
     state/app_providers.dart app-wide providers (storage, backend, theme)
     data/                   LocalDatabase (demo store) and demoSeed()
@@ -112,6 +113,10 @@ redirect: (context, state) {
   final done = auth.profile?.onboardingCompleted ?? false;
   if (!done && !isOnboarding) return '/goals';
   if (done && (isPublic || _onboardingSteps.contains(path))) return '/home';
+  final access = ref.read(entitlementProvider);
+  if (done && access.needsPlan && !_openWithoutPlan(path)) {
+    return _planRoute(access);
+  }
   return null;
 },
 ```
@@ -121,7 +126,10 @@ Read it top to bottom:
 1. Signed out and the page is private? Go to the welcome page.
 2. Signed in but onboarding is not finished? Go to `/goals`.
 3. Finished, but trying to open login or an onboarding step? Go home.
-4. Returning `null` means "stay where you asked to go".
+4. No active plan or trial (never picked one, or the trial ran out)? Go to the plan picker, or to checkout when a trial has expired. Settings, support and the SOS page stay open.
+5. Returning `null` means "stay where you asked to go".
+
+The router also listens to `entitlementProvider`, so when a trial runs out it re-runs the redirect by itself. Gated routes are wrapped in `FeatureGate` (section 5b).
 
 `refreshListenable` re-runs the redirect whenever the auth state changes. The router listens to `authControllerProvider` and bumps a `ValueNotifier`, so signing in or out moves you to the right page without any screen calling `go()`.
 
@@ -309,6 +317,61 @@ expect(find.text('0 days'), findsOneWidget);
 
 Every feature follows this shape. Supplements, for example, use `supplementMatches` (rule), `catalog()` (data), and `SupplementsScreen` / `SupplementCard` (screen), tested in `test/content_links_test.dart`.
 
+## 5b. Free trial and plan gating
+
+Who can open what is decided in **one file**: `lib/features/plans/domain/entitlements.dart`. Each `Feature` names the lowest `PlanTier` that unlocks it:
+
+```dart
+enum Feature {
+  homeWorkouts('Home workout programs, no gym needed', PlanTier.grind),
+  calculators('Body calculators by weight and goal', PlanTier.grind),
+  tracking('Streak and NoFap tracker', PlanTier.grind),
+  dailyWisdom('Daily wisdom and missions', PlanTier.grind),
+  books('Mind library: books', PlanTier.grind),
+  fullLibrary('Full mind library: videos and podcasts', PlanTier.alpha),
+  confidenceModules('Confidence modules', PlanTier.alpha),
+  supplementGuide('Supplement guide', PlanTier.alpha),
+  stackBuilder('Supplement stack builder', PlanTier.sigma),
+  premiumPrograms('All premium programs and early access', PlanTier.sigma);
+  ...
+}
+```
+
+`Entitlement.of(profile, now)` turns the profile (`plan`, `subscription_status`, `trial_end`, `role`) and the current time into a state: `none`, `trialing`, `active` or `expired`. It is pure Dart, so the tests pass any `now`:
+
+```dart
+clock.advance(const Duration(days: 6, hours: 23, minutes: 59));
+expect((await access()).isTrialing, isTrue);
+clock.advance(const Duration(minutes: 1));
+expect((await access()).state, AccessState.expired);
+```
+
+How the pieces fit:
+
+| Piece | File | Role |
+| --- | --- | --- |
+| `clockProvider`, `clockTickProvider` | `core/time/clock.dart` | "Now" (a `FakeClock` in tests) and a once-a-minute tick. |
+| `entitlementProvider` | `plans/presentation/entitlement.dart` | Recomputes access on every profile change or tick. |
+| `SubscriptionRepository` | `plans/data/subscription_repository.dart` | `startTrial` and `activateDemoPlan`. Today they write profile fields; in production a server function and the payment webhooks do. |
+| `FeatureGate` / `LockedFeature` | `plans/presentation/entitlement.dart` | Wraps gated routes and shows a lock card with an Upgrade button instead of a broken page. |
+| `PlanStatusCard` | same | The trial countdown ("4d 13h left") or "ALPHA PLAN ACTIVE", on Home, Profile, Settings and Plans. |
+| Router redirect | `core/router/app_router.dart` | No active plan → `/plans`, or `/payment?…&expired=1` after a trial. |
+
+The end-to-end test, `integration_test/trial_flow_test.dart`, overrides the clock and walks the whole path:
+
+```dart
+final clock = FakeClock(DateTime.utc(2026, 12, 3, 9));
+await launchApp(tester, overrides: [clockProvider.overrideWithValue(clock)]);
+...
+clock.advance(const Duration(days: 4));
+container.read(clockTickProvider.notifier).bump();
+await settle(tester);
+expect(find.text('Your free trial has ended. Choose a plan to keep going.'),
+    findsOneWidget);
+```
+
+Demo activation is client-side and only for the offline demo. Real access must be granted on the server by payment webhooks; see `docs/PAYMENTS.md`.
+
 ## 6. UI building blocks
 
 - **Theme:** `lib/core/theme/`. `MaxxColors.dark` and `MaxxColors.light` hold every colour; `context.maxx` returns the active set, so widgets write `color: context.maxx.gold` instead of hard-coding colours.
@@ -322,7 +385,7 @@ Every feature follows this shape. Supplements, for example, use `supplementMatch
 | Command | What it runs |
 | --- | --- |
 | `flutter test` | Everything in `test/`: domain rules, repositories against the demo database, widgets, content rules. Seconds. |
-| `flutter test -d flutter-tester integration_test` | Full app flows on the headless test device (no emulator): demo sign-in, sign-up with onboarding and demo checkout, training, mind library, NoFap tracker, settings. About 1–2 minutes. |
+| `flutter test -d flutter-tester integration_test` | Full app flows on the headless test device (no emulator): demo sign-in, training, mind library, NoFap tracker, settings, and the trial flow (sign-up → plan → countdown → expiry → checkout → everything unlocked). About 2 minutes. |
 | `tool/screenshots/capture.sh` | Renders every screen with real fonts to `docs/screenshots/*.png`. |
 | `tool/verify_links.sh` | Checks every external link and YouTube id (needs network; not in CI). |
 
@@ -364,5 +427,5 @@ A PR is merged only when both jobs are green.
 - **The repository seam over a backend SDK.** Supabase, the demo store and Firebase sit behind the same interface. `BackendNotConnected` makes a half-wired backend fail loudly instead of returning fake data.
 - **JSON maps over generated models** for content rows (`JsonMap` + `readString` / `readInt`). This keeps the three backends' row shapes flexible while the schema is still moving. Typed models (`Profile`, `AuthUser`, `HabitStreak`) are used where logic depends on the fields. Moving content to `freezed` models is a reasonable next step once the backend is chosen.
 - **Compile-time configuration** (`--dart-define`): nothing secret ships in the repo, and each build is explicit about its backend and payment links.
-- **Entitlements are server-side.** In remote mode the app never grants a plan after checkout; a provider webhook must (see `docs/PAYMENTS.md`). Only demo mode writes the plan locally.
+- **Entitlements are server-side in production.** In remote mode the app never grants a plan after checkout; a provider webhook must (see `docs/PAYMENTS.md`). Only demo mode writes the trial and plan locally, behind `SubscriptionRepository`, so moving that to a server function does not touch any screen.
 - **Known gaps** are listed honestly in `docs/MIGRATION_PLAN.md`: no live backend has been exercised in CI, no physical-device or iOS run, and video playback is only checked through YouTube oEmbed.
