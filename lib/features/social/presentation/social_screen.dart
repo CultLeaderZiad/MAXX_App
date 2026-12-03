@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +79,7 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(_load);
+    unawaited(Future<void>.microtask(_load));
   }
 
   @override
@@ -129,14 +131,14 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
             TextButton(
               onPressed: () {
                 setState(() => _oldest = false);
-                _load();
+                unawaited(_load());
               },
               child: const Text('Latest'),
             ),
             TextButton(
               onPressed: () {
                 setState(() => _oldest = true);
-                _load();
+                unawaited(_load());
               },
               child: const Text('Oldest'),
             ),

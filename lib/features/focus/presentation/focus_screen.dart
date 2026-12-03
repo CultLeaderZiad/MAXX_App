@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,19 +96,21 @@ class _WisdomTabState extends ConsumerState<_WisdomTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final repo = ref.read(contentRepositoryProvider);
-      final day = DateTime.now().toIso8601String().split('T').first;
-      final card = await repo.wisdomFor(day);
-      final mentors = await repo.mentors();
-      final recent = await repo.recentWisdom();
-      if (!mounted) return;
-      setState(() {
-        _card = card;
-        _mentors = mentors;
-        _recent = recent;
-      });
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final repo = ref.read(contentRepositoryProvider);
+        final day = DateTime.now().toIso8601String().split('T').first;
+        final card = await repo.wisdomFor(day);
+        final mentors = await repo.mentors();
+        final recent = await repo.recentWisdom();
+        if (!mounted) return;
+        setState(() {
+          _card = card;
+          _mentors = mentors;
+          _recent = recent;
+        });
+      }),
+    );
   }
 
   @override
@@ -420,7 +424,7 @@ class _LibraryTabState extends ConsumerState<_LibraryTab> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -438,14 +442,14 @@ class _LibraryTabState extends ConsumerState<_LibraryTab> {
             TextButton(
               onPressed: () {
                 setState(() => _videos = true);
-                _load();
+                unawaited(_load());
               },
               child: const Text('VIDEOS'),
             ),
             TextButton(
               onPressed: () {
                 setState(() => _videos = false);
-                _load();
+                unawaited(_load());
               },
               child: const Text('BOOKS'),
             ),
@@ -468,10 +472,12 @@ class _LibraryTabState extends ConsumerState<_LibraryTab> {
                         ),
                         onTap: () {
                           final id = readString(item, 'id');
-                          context.push(
-                            _videos
-                                ? '/library-video?id=$id'
-                                : '/library-book?id=$id',
+                          unawaited(
+                            context.push(
+                              _videos
+                                  ? '/library-video?id=$id'
+                                  : '/library-book?id=$id',
+                            ),
                           );
                         },
                       ),

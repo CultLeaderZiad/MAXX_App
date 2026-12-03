@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +25,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -45,14 +47,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               TextButton(
                 onPressed: () {
                   setState(() => _reading = true);
-                  _load();
+                  unawaited(_load());
                 },
                 child: const Text('READING'),
               ),
               TextButton(
                 onPressed: () {
                   setState(() => _reading = false);
-                  _load();
+                  unawaited(_load());
                 },
                 child: const Text('WATCHING'),
               ),
@@ -73,10 +75,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ),
                           onTap: () {
                             final id = readString(item, 'id');
-                            context.push(
-                              _reading
-                                  ? '/library-book?id=$id'
-                                  : '/library-video?id=$id',
+                            unawaited(
+                              context.push(
+                                _reading
+                                    ? '/library-book?id=$id'
+                                    : '/library-video?id=$id',
+                              ),
                             );
                           },
                         ),
@@ -104,10 +108,12 @@ class _LibraryBookScreenState extends ConsumerState<LibraryBookScreen> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final row = await ref.read(contentRepositoryProvider).book(widget.id);
-      if (mounted) setState(() => _book = row);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final row = await ref.read(contentRepositoryProvider).book(widget.id);
+        if (mounted) setState(() => _book = row);
+      }),
+    );
   }
 
   @override
@@ -132,7 +138,7 @@ class _LibraryBookScreenState extends ConsumerState<LibraryBookScreen> {
           TextButton(
             onPressed: () {
               final link = readString(book, 'buy_link');
-              if (link.isNotEmpty) launchUrl(Uri.parse(link));
+              if (link.isNotEmpty) unawaited(launchUrl(Uri.parse(link)));
             },
             child: const Text('ACQUIRE TOME'),
           ),
@@ -172,10 +178,12 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final row = await ref.read(contentRepositoryProvider).video(widget.id);
-      if (mounted) setState(() => _video = row);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final row = await ref.read(contentRepositoryProvider).video(widget.id);
+        if (mounted) setState(() => _video = row);
+      }),
+    );
   }
 
   @override
@@ -200,7 +208,7 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
           TextButton(
             onPressed: () {
               if (youtube.isNotEmpty) {
-                launchUrl(Uri.parse(youtubeWatchUrl(youtube)));
+                unawaited(launchUrl(Uri.parse(youtubeWatchUrl(youtube))));
               }
             },
             child: const Text('WATCH ON YOUTUBE'),
@@ -208,8 +216,10 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
           TextButton(
             onPressed: () {
               if (youtube.isEmpty) return;
-              SharePlus.instance.share(
-                ShareParams(text: 'https://youtu.be/$youtube'),
+              unawaited(
+                SharePlus.instance.share(
+                  ShareParams(text: 'https://youtu.be/$youtube'),
+                ),
               );
             },
             child: const Text('Share'),
@@ -233,7 +243,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {

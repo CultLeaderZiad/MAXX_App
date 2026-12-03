@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   analyze-and-test:
+    name: Format, analyze, test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +24,27 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+      # Integration flows drive the real app on the headless Flutter test
+      # device, so they need no emulator.
+      - run: flutter test -d flutter-tester integration_test
+
+  debug-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maxx-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

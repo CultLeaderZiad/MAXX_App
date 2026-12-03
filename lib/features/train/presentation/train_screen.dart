@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,7 +98,7 @@ class _ProgramsState extends ConsumerState<_Programs> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(_load);
+    unawaited(Future<void>.microtask(_load));
   }
 
   Future<void> _load() async {
@@ -207,8 +209,10 @@ class _ProgramsState extends ConsumerState<_Programs> {
                     fallback: readString(exercise, 'title'),
                   ),
                 );
-                context.push(
-                  '/exercise?id=$id&name=$name&sets=${readInt(exercise, 'sets', fallback: 3)}&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}&xp=${readInt(exercise, 'xp_reward', fallback: 30)}&youtube=${readString(exercise, 'youtube_id')}',
+                unawaited(
+                  context.push(
+                    '/exercise?id=$id&name=$name&sets=${readInt(exercise, 'sets', fallback: 3)}&rest=${readInt(exercise, 'rest_seconds', fallback: 30)}&xp=${readInt(exercise, 'xp_reward', fallback: 30)}&youtube=${readString(exercise, 'youtube_id')}',
+                  ),
                 );
               },
             ),
@@ -233,12 +237,14 @@ class _NutritionState extends ConsumerState<_Nutrition> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final rows = await ref
-          .read(contentRepositoryProvider)
-          .guides('nutrition_guides');
-      if (mounted) setState(() => _guides = rows);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final rows = await ref
+            .read(contentRepositoryProvider)
+            .guides('nutrition_guides');
+        if (mounted) setState(() => _guides = rows);
+      }),
+    );
   }
 
   @override
@@ -278,12 +284,14 @@ class _GuidesState extends ConsumerState<_Guides> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() async {
-      final rows = await ref
-          .read(contentRepositoryProvider)
-          .guides('looksmaxx_guides');
-      if (mounted) setState(() => _guides = rows);
-    });
+    unawaited(
+      Future<void>.microtask(() async {
+        final rows = await ref
+            .read(contentRepositoryProvider)
+            .guides('looksmaxx_guides');
+        if (mounted) setState(() => _guides = rows);
+      }),
+    );
   }
 
   @override

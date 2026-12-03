@@ -68,8 +68,10 @@ class PlansScreen extends StatelessWidget {
                     title: 'Start Free Trial',
                     onPressed: () {
                       unawaited(HapticFeedback.mediumImpact());
-                      context.push(
-                        '/payment?plan=${plan.key}&price=${Uri.encodeComponent(plan.price)}',
+                      unawaited(
+                        context.push(
+                          '/payment?plan=${plan.key}&price=${Uri.encodeComponent(plan.price)}',
+                        ),
                       );
                     },
                   ),
