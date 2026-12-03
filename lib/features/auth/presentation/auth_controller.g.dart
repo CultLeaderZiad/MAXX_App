@@ -60,6 +60,104 @@ final class GoogleAuthProvider
 
 String _$googleAuthHash() => r'2ad01747c10fe73a3f905bc83cb732258e10e5a1';
 
+/// Demo-only rules (relaxed password, admin on sign-up). Not used by remote
+/// backends.
+
+@ProviderFor(demoPolicy)
+final demoPolicyProvider = DemoPolicyProvider._();
+
+/// Demo-only rules (relaxed password, admin on sign-up). Not used by remote
+/// backends.
+
+final class DemoPolicyProvider
+    extends $FunctionalProvider<DemoPolicy, DemoPolicy, DemoPolicy>
+    with $Provider<DemoPolicy> {
+  /// Demo-only rules (relaxed password, admin on sign-up). Not used by remote
+  /// backends.
+  DemoPolicyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'demoPolicyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$demoPolicyHash();
+
+  @$internal
+  @override
+  $ProviderElement<DemoPolicy> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DemoPolicy create(Ref ref) {
+    return demoPolicy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DemoPolicy value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DemoPolicy>(value),
+    );
+  }
+}
+
+String _$demoPolicyHash() => r'0fcdc425cc4cf55303b5df0366b9b71a3fd41716';
+
+/// The policy to validate with: the demo's in demo mode, `null` (strict
+/// rules) for any remote backend.
+
+@ProviderFor(activeDemoPolicy)
+final activeDemoPolicyProvider = ActiveDemoPolicyProvider._();
+
+/// The policy to validate with: the demo's in demo mode, `null` (strict
+/// rules) for any remote backend.
+
+final class ActiveDemoPolicyProvider
+    extends $FunctionalProvider<DemoPolicy?, DemoPolicy?, DemoPolicy?>
+    with $Provider<DemoPolicy?> {
+  /// The policy to validate with: the demo's in demo mode, `null` (strict
+  /// rules) for any remote backend.
+  ActiveDemoPolicyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeDemoPolicyProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeDemoPolicyHash();
+
+  @$internal
+  @override
+  $ProviderElement<DemoPolicy?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DemoPolicy? create(Ref ref) {
+    return activeDemoPolicy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DemoPolicy? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DemoPolicy?>(value),
+    );
+  }
+}
+
+String _$activeDemoPolicyHash() => r'58b7ef1f4734dfce17f14e96d4d6fd9b2552d85c';
+
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();
 
@@ -99,7 +197,7 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'f2539f4429ea59d2948afb75ff5bde0ff5f471b6';
+String _$authRepositoryHash() => r'90b887d2d32864457b2bb6e7fbb7c05a95e4e480';
 
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
@@ -133,7 +231,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'b3e8a6f4a0b7cb3e9d25c3d99ed4c1ed5fca2458';
+String _$authControllerHash() => r'57e1ed5f7b13ce4094ff5dc41fb09a65a87f83ce';
 
 abstract class _$AuthController extends $Notifier<AuthSnapshot> {
   AuthSnapshot build();

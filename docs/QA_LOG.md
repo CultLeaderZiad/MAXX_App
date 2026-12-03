@@ -32,6 +32,12 @@ Date: 3 December 2026. Build: offline demo (`flutter run`, no defines). Automate
 | 11 | Opening checkout for another plan (`/payment?plan=alpha` then `?plan=sigma`) kept the old selection. | The route gets a new state per query. | #21 |
 | 12 | Admins saw "SIGMA PLAN ACTIVE" while their plan was ALPHA. | The card says "ADMIN ACCESS · Everything unlocked". | #21 |
 
+## Demo policy (4 December 2026)
+
+Demo mode only: any account created by sign-up (`ziad@gmail.com` / `123456`, code `123456`) is an admin with everything unlocked, and 6-character passwords are accepted. Remote mode keeps strict validation and never grants admin (`test/auth_test.dart`, group "demo policy"). `integration_test/demo_admin_test.dart` signs up that account and opens 15 screens, the admin console and the locked-on-GRIND screens (library videos) with nothing locked. The trial and plan-gating tests now switch the policy off to keep testing locks.
+
+Found while doing this: a new admin was still shown "Pick a plan. Your 7-day free trial starts right away" on the plans page. Admins now see the status card instead.
+
 ## Not covered here
 
 - Real devices, iOS, small screens and accessibility (font scale, TalkBack).

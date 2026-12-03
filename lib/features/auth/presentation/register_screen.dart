@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
+import 'package:maxx/core/config/demo_policy.dart';
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
@@ -114,6 +116,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: _email.text,
         password: _password.text,
         fullName: _name.text,
+        demo: ref.read(activeDemoPolicyProvider),
       )?.message,
       2 => OnboardingRules.ageError(_dob),
       3 => _bodyType == null ? 'Select your body type' : null,
@@ -170,15 +173,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               onToggleObscure: () => setState(() => _obscure = !_obscure),
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                BadgeChip(label: '8+ chars', active: strength.longEnough),
-                BadgeChip(label: 'Uppercase', active: strength.hasUpper),
-                BadgeChip(label: 'Number', active: strength.hasNumber),
-                BadgeChip(label: 'Symbol', active: strength.hasSymbol),
-              ],
-            ),
+            if (ref.watch(remoteModeProvider))
+              Wrap(
+                spacing: 8,
+                children: [
+                  BadgeChip(label: '8+ chars', active: strength.longEnough),
+                  BadgeChip(label: 'Uppercase', active: strength.hasUpper),
+                  BadgeChip(label: 'Number', active: strength.hasNumber),
+                  BadgeChip(label: 'Symbol', active: strength.hasSymbol),
+                ],
+              )
+            else
+              Text(
+                'Demo: any password of '
+                '${DemoPolicy.standard.minPasswordLength}+ characters works '
+                '(for example 123456). New demo accounts are admins.',
+                style: TextStyle(color: colors.textMuted, fontSize: 12),
+              ),
           ],
           if (_step == 2) ...[
             ListTile(

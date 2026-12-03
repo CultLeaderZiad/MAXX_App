@@ -61,7 +61,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   Widget build(BuildContext context) {
     final colors = context.maxx;
     final access = ref.watch(entitlementProvider);
-    final canTrial = access.state == AccessState.none;
+    final canTrial = access.state == AccessState.none && !access.isAdmin;
     return MaxxPage(
       title: 'CHOOSE YOUR PATH',
       body: ListView(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:maxx/core/config/demo_policy.dart';
 import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/data/password_hash.dart';
@@ -23,6 +24,7 @@ class DemoAuthRepository implements AuthRepository {
     this._db,
     this._store, {
     this._google = const DemoGoogleAuth(),
+    this.policy = DemoPolicy.standard,
   }) {
     final id = _store.getString(sessionKey);
     if (id != null) _current = _userFor(id);
@@ -33,6 +35,7 @@ class DemoAuthRepository implements AuthRepository {
   static const _users = 'auth_users';
   static const _profiles = 'profiles';
 
+  final DemoPolicy policy;
   final LocalDatabase _db;
   final KeyValueStore _store;
   final GoogleAuth _google;
@@ -65,6 +68,7 @@ class DemoAuthRepository implements AuthRepository {
       email: email,
       password: password,
       fullName: fullName,
+      demo: policy,
     );
     if (invalid != null) return invalid;
     final normalized = AuthValidation.normalizeEmail(email);
@@ -216,7 +220,7 @@ class DemoAuthRepository implements AuthRepository {
   }) async {
     final user = _current;
     if (user == null) return const AuthFailure(AuthErrorCode.notSignedIn);
-    final weak = AuthValidation.newPassword(password);
+    final weak = AuthValidation.newPassword(password, demo: policy);
     if (weak != null) return weak;
     final email = user.email ?? '';
     if (currentPassword != null) {
@@ -272,7 +276,8 @@ class DemoAuthRepository implements AuthRepository {
       'full_name': fullName.trim().isEmpty ? 'Brother' : fullName.trim(),
       'phone': phone,
       'date_of_birth': dob,
-      'role': UserRole.user,
+      // Demo policy: new demo accounts are admins (everything unlocked).
+      'role': policy.adminOnSignUp ? UserRole.admin : UserRole.user,
       // No plan yet: the free trial starts when the user picks a plan.
       'plan': null,
       'subscription_status': SubscriptionStatus.none,

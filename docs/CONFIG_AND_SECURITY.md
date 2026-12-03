@@ -14,6 +14,7 @@ Audit of `lib/` for hard-coded values (December 2026), where each kind of value 
 | App name, version, support WhatsApp and email | `lib/core/config/app_config.dart` (`AppConfig`) | Public values with `--dart-define` overrides (`APP_VERSION`, `SUPPORT_WHATSAPP`, `SUPPORT_EMAIL`). |
 | YouTube URLs | `lib/features/exercise/domain/youtube_catalog.dart` (`youtubeWatchUrl`, `youtubeThumb`) | |
 | Auth rules and messages | `lib/features/auth/domain/auth_validation.dart`, `AuthErrorCode` in `auth_user.dart` | |
+| Demo-only rules: relaxed password (6+), admin on sign-up | `lib/core/config/demo_policy.dart` (`DemoPolicy`, `demoPolicyProvider`) | **Demo only.** Remote builds never read it. `--dart-define=DEMO_ADMIN_SIGNUP=false` turns admin sign-up off. |
 | Demo account, demo code, demo Google account | `lib/core/data/demo_seed.dart` (`DemoAccount`) | Only the demo layer and demo-only UI (the "OFFLINE DEMO" card, the code hint) read them. |
 
 Fixed in the audit:
@@ -40,6 +41,7 @@ The app is a client. Anything it stores or decides can be changed by someone wit
 | Trial expiry clock | Uses the device clock, so changing the phone's time stretches a demo trial. The debug dev menu shifts it on purpose. | Compare `trial_end` with **server time**; gate premium content server-side (RLS or signed URLs), not only in the router. |
 | Feature gating | `FeatureGate` and the router hide locked screens. | Premium content must only be returned by the server to entitled users. |
 | Role (`admin`) | The router and the admin screen both check `isAdmin`. | RLS or rules must check the role for every admin read and write; never trust the client's role. |
+| Admin on sign-up and the 6-character password | **Demo only** (`DemoPolicy`). Any demo account is an admin; anyone with the device can do the same by editing demo data anyway. | Remote builds keep the strict password rule and never auto-grant admin. Roles are assigned on the server; the client must not be able to set `role`. |
 | Demo checkout | Refuses to run unless the build is in demo mode (`ProfileSubscriptionRepository.demo`). | Real access only from webhooks. |
 | Dev menu (`/dev`) | Exists only when `kDebugMode` and the backend is the offline demo. The route is not registered in release builds and the clock offset is ignored. | Nothing to do; release builds never include it. |
 | Passwords | Demo stores a salted SHA-256 hash on the device. | The auth provider (Supabase/Firebase) stores and checks passwords; rate-limit sign-in, codes and resets server-side. |

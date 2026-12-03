@@ -97,10 +97,10 @@ void main() {
       expect(find.text('Name must be at least 2 characters.'), findsOneWidget);
       await typeInto(tester, 0, 'Late Verifier');
       await typeInto(tester, 1, 'late@maxx.app');
-      await typeInto(tester, 2, 'weakpass');
+      await typeInto(tester, 2, '12345');
       await tapText(tester, 'CONTINUE');
       expect(
-        find.textContaining('include a letter and a number'),
+        find.textContaining('at least 6 characters'),
         findsOneWidget,
       );
       await typeInto(tester, 2, 'Recruit123!');

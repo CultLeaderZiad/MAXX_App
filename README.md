@@ -79,11 +79,11 @@ Zero setup: no keys, no Firebase files, no code generation. The app runs offline
 | Flow | How |
 | --- | --- |
 | Demo account | Sign in with `demo@maxx.app` / `MaxxDemo1!` (scroll down on the sign-in screen and tap **USE DEMO ACCOUNT**). It is an admin on the ALPHA plan, so everything is open. |
-| New account and email code | **START YOUR FREE 7 DAYS** → fill the 5 steps → the code is always `123456` in demo mode. |
+| New account (admin) | **START YOUR FREE 7 DAYS** → name `Ziad`, email `ziad@gmail.com`, password `123456` → finish the steps → code `123456`. **In demo mode every new account is an admin with everything unlocked** (all screens, admin console, no trial gate), and passwords of 6+ characters are accepted. Remote builds keep strict rules and never grant admin. See `lib/core/config/demo_policy.dart`. |
 | Google | **Continue with Google (demo)** on the sign-in screen or step 1 of sign-up. It creates or reuses the local account `demo.google@gmail.com`; no real Google account is used. |
-| Forgot password | Sign-in → **Forgot Password?** → code `123456` → new password (8+ characters, a letter and a number). |
+| Forgot password | Sign-in → **Forgot Password?** → code `123456` → new password (demo: 6+ characters; remote builds: 8+ with a letter and a number). |
 | Session restore | Sign in, stop the app, press F5 again: you are still signed in. **Settings → SIGN OUT** clears it. |
-| Free trial | With a new account (or the demo account after the dev menu steps below), finish onboarding and pick a plan: Home shows `GRIND · FREE TRIAL` and the days/hours left. |
+| Free trial | New accounts are admins in the demo, so first switch it off: **Settings → Developer tools → Admin access off** (debug builds), or run with `--dart-define=DEMO_ADMIN_SIGNUP=false` so new sign-ups are normal users. Then pick a plan: Home shows `GRIND · FREE TRIAL` and the days/hours left. |
 | Locked features | On GRIND, open **Settings → Supplements** (ALPHA) or the confidence modules in Mind (ALPHA): you get the locked card with **UPGRADE**. |
 | Trial end and checkout | Use the dev menu (below) → **End trial now**: the app moves to checkout. Pick **SIGMA** → **ACTIVATE DEMO PLAN**: everything unlocks. No payment is taken in demo mode. |
 
