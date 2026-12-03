@@ -8,12 +8,12 @@ part of 'content_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Demo data by default; Supabase with `--dart-define=USE_REMOTE=true`.
+/// Picks the implementation for the backend chosen at build time.
 
 @ProviderFor(contentRepository)
 final contentRepositoryProvider = ContentRepositoryProvider._();
 
-/// Demo data by default; Supabase with `--dart-define=USE_REMOTE=true`.
+/// Picks the implementation for the backend chosen at build time.
 
 final class ContentRepositoryProvider
     extends
@@ -23,7 +23,7 @@ final class ContentRepositoryProvider
           ContentRepository
         >
     with $Provider<ContentRepository> {
-  /// Demo data by default; Supabase with `--dart-define=USE_REMOTE=true`.
+  /// Picks the implementation for the backend chosen at build time.
   ContentRepositoryProvider._()
     : super(
         from: null,
@@ -58,4 +58,4 @@ final class ContentRepositoryProvider
   }
 }
 
-String _$contentRepositoryHash() => r'672f7c23d3edfd779368f258c2784764d5a54c1a';
+String _$contentRepositoryHash() => r'2899643319ede5e1e3f3005a2ed10bd4bed70f44';

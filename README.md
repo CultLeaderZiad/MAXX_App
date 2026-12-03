@@ -35,14 +35,15 @@ flowchart TD
   Router["go_router<br/>auth and onboarding redirects"] --> UI
   State --> Repos{"Repository interfaces<br/>auth · content"}
   Repos -->|default| Demo["Demo repositories"]
-  Repos -->|USE_REMOTE=true| Remote["Remote repositories"]
+  Repos -->|BACKEND=supabase| Remote["Supabase repositories"]
+  Repos -->|BACKEND=firebase| Firebase["Firebase skeleton<br/>(planned backend)"]
   Demo --> DB["LocalDatabase<br/>seeded JSON tables"]
   DB --> KV["shared_preferences"]
   Remote --> Supabase["Supabase<br/>auth + Postgres"]
   Supabase --> Secure["Session in flutter_secure_storage"]
 ```
 
-Screens never call a backend directly. They read controllers, and controllers talk to a repository interface. `remoteModeProvider` picks the demo or the remote implementation once at start-up, so both modes run the same UI code. Errors are typed (`AuthFailure`) and shown to the user; nothing is swallowed silently.
+Screens never call a backend directly. They read controllers, and controllers talk to a repository interface. `backendKindProvider` picks the demo, Supabase or Firebase implementation once at start-up, so every backend runs the same UI code. How to finish the Firebase adapter is in [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md). Errors are typed (`AuthFailure`) and shown to the user; nothing is swallowed silently.
 
 ## Tech stack
 
@@ -51,7 +52,7 @@ Screens never call a backend directly. They read controllers, and controllers ta
 | Framework | Flutter 3.50 (stable), Dart 3.14, Material 3 |
 | State | Riverpod 3 with code generation |
 | Navigation | go_router 18 |
-| Backend (optional) | Supabase (`supabase_flutter`) today; Firebase planned |
+| Backend (optional) | Supabase adapter today; Firebase adapter skeleton (planned production backend) |
 | Storage | `shared_preferences` (demo data), `flutter_secure_storage` (session) |
 | Media | `webview_flutter` (form videos), `image_picker`, `url_launcher`, `share_plus` |
 | Quality | `very_good_analysis` (strict), unit, widget and integration tests, GitHub Actions |
@@ -63,7 +64,7 @@ Screens never call a backend directly. They read controllers, and controllers ta
 2. Accept the recommended extensions (Dart, Flutter).
 3. Start an Android emulator or iOS simulator and press **F5**.
 
-**MAXX (demo, debug)** is the default launch config: offline, no keys. **MAXX (demo, profile)** is for performance checks. **MAXX (remote, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored).
+**MAXX (demo, debug)** is the default launch config: offline, no keys. **MAXX (demo, profile)** is for performance checks. **MAXX (supabase, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored). **MAXX (firebase skeleton, debug)** shows the Firebase seam; see [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md).
 
 Demo account: `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen fills it in for you). Email codes in demo mode are `123456`. Demo progress is saved on the device.
 
@@ -73,9 +74,8 @@ Demo account: `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen fills it in for
 flutter pub get
 flutter run                     # offline demo
 
-flutter run --dart-define=USE_REMOTE=true \
-  --dart-define=SUPABASE_URL=... \
-  --dart-define=SUPABASE_ANON_KEY=...  # live backend
+flutter run --dart-define=BACKEND=supabase \
+  --dart-define-from-file=config/remote.json  # live Supabase backend
 ```
 
 ## Quality checks

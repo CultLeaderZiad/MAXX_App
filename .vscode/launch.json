@@ -16,14 +16,24 @@
       "flutterMode": "profile"
     },
     {
-      "name": "MAXX (remote, debug)",
+      "name": "MAXX (supabase, debug)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "toolArgs": [
-        "--dart-define=USE_REMOTE=true",
+        "--dart-define=BACKEND=supabase",
         "--dart-define-from-file=config/remote.json"
+      ]
+    },
+    {
+      "name": "MAXX (firebase skeleton, debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=BACKEND=firebase"
       ]
     }
   ]

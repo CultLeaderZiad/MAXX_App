@@ -3,7 +3,8 @@ import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 
 /// Auth and profile operations. Implemented by `DemoAuthRepository`
-/// (offline, default) and `SupabaseAuthRepository` (`USE_REMOTE=true`).
+/// (offline, default), `SupabaseAuthRepository` (`BACKEND=supabase`) and the
+/// `FirebaseAuthRepository` skeleton (`BACKEND=firebase`).
 ///
 /// Methods that return `String?` return `null` on success and a user-facing
 /// error message on failure.
