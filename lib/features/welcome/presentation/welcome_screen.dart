@@ -6,6 +6,7 @@ import 'package:maxx/core/theme/maxx_colors.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/plans/domain/plan_config.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -97,7 +98,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                   ScaleTransition(
                     scale: Tween<double>(begin: 1, end: 1.04).animate(_pulse),
                     child: MaxxButton(
-                      title: 'START YOUR FREE 7 DAYS',
+                      title: 'START YOUR FREE ${PlanConfig.trialDays} DAYS',
                       onPressed: () => context.push('/register'),
                     ),
                   ),

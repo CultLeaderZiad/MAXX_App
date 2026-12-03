@@ -1,4 +1,5 @@
 import 'package:maxx/features/auth/domain/profile.dart';
+import 'package:maxx/features/plans/domain/plan_config.dart';
 
 /// Paid tiers, lowest first. The highest tier unlocks every [Feature].
 enum PlanTier {
@@ -64,7 +65,7 @@ enum AccessState {
   /// Signed up but never picked a plan.
   none,
 
-  /// Inside the 7-day free trial of the chosen plan.
+  /// Inside the free trial of the chosen plan.
   trialing,
 
   /// Paid plan (or demo activation in demo builds).
@@ -75,7 +76,7 @@ enum AccessState {
 }
 
 /// Length of the free trial that starts when a user picks a plan.
-const trialLength = Duration(days: 7);
+const trialLength = Duration(days: PlanConfig.trialDays);
 
 /// What a user can open right now, worked out from the profile and the
 /// clock. Pure, so trial expiry is unit-tested with any `now`.
@@ -157,7 +158,8 @@ class Entitlement {
   String upgradeMessage(PlanTier required) => switch (state) {
     AccessState.expired =>
       'Your free trial has ended. Choose a plan to keep going.',
-    AccessState.none => 'Pick a plan to start your 7-day free trial.',
+    AccessState.none =>
+      'Pick a plan to start your ${PlanConfig.trialDays}-day free trial.',
     _ => 'This is part of ${required.label}. Upgrade to unlock it.',
   };
 }

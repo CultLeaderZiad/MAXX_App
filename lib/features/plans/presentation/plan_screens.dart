@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:maxx/core/catalog/catalog.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_colors.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
@@ -15,6 +14,7 @@ import 'package:maxx/features/payments/data/payment_providers.dart';
 import 'package:maxx/features/payments/domain/payment_provider.dart';
 import 'package:maxx/features/plans/data/subscription_repository.dart';
 import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/domain/plan_config.dart';
 import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 class PlansScreen extends ConsumerStatefulWidget {
@@ -74,20 +74,20 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             )
           else if (canTrial)
             Text(
-              'Pick a plan. Your 7-day free trial starts right away and '
+              'Pick a plan. Your ${PlanConfig.trialDays}-day free trial starts right away and '
               'nothing is charged during the trial.',
               style: TextStyle(color: colors.textSecondary),
             )
           else
             const PlanStatusCard(),
           const SizedBox(height: 16),
-          for (final plan in planCards)
+          for (final plan in PlanConfig.offers)
             _PlanCard(
               plan: plan,
               current: access.tier == plan.tier && !access.isTrialing,
               busy: _busy == plan.tier,
               actionLabel: canTrial
-                  ? 'START 7-DAY FREE TRIAL'
+                  ? 'START ${PlanConfig.trialDays}-DAY FREE TRIAL'
                   : 'CHOOSE ${plan.name}',
               onPressed: () {
                 if (canTrial) {
@@ -112,7 +112,7 @@ class _PlanCard extends StatelessWidget {
     required this.onPressed,
   });
 
-  final PlanCardData plan;
+  final PlanOffer plan;
   final bool current;
   final bool busy;
   final String actionLabel;
@@ -153,7 +153,7 @@ class _PlanCard extends StatelessWidget {
           Text(plan.tagline, style: TextStyle(color: colors.textMuted)),
           const SizedBox(height: 4),
           Text(
-            '${plan.price} / month · 7 days free',
+            '${plan.pricePerPeriod} · ${PlanConfig.trialDays} days free',
             style: TextStyle(color: colors.gold, fontSize: 18),
           ),
           const SizedBox(height: 8),
@@ -265,7 +265,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String? _notice;
   late PlanTier _tier = PlanTier.tryParse(widget.plan) ?? PlanTier.alpha;
 
-  PlanCardData get _card => planCards.firstWhere((plan) => plan.tier == _tier);
+  PlanOffer get _card => PlanConfig.offerFor(_tier);
 
   CheckoutRequest get _request =>
       CheckoutRequest(planKey: _tier.name, planName: _card.name);
@@ -346,7 +346,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           Wrap(
             spacing: 8,
             children: [
-              for (final plan in planCards)
+              for (final plan in PlanConfig.offers)
                 GestureDetector(
                   onTap: () => setState(() {
                     _tier = plan.tier;
@@ -373,8 +373,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 ),
                 Text(
                   widget.trialEnded
-                      ? '${_card.price} / month'
-                      : '${_card.price} / month after your free trial',
+                      ? _card.pricePerPeriod
+                      : '${_card.pricePerPeriod} after your free trial',
                   style: TextStyle(color: colors.textSecondary),
                 ),
                 const SizedBox(height: 8),

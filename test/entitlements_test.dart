@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maxx/core/catalog/catalog.dart';
 import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
@@ -8,6 +7,7 @@ import 'package:maxx/features/auth/data/demo_auth_repository.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:maxx/features/plans/data/subscription_repository.dart';
 import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/domain/plan_config.dart';
 
 Profile profile({
   String? plan,
@@ -55,8 +55,29 @@ void main() {
       }
     });
 
-    test('plan cards cover every tier once', () {
-      expect(planCards.map((card) => card.tier), PlanTier.values);
+    test('plan offers cover every tier once', () {
+      expect(PlanConfig.offers.map((offer) => offer.tier), PlanTier.values);
+    });
+
+    test('prices come from the central config, SIGMA is the top plan', () {
+      expect(PlanConfig.offerFor(PlanTier.grind).price, r'$9.99');
+      expect(PlanConfig.offerFor(PlanTier.alpha).price, r'$19.99');
+      expect(PlanConfig.offerFor(PlanTier.sigma).price, r'$35');
+      expect(
+        PlanConfig.offerFor(PlanTier.sigma).pricePerPeriod,
+        r'$35 / month',
+      );
+      expect(PlanTier.top, PlanTier.sigma);
+      final cents = PlanConfig.offers.map((offer) => offer.priceCents).toList();
+      expect(cents, [...cents]..sort());
+      expect(Feature.includedIn(PlanTier.sigma), Feature.values);
+      expect(trialLength, const Duration(days: PlanConfig.trialDays));
+    });
+
+    test('formatPrice keeps cents only when needed', () {
+      expect(formatPrice(3500), r'$35');
+      expect(formatPrice(1999), r'$19.99');
+      expect(formatPrice(1905), r'$19.05');
     });
 
     test('legacy required_plan values map to tiers', () {

@@ -319,6 +319,8 @@ Every feature follows this shape. Supplements, for example, use `supplementMatch
 
 ## 5b. Free trial and plan gating
 
+Prices and the trial length live in `lib/features/plans/domain/plan_config.dart` (`PlanConfig.offers`: GRIND $9.99, ALPHA $19.99, SIGMA $35). Screens read `offer.price` / `offer.pricePerPeriod`; there are no price literals elsewhere in `lib/`.
+
 Who can open what is decided in **one file**: `lib/features/plans/domain/entitlements.dart`. Each `Feature` names the lowest `PlanTier` that unlocks it:
 
 ```dart
