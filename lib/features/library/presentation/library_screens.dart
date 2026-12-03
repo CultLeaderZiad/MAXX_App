@@ -9,6 +9,8 @@ import 'package:maxx/core/widgets/media_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/exercise/domain/youtube_catalog.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -62,6 +64,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final access = ref.watch(entitlementProvider);
     return MaxxPage(
       title: 'THE LIBRARY',
       body: Column(
@@ -83,7 +86,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
           ),
           Expanded(
-            child: _items.isEmpty
+            child: !_reading && !access.can(Feature.fullLibrary)
+                ? LockedFeature(feature: Feature.fullLibrary, access: access)
+                : _items.isEmpty
                 ? const EmptyState(
                     message: 'The archive is empty until Supabase has rows.',
                   )

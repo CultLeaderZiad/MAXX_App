@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/app.dart';
@@ -6,8 +7,13 @@ import 'package:maxx/core/router/app_router.dart';
 
 /// Starts the real app with in-memory demo storage, so each test begins from
 /// the seeded offline database.
-Future<void> launchApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: MaxxApp()));
+Future<void> launchApp(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(overrides: overrides, child: const MaxxApp()),
+  );
   await settle(tester);
 }
 

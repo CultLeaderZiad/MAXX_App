@@ -14,6 +14,8 @@ import 'package:maxx/features/focus/presentation/focus_screen.dart';
 import 'package:maxx/features/home/presentation/home_screen.dart';
 import 'package:maxx/features/library/presentation/library_screens.dart';
 import 'package:maxx/features/onboarding/presentation/onboarding_screens.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 import 'package:maxx/features/plans/presentation/plan_screens.dart';
 import 'package:maxx/features/profile/presentation/profile_screen.dart';
 import 'package:maxx/features/settings/presentation/settings_screens.dart';
@@ -33,12 +35,36 @@ const _onboarding = {'/goals', '/weakspots', '/stats', '/plans', '/payment'};
 /// payment stay reachable: onboarding ends on them and Profile links to them.
 const _onboardingSteps = {'/goals', '/weakspots', '/stats'};
 
+/// Pages a signed-in user can open without an active plan or trial:
+/// choosing a plan, paying, account settings, support and the SOS page.
+bool _openWithoutPlan(String path) =>
+    _onboarding.contains(path) ||
+    path.startsWith('/settings') ||
+    path == '/support' ||
+    path == '/emergency' ||
+    path == '/reset-password';
+
+/// Where a user without access goes: checkout for the plan they trialled
+/// when the trial is over, otherwise the plan picker.
+String _planRoute(Entitlement access) {
+  if (access.state == AccessState.expired) {
+    final plan = access.chosenTier ?? PlanTier.alpha;
+    return '/payment?plan=${plan.name}&expired=1';
+  }
+  return '/plans';
+}
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final refresh = ValueNotifier<int>(0);
   ref
     ..listen(authControllerProvider, (previous, next) {
       refresh.value++;
+    })
+    // Re-check access when the clock ticks, so an expiring trial moves the
+    // user to checkout without a restart.
+    ..listen(entitlementProvider, (previous, next) {
+      if (previous?.needsPlan != next.needsPlan) refresh.value++;
     })
     ..onDispose(refresh.dispose);
   return GoRouter(
@@ -57,6 +83,10 @@ GoRouter appRouter(Ref ref) {
       final done = auth.profile?.onboardingCompleted ?? false;
       if (!done && !isOnboarding) return '/goals';
       if (done && (isPublic || _onboardingSteps.contains(path))) return '/home';
+      final access = ref.read(entitlementProvider);
+      if (done && access.needsPlan && !_openWithoutPlan(path)) {
+        return _planRoute(access);
+      }
       return null;
     },
     routes: [
@@ -93,8 +123,8 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/payment',
         builder: (context, state) => PaymentScreen(
-          plan: state.uri.queryParameters['plan'] ?? 'grind',
-          price: state.uri.queryParameters['price'] ?? r'$9.99',
+          plan: state.uri.queryParameters['plan'] ?? 'alpha',
+          trialEnded: state.uri.queryParameters['expired'] == '1',
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -112,7 +142,10 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/train',
-                builder: (context, state) => const TrainScreen(),
+                builder: (context, state) => const FeatureGate(
+                  feature: Feature.homeWorkouts,
+                  child: TrainScreen(),
+                ),
               ),
             ],
           ),
@@ -120,8 +153,11 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/focus',
-                builder: (context, state) => FocusScreen(
-                  initialTab: state.uri.queryParameters['tab'],
+                builder: (context, state) => FeatureGate(
+                  feature: Feature.dailyWisdom,
+                  child: FocusScreen(
+                    initialTab: state.uri.queryParameters['tab'],
+                  ),
                 ),
               ),
             ],
@@ -130,7 +166,10 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: '/track',
-                builder: (context, state) => const TrackScreen(),
+                builder: (context, state) => const FeatureGate(
+                  feature: Feature.tracking,
+                  child: TrackScreen(),
+                ),
               ),
             ],
           ),
@@ -146,17 +185,21 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/exercise',
-        builder: (context, state) => ExerciseScreen(
-          id: state.uri.queryParameters['id'] ?? '',
-          name: Uri.decodeComponent(
-            state.uri.queryParameters['name'] ?? 'Exercise',
+        builder: (context, state) => FeatureGate(
+          feature: Feature.homeWorkouts,
+          standalone: true,
+          child: ExerciseScreen(
+            id: state.uri.queryParameters['id'] ?? '',
+            name: Uri.decodeComponent(
+              state.uri.queryParameters['name'] ?? 'Exercise',
+            ),
+            sets: int.tryParse(state.uri.queryParameters['sets'] ?? '') ?? 3,
+            rest: int.tryParse(state.uri.queryParameters['rest'] ?? '') ?? 30,
+            xp: int.tryParse(state.uri.queryParameters['xp'] ?? '') ?? 30,
+            youtubeId: state.uri.queryParameters['youtube'],
+            homeSwap: state.uri.queryParameters['swap'],
+            homeSwapYoutubeId: state.uri.queryParameters['swapYoutube'],
           ),
-          sets: int.tryParse(state.uri.queryParameters['sets'] ?? '') ?? 3,
-          rest: int.tryParse(state.uri.queryParameters['rest'] ?? '') ?? 30,
-          xp: int.tryParse(state.uri.queryParameters['xp'] ?? '') ?? 30,
-          youtubeId: state.uri.queryParameters['youtube'],
-          homeSwap: state.uri.queryParameters['swap'],
-          homeSwapYoutubeId: state.uri.queryParameters['swapYoutube'],
         ),
       ),
       GoRoute(
@@ -169,41 +212,67 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/calculator',
-        builder: (context, state) => CalculatorScreen(
-          type: state.uri.queryParameters['type'] ?? 'calorie',
+        builder: (context, state) => FeatureGate(
+          feature: Feature.calculators,
+          standalone: true,
+          child: CalculatorScreen(
+            type: state.uri.queryParameters['type'] ?? 'calorie',
+          ),
         ),
       ),
       GoRoute(
         path: '/supplements',
-        builder: (context, state) => const SupplementsScreen(),
+        builder: (context, state) => const FeatureGate(
+          feature: Feature.supplementGuide,
+          standalone: true,
+          child: SupplementsScreen(),
+        ),
       ),
       GoRoute(
         path: '/supplement-detail',
         builder: (context, state) {
           final extra = state.extra;
-          return SupplementDetailScreen(
-            item: asJsonMap(extra) ?? const {},
+          return FeatureGate(
+            feature: Feature.supplementGuide,
+            standalone: true,
+            child: SupplementDetailScreen(item: asJsonMap(extra) ?? const {}),
           );
         },
       ),
       GoRoute(
         path: '/stack-builder',
-        builder: (context, state) => const StackBuilderScreen(),
+        builder: (context, state) => const FeatureGate(
+          feature: Feature.stackBuilder,
+          standalone: true,
+          child: StackBuilderScreen(),
+        ),
       ),
       GoRoute(
         path: '/library',
-        builder: (context, state) => const LibraryScreen(),
+        builder: (context, state) => const FeatureGate(
+          feature: Feature.books,
+          standalone: true,
+          child: LibraryScreen(),
+        ),
       ),
       GoRoute(
         path: '/library-book',
-        builder: (context, state) => LibraryBookScreen(
-          id: state.uri.queryParameters['id'] ?? '',
+        builder: (context, state) => FeatureGate(
+          feature: Feature.books,
+          standalone: true,
+          child: LibraryBookScreen(
+            id: state.uri.queryParameters['id'] ?? '',
+          ),
         ),
       ),
       GoRoute(
         path: '/library-video',
-        builder: (context, state) => LibraryVideoScreen(
-          id: state.uri.queryParameters['id'] ?? '',
+        builder: (context, state) => FeatureGate(
+          feature: Feature.fullLibrary,
+          standalone: true,
+          child: LibraryVideoScreen(
+            id: state.uri.queryParameters['id'] ?? '',
+          ),
         ),
       ),
       GoRoute(

@@ -10,7 +10,8 @@ import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
-import 'package:maxx/features/plans/domain/plan_gate.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 class FocusScreen extends ConsumerStatefulWidget {
   const FocusScreen({this.initialTab, super.key});
@@ -155,7 +156,7 @@ class _ConfidenceTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gate = PlanGate(ref.watch(authControllerProvider).profile);
+    final access = ref.watch(entitlementProvider);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -166,9 +167,17 @@ class _ConfidenceTab extends ConsumerWidget {
               '${module.duration} · ${module.plan} · +${module.xp} XP',
             ),
             onTap: () {
-              final blocked = gate.gateMessage(module.plan);
-              if (blocked != null) {
-                ref.read(premiumPromptProvider.notifier).show(blocked);
+              if (!access.can(Feature.confidenceModules) ||
+                  !access.canOpen(module.plan)) {
+                final needed =
+                    PlanTier.required(module.plan).includes(
+                      Feature.confidenceModules.minimumTier,
+                    )
+                    ? PlanTier.required(module.plan)
+                    : Feature.confidenceModules.minimumTier;
+                ref
+                    .read(premiumPromptProvider.notifier)
+                    .show(access.upgradeMessage(needed));
                 return;
               }
               showModalBottomSheet<void>(

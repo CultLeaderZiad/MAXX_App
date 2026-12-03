@@ -6,8 +6,8 @@ import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
-import 'package:maxx/features/home/domain/progress.dart';
 import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -17,16 +17,13 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(authControllerProvider).profile;
     final theme = ref.watch(themeControllerProvider);
-    final created = DateTime.tryParse(profile?.createdAt ?? '');
-    final end = DateTime.tryParse(profile?.trialEnd ?? '');
-    final days = trialDaysLeft(trialEnd: end, createdAt: created);
     return MaxxPage(
       title: 'Settings',
       body: ListView(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TrialBanner(daysLeft: days, plan: profile?.plan ?? 'trial'),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: PlanStatusCard(),
           ),
           const ListTile(title: Text('ACCOUNT')),
           if (profile?.isAdmin ?? false)

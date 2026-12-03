@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +12,7 @@ import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/home/domain/progress.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -121,11 +121,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 12),
           Text('RANK PROGRESS  ${rank.name} → ${rank.nextName}'),
           GoldProgress(value: rank.progress),
-          const SizedBox(height: 12),
-          Text(
-            'CURRENT PLAN  ${(profile?.plan ?? 'FREE PLAN').replaceAll('_', ' ').toUpperCase()}',
+          const PlanStatusCard(),
+          TextButton(
+            onPressed: () => context.push('/retention'),
+            child: const Text('What my plan includes'),
           ),
-          MaxxButton(title: 'UPGRADE', onPressed: () => context.push('/plans')),
           const SizedBox(height: 12),
           Text('BADGES $_badges'),
           const Text('Four more badges unlock as you train.'),

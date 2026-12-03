@@ -56,7 +56,6 @@ class DemoAuthRepository implements AuthRepository {
       'password_hash': hashDemoPassword(normalized, password),
       'verified': false,
     });
-    final now = DateTime.now().toUtc();
     await _db.insert(_profiles, {
       'id': readString(user, 'id'),
       'email': normalized,
@@ -64,10 +63,9 @@ class DemoAuthRepository implements AuthRepository {
       'phone': phone,
       'date_of_birth': dob,
       'role': 'user',
-      'plan': 'trial',
-      'subscription_status': 'trialing',
-      'trial_start': now.toIso8601String(),
-      'trial_end': now.add(const Duration(days: 7)).toIso8601String(),
+      // No plan yet: the 7-day trial starts when the user picks a plan.
+      'plan': null,
+      'subscription_status': 'none',
       'xp': 0,
       'power_level': 0,
       'level_title': 'Beginner',

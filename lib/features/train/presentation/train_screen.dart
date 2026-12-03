@@ -10,7 +10,8 @@ import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
-import 'package:maxx/features/plans/domain/plan_gate.dart';
+import 'package:maxx/features/plans/domain/entitlements.dart';
+import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 class TrainScreen extends ConsumerStatefulWidget {
   const TrainScreen({super.key});
@@ -123,7 +124,7 @@ class _ProgramsState extends ConsumerState<_Programs> {
   Widget build(BuildContext context) {
     if (_loading) return const LoadingSpinner();
     final profile = ref.watch(authControllerProvider).profile;
-    final plan = PlanGate(profile);
+    final access = ref.watch(entitlementProvider);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -189,12 +190,13 @@ class _ProgramsState extends ConsumerState<_Programs> {
                 final locked =
                     (profile?.powerLevel ?? 0) <
                         readInt(program, 'unlock_level') ||
-                    !plan.canAccess(requiredPlan);
+                    !access.canOpen(requiredPlan);
                 if (locked) {
-                  final message = plan.gateMessage(requiredPlan);
-                  if (message != null) {
-                    ref.read(premiumPromptProvider.notifier).show(message);
-                  }
+                  ref
+                      .read(premiumPromptProvider.notifier)
+                      .show(
+                        access.upgradeMessage(PlanTier.required(requiredPlan)),
+                      );
                   return;
                 }
                 final id = readString(exercise, 'id');
