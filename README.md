@@ -23,6 +23,7 @@ All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screens
 - **Mind**: daily wisdom, confidence modules, and a library of books and videos.
 - **Track**: NoFap streak with milestones and an SOS screen for urges, training streak, rank and badges.
 - **Supplements**: catalog with plan gating and a stack builder.
+- **Plans and checkout**: one payment-provider interface with Whop and PayPal hosted-checkout slots ("Not connected" until links are configured) and a clearly labelled demo checkout. See [`docs/PAYMENTS.md`](docs/PAYMENTS.md).
 - **Favorites**: save books, videos and exercises to a wishlist.
 - **Account**: profile with avatar, edit profile, change password, light and dark theme, support form, and an admin console for users, content and logs.
 - **Offline demo mode** (default): every feature works on a local database stored on the device. **Remote mode** switches the same screens to Supabase and the MAXX API.
@@ -105,6 +106,9 @@ docs/                      migration plan, analysis, screenshots
 ```
 
 ## Docs
+
+- [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md): demo, Supabase and Firebase adapters, and how to finish Firebase.
+- [`docs/PAYMENTS.md`](docs/PAYMENTS.md): payment providers, connecting Whop and PayPal, webhooks, store rules.
 
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md) covers the move from the old Expo / React Native client: the screen-by-screen parity checklist, what exists and its status, features to add ranked by value and effort, what to replace, and what was removed and why.
 

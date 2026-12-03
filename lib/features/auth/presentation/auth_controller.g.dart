@@ -82,7 +82,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'a98fd4565b8b28ef5794d2b61654ea8804abcbf6';
+String _$authControllerHash() => r'02cf691f908717748826b547d3747d57d714975f';
 
 abstract class _$AuthController extends $Notifier<AuthSnapshot> {
   AuthSnapshot build();

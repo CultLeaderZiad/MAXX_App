@@ -321,7 +321,7 @@ About the old backend: `https://maxx-app.onrender.com/api/status` was re-checked
 | Remote mode (Supabase + MAXX API) | Built, not verified end to end | Same screens through the remote repositories. Needs a Supabase project and keys; none are in the repo. |
 | Auth: sign in, sign up, email code, forgot and reset password | Works in demo, verified | Passwords hashed with salt (SHA-256) in demo; Supabase session in `flutter_secure_storage`. |
 | Onboarding: goals, weak spots, stats, plans | Works, verified | PR #10 fixed `/plans` and `/payment` bouncing to Home after onboarding. |
-| Payment | UI only, like the original | Writes plan and a 7-day trial; no real charge. |
+| Payment | Provider slots, not connected | Whop and PayPal open hosted checkout when links are configured (`docs/PAYMENTS.md`). Demo checkout unlocks a plan on the device without payment. |
 | Home, missions, XP, streaks | Works, verified | |
 | Train programs, exercise timer | Works, verified (screenshots) | Form videos play in a WebView on devices; not rendered in tests. |
 | Body calculators (6) | Works, verified | Pure functions in `body_math.dart` with unit tests. |
@@ -346,7 +346,7 @@ About the old backend: `https://maxx-app.onrender.com/api/status` was re-checked
 | 4 | Daily mission reminders (local notifications) | High | Medium | Streaks are the core loop; reminders are the cheapest retention win. |
 | 5 | Progress charts (XP, workouts, weight over time) | Medium | Low | The data already exists in `xp_log`, `daily_missions` and the profile. |
 | 6 | Crash and error reporting (Sentry or Crashlytics) | Medium | Low | Typed errors are logged today but never leave the device. |
-| 7 | Store billing (`in_app_purchase` or RevenueCat) instead of the mock checkout | High | High | Needed before charging anyone; plan gating already reads `plan` and `trial_end`. |
+| 7 | Payment webhooks (Whop, PayPal) that grant `plan` on the backend, and store billing for store builds | High | Medium | The checkout slots exist (PR #14); without webhooks a payment does not unlock anything yet. |
 | 8 | Move demo progress into a new account on sign-up | Medium | Medium | Lets a demo user keep their streak when they register. |
 | 9 | AI stack builder through `/api/supplement-stack` | Medium | Medium | The route exists on the API; the screen only filters the catalog. |
 | 10 | Biometric app lock (`local_auth`) | Low | Low | The settings switch is still an alert. |
@@ -355,7 +355,7 @@ About the old backend: `https://maxx-app.onrender.com/api/status` was re-checked
 
 | Today | Replace with | Reason |
 | --- | --- | --- |
-| Mock Apple Pay / Stripe / PayPal checkout | Store billing (`in_app_purchase` / RevenueCat) | Stores require their own billing for digital subscriptions. |
+| ~~Mock Apple Pay / Stripe / PayPal checkout~~ | Done: `PaymentProvider` with Whop and PayPal slots (PR #14). Store builds may still need `in_app_purchase` as a third provider. | Store rules for digital subscriptions; see `docs/PAYMENTS.md`. |
 | FastAPI on Render free tier (20 s cold start) | A paid always-on instance, or Supabase Edge Functions | First AI request after idle waits ~20 s or times out. |
 | Two XP ladders (home 500/1500/5000, profile 1000/3000/6000) | One ladder in `domain/` | Users see different ranks on two screens. |
 | Avatar as a data URI in the profile row | Supabase Storage with a URL in the profile | Keeps profile rows small and works across devices. |
@@ -450,3 +450,4 @@ Paths are relative to `frontend/` (Expo) and `lib/features/` (Dart). The full fi
 | Weak-spot options "No confidence with girls" and "Weak social media" | Off-concept for a body-and-mind-at-home app. | PR 7 (#12) |
 | Plan features "AI Face Coach", "Profile audit", "Convo simulator", "Brotherhood feed", "1-on-1 session" | Not built; plans now list only features that exist. | PR 7 (#12) |
 | Support FAQs about face data and the AI engine | Described features that do not exist. | PR 7 (#12) |
+| Checkout: Apple Pay / Stripe / PayPal radio buttons and "SSL Encrypted · Secure Payments" copy | None of them was connected: the choice was recorded only in the UI and the trial started anyway. Replaced by a `PaymentProvider` interface with Whop and PayPal hosted-checkout slots that say "Not connected" until links are configured, plus a clearly labelled demo checkout. See `docs/PAYMENTS.md`. | PR 9 (#14) |
