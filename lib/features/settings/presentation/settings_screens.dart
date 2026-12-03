@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
+import 'package:maxx/core/locale/locale_controller.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/home/domain/progress.dart';
 import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
+import 'package:maxx/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -20,8 +22,9 @@ class SettingsScreen extends ConsumerWidget {
     final created = DateTime.tryParse(profile?.createdAt ?? '');
     final end = DateTime.tryParse(profile?.trialEnd ?? '');
     final days = trialDaysLeft(trialEnd: end, createdAt: created);
+    final l10n = lookupAppLocalizations(ref.watch(localeControllerProvider));
     return MaxxPage(
-      title: 'Settings',
+      title: l10n.settings,
       body: ListView(
         children: [
           Padding(
@@ -44,9 +47,25 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const ListTile(title: Text('APPEARANCE')),
           SwitchListTile.adaptive(
-            title: const Text('Dark mode'),
+            title: Text(l10n.darkMode),
             value: theme == ThemeChoice.dark,
-            onChanged: (_) => ref.read(themeControllerProvider.notifier).toggle(),
+            onChanged: (_) =>
+                ref.read(themeControllerProvider.notifier).toggle(),
+          ),
+          ListTile(
+            title: Text(l10n.language),
+            subtitle: Text(
+              ref.watch(localeControllerProvider).languageCode == 'ar'
+                  ? l10n.arabic
+                  : l10n.english,
+            ),
+            onTap: () {
+              final next =
+                  ref.read(localeControllerProvider).languageCode == 'ar'
+                  ? 'en'
+                  : 'ar';
+              ref.read(localeControllerProvider.notifier).use(next);
+            },
           ),
           ListTile(
             title: const Text('AI Engine'),
@@ -54,12 +73,20 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const ListTile(title: Text('SUBSCRIPTION')),
           ListTile(
-            title: Text('Current plan ${(profile?.plan ?? 'trial').toUpperCase()}'),
+            title: Text(
+              'Current plan ${(profile?.plan ?? 'trial').toUpperCase()}',
+            ),
             onTap: () => context.push('/plans'),
           ),
           const ListTile(title: Text('SUPPORT')),
-          ListTile(title: const Text('Support'), onTap: () => context.push('/support')),
-          ListTile(title: const Text('Supplements'), onTap: () => context.push('/supplements')),
+          ListTile(
+            title: const Text('Support'),
+            onTap: () => context.push('/support'),
+          ),
+          ListTile(
+            title: const Text('Supplements'),
+            onTap: () => context.push('/supplements'),
+          ),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -120,7 +147,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           const SizedBox(height: 12),
           MaxxField(label: 'USERNAME', controller: _username),
           const SizedBox(height: 12),
-          MaxxField(label: 'BIO', controller: _bio, maxLength: 200, maxLines: 4),
+          MaxxField(
+            label: 'BIO',
+            controller: _bio,
+            maxLength: 200,
+            maxLines: 4,
+          ),
           Text('${_bio.text.length}/200'),
           const SizedBox(height: 12),
           MaxxButton(
@@ -128,16 +160,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             loading: _saving,
             onPressed: () async {
               setState(() => _saving = true);
-              final error = await ref.read(authControllerProvider.notifier).updateProfile({
-                'full_name': _name.text.trim(),
-                'username': _username.text.trim(),
-                'bio': _bio.text,
-                'updated_at': DateTime.now().toIso8601String(),
-              });
+              final error = await ref
+                  .read(authControllerProvider.notifier)
+                  .updateProfile({
+                    'full_name': _name.text.trim(),
+                    'username': _username.text.trim(),
+                    'bio': _bio.text,
+                    'updated_at': DateTime.now().toIso8601String(),
+                  });
               if (!context.mounted) return;
               setState(() => _saving = false);
               if (error != null) {
-                await showMaxxAlert(context, title: 'Save failed', message: error);
+                await showMaxxAlert(
+                  context,
+                  title: 'Save failed',
+                  message: error,
+                );
                 return;
               }
               safeBack(context);
@@ -153,7 +191,8 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
   @override
-  ConsumerState<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  ConsumerState<ChangePasswordScreen> createState() =>
+      _ChangePasswordScreenState();
 }
 
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
@@ -187,7 +226,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           MaxxButton(
             title: 'UPDATE',
             onPressed: () async {
-              if (_old.text.isEmpty || _next.text.isEmpty || _confirm.text.isEmpty) {
+              if (_old.text.isEmpty ||
+                  _next.text.isEmpty ||
+                  _confirm.text.isEmpty) {
                 setState(() => _error = 'Please fill in all fields.');
                 return;
               }
@@ -200,7 +241,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 setState(() => _error = rule);
                 return;
               }
-              final error = await ref.read(authControllerProvider.notifier).updatePassword(_next.text);
+              final error = await ref
+                  .read(authControllerProvider.notifier)
+                  .updatePassword(_next.text);
               if (!context.mounted) return;
               if (error != null) {
                 setState(() => _error = error);
@@ -263,7 +306,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               DropdownMenuItem(value: 'AI', child: Text('AI')),
               DropdownMenuItem(value: 'Other', child: Text('Other')),
             ],
-            onChanged: (value) => setState(() => _category = value ?? _category),
+            onChanged: (value) =>
+                setState(() => _category = value ?? _category),
           ),
           MaxxField(label: 'SUBJECT', controller: _subject),
           const SizedBox(height: 8),
@@ -272,8 +316,13 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           MaxxButton(
             title: 'SEND TRANSMISSION',
             onPressed: () async {
-              if (_subject.text.trim().isEmpty || _message.text.trim().isEmpty) {
-                await showMaxxAlert(context, title: 'Missing', message: 'Subject and message are required.');
+              if (_subject.text.trim().isEmpty ||
+                  _message.text.trim().isEmpty) {
+                await showMaxxAlert(
+                  context,
+                  title: 'Missing',
+                  message: 'Subject and message are required.',
+                );
                 return;
               }
               final profile = ref.read(authControllerProvider).profile;
@@ -285,13 +334,20 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 'message': _message.text.trim(),
               });
               if (!context.mounted) return;
-              await showMaxxAlert(context, title: 'Transmission Sent', message: 'Support has the message.');
+              await showMaxxAlert(
+                context,
+                title: 'Transmission Sent',
+                message: 'Support has the message.',
+              );
             },
           ),
           const SizedBox(height: 16),
           const Text('TACTICAL KNOWLEDGE BASE'),
           for (final faq in supportFaqs)
-            ExpansionTile(title: Text(faq.label), children: [Text(faq.detail ?? '')]),
+            ExpansionTile(
+              title: Text(faq.label),
+              children: [Text(faq.detail ?? '')],
+            ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
@@ -52,6 +53,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'Sign in to continue your journey',
             style: TextStyle(color: colors.textSecondary),
           ),
+          if (!Env.useRemote) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Demo account: demo@maxx.app / demo',
+              style: TextStyle(color: colors.textMuted, fontSize: 12),
+            ),
+          ],
           const SizedBox(height: 24),
           MaxxField(
             label: 'EMAIL',

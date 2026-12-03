@@ -26,7 +26,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _phone = TextEditingController(text: '+20');
   final _height = TextEditingController();
   final _weight = TextEditingController();
-  DateTime _dob = DateTime(DateTime.now().year - 22, DateTime.now().month, DateTime.now().day);
+  DateTime _dob = DateTime(
+    DateTime.now().year - 22,
+    DateTime.now().month,
+    DateTime.now().day,
+  );
   String? _bodyType;
   final _goals = <String>{};
   String? _playType;
@@ -66,20 +70,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final dob = DateFormat('yyyy-MM-dd').format(_dob);
     final height = int.tryParse(_height.text);
     final weight = int.tryParse(_weight.text);
-    final failure = await ref.read(authControllerProvider.notifier).signUp(
-      email: _email.text,
-      password: _password.text,
-      fullName: _name.text,
-      phone: _phone.text,
-      dob: dob,
-      extra: {
-        'height_cm': height,
-        'weight_kg': weight,
-        'body_type': _bodyType,
-        'fitness_goals': _goals.toList(),
-        'play_type': _playType,
-      },
-    );
+    final failure = await ref
+        .read(authControllerProvider.notifier)
+        .signUp(
+          email: _email.text,
+          password: _password.text,
+          fullName: _name.text,
+          phone: _phone.text,
+          dob: dob,
+          extra: {
+            'height_cm': height,
+            'weight_kg': weight,
+            'body_type': _bodyType,
+            'fitness_goals': _goals.toList(),
+            'play_type': _playType,
+          },
+        );
     if (!mounted) return;
     setState(() => _loading = false);
     if (failure != null) {
@@ -101,14 +107,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   String? _validate() {
     return switch (_step) {
-      1 => OnboardingRules.nameError(_name.text) ??
-          OnboardingRules.emailError(_email.text) ??
-          OnboardingRules.passwordError(_password.text),
+      1 =>
+        OnboardingRules.nameError(_name.text) ??
+            OnboardingRules.emailError(_email.text) ??
+            OnboardingRules.passwordError(_password.text),
       2 => OnboardingRules.ageError(_dob),
       3 => _bodyType == null ? 'Select your body type' : null,
-      4 => _goals.isEmpty
-          ? 'Select at least one goal'
-          : (_playType == null ? 'Choose your play type' : null),
+      4 =>
+        _goals.isEmpty
+            ? 'Select at least one goal'
+            : (_playType == null ? 'Choose your play type' : null),
       _ => null,
     };
   }
@@ -262,7 +270,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             CheckboxListTile(
               value: _terms,
               onChanged: (value) => setState(() => _terms = value ?? false),
-              title: const Text('I agree to the Terms of Service and Privacy Policy'),
+              title: const Text(
+                'I agree to the Terms of Service and Privacy Policy',
+              ),
               controlAffinity: ListTileControlAffinity.leading,
             ),
           ],

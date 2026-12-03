@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
+import 'package:maxx/features/auth/data/local_auth_repository.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,6 +14,9 @@ part 'auth_controller.g.dart';
 
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
+  if (!Env.useRemote) {
+    return LocalAuthRepository(ref.watch(keyValueStoreProvider));
+  }
   return AuthRepository(ref.watch(supabaseClientProvider));
 }
 
@@ -36,34 +41,36 @@ class AuthController extends _$AuthController {
       );
       unawaited(refreshProfile());
     });
-    final userId = session?.user.id;
+    final userId = session?.user.id ?? repo.currentUserId();
     RealtimeChannel? profileChannel;
     if (userId != null) {
-      profileChannel = ref.read(contentRepositoryProvider).listen(
-        name: 'profile:$userId',
-        table: 'profiles',
-        event: PostgresChangeEvent.update,
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'id',
-          value: userId,
-        ),
-        onChange: (payload) {
-          final row = asJsonMap(payload.newRecord);
-          if (row == null) return;
-          final profile = Profile.fromJson(row);
-          if (profile.banned) {
-            unawaited(signOut());
-            return;
-          }
-          state = AuthSnapshot(
-            userId: userId,
-            email: repo.currentEmail(),
-            profile: profile,
-            configured: repo.isConfigured,
+      profileChannel = ref
+          .read(contentRepositoryProvider)
+          .listen(
+            name: 'profile:$userId',
+            table: 'profiles',
+            event: PostgresChangeEvent.update,
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'id',
+              value: userId,
+            ),
+            onChange: (payload) {
+              final row = asJsonMap(payload.newRecord);
+              if (row == null) return;
+              final profile = Profile.fromJson(row);
+              if (profile.banned) {
+                unawaited(signOut());
+                return;
+              }
+              state = AuthSnapshot(
+                userId: userId,
+                email: repo.currentEmail(),
+                profile: profile,
+                configured: repo.isConfigured,
+              );
+            },
           );
-        },
-      );
     }
     ref.onDispose(() {
       subscription.cancel();
@@ -71,11 +78,11 @@ class AuthController extends _$AuthController {
         ref.read(contentRepositoryProvider).stop(profileChannel);
       }
     });
-    if (session != null) unawaited(refreshProfile());
+    if (userId != null) unawaited(refreshProfile());
     return AuthSnapshot(
-      userId: session?.user.id,
-      email: session?.user.email,
-      loading: session != null,
+      userId: userId,
+      email: session?.user.email ?? repo.currentEmail(),
+      loading: userId != null,
       configured: repo.isConfigured,
     );
   }
@@ -99,13 +106,15 @@ class AuthController extends _$AuthController {
     }
   }
 
-  Future<String?> signIn(String email, String password) {
+  Future<String?> signIn(String email, String password) async {
     if (email.trim().isEmpty || password.isEmpty) {
-      return Future.value('Please fill in all fields');
+      return 'Please fill in all fields';
     }
-    return _guard(
+    final error = await _guard(
       (repo) => repo.signIn(email: email, password: password),
     );
+    if (error == null) await refreshProfile();
+    return error;
   }
 
   Future<String?> signUp({
@@ -132,10 +141,12 @@ class AuthController extends _$AuthController {
     required String email,
     required String token,
     required String mode,
-  }) {
-    return _guard(
+  }) async {
+    final error = await _guard(
       (repo) => repo.verifyOtp(email: email, token: token, mode: mode),
     );
+    if (error == null) await refreshProfile();
+    return error;
   }
 
   Future<String?> resendOtp({required String email, required String mode}) {
@@ -159,6 +170,46 @@ class AuthController extends _$AuthController {
     final error = await repo.updateProfile(userId, values);
     if (error == null) await refreshProfile();
     return error;
+  }
+
+  Future<void> enterDemo() async {
+    if (!Env.useRemote) {
+      await ref
+          .read(authRepositoryProvider)
+          .signIn(
+            email: LocalAuthRepository.demoEmail,
+            password: LocalAuthRepository.demoPassword,
+          );
+      await refreshProfile();
+      return;
+    }
+    final trialEnd = DateTime.now()
+        .add(const Duration(days: 5))
+        .toIso8601String();
+    state = AuthSnapshot(
+      userId: 'demo-user',
+      email: 'demo@maxx.app',
+      profile: Profile(
+        id: 'demo-user',
+        fullName: 'Ziad Sabry',
+        username: 'ziad',
+        bio: 'Demo profile. Nothing here is saved.',
+        onboardingCompleted: true,
+        xp: 860,
+        powerLevel: 540,
+        plan: 'alpha',
+        subscriptionStatus: 'trialing',
+        trialEnd: trialEnd,
+        streakDays: 12,
+        rank: 'Intermediate',
+        heightCm: 180,
+        weightKg: 78,
+        sleepHours: 7.5,
+        createdAt: DateTime.now()
+            .subtract(const Duration(days: 18))
+            .toIso8601String(),
+      ),
+    );
   }
 
   Future<void> signOut() async {

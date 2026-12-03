@@ -106,14 +106,18 @@ class _ProgramsState extends ConsumerState<_Programs> {
     final exercises = await repo.exercisesFor(ids);
     final grouped = <String, List<JsonMap>>{};
     for (final exercise in exercises) {
-      grouped.putIfAbsent(readString(exercise, 'program_id'), () => []).add(exercise);
+      grouped
+          .putIfAbsent(readString(exercise, 'program_id'), () => [])
+          .add(exercise);
     }
     if (!mounted) return;
     setState(() {
       _programs = programs;
       _exercises = grouped;
       _loading = false;
-      _error = programs.isEmpty && !repo.isReady ? 'Connect Supabase to load programs.' : null;
+      _error = programs.isEmpty && !repo.isReady
+          ? 'Connect Supabase to load programs.'
+          : null;
     });
   }
 
@@ -165,15 +169,28 @@ class _ProgramsState extends ConsumerState<_Programs> {
             style: const TextStyle(fontFamily: 'Cinzel', fontSize: 18),
           ),
           Text(readString(program, 'subtitle')),
-          for (final exercise in _exercises[readString(program, 'id')] ?? const <JsonMap>[])
+          for (final exercise
+              in _exercises[readString(program, 'id')] ?? const <JsonMap>[])
             ListTile(
-              title: Text(readString(exercise, 'name', fallback: readString(exercise, 'title'))),
+              title: Text(
+                readString(
+                  exercise,
+                  'name',
+                  fallback: readString(exercise, 'title'),
+                ),
+              ),
               subtitle: Text(
                 '${readInt(exercise, 'sets', fallback: 3)} sets · +${readInt(exercise, 'xp_reward', fallback: 30)} XP',
               ),
               onTap: () {
-                final requiredPlan = readString(program, 'required_plan', fallback: 'grind');
-                final locked = (profile?.powerLevel ?? 0) < readInt(program, 'unlock_level') ||
+                final requiredPlan = readString(
+                  program,
+                  'required_plan',
+                  fallback: 'grind',
+                );
+                final locked =
+                    (profile?.powerLevel ?? 0) <
+                        readInt(program, 'unlock_level') ||
                     !plan.canAccess(requiredPlan);
                 if (locked) {
                   final message = plan.gateMessage(requiredPlan);
@@ -184,7 +201,11 @@ class _ProgramsState extends ConsumerState<_Programs> {
                 }
                 final id = readString(exercise, 'id');
                 final name = Uri.encodeComponent(
-                  readString(exercise, 'name', fallback: readString(exercise, 'title')),
+                  readString(
+                    exercise,
+                    'name',
+                    fallback: readString(exercise, 'title'),
+                  ),
                 );
                 context.push(
                   '/exercise?id=$id&name=$name'
@@ -222,7 +243,9 @@ class _NutritionState extends ConsumerState<_Nutrition> {
   void initState() {
     super.initState();
     Future<void>.microtask(() async {
-      final rows = await ref.read(contentRepositoryProvider).guides('nutrition_guides');
+      final rows = await ref
+          .read(contentRepositoryProvider)
+          .guides('nutrition_guides');
       if (mounted) setState(() => _guides = rows);
     });
   }
@@ -265,7 +288,9 @@ class _GuidesState extends ConsumerState<_Guides> {
   void initState() {
     super.initState();
     Future<void>.microtask(() async {
-      final rows = await ref.read(contentRepositoryProvider).guides('looksmaxx_guides');
+      final rows = await ref
+          .read(contentRepositoryProvider)
+          .guides('looksmaxx_guides');
       if (mounted) setState(() => _guides = rows);
     });
   }
@@ -280,8 +305,19 @@ class _GuidesState extends ConsumerState<_Guides> {
         for (final guide in _guides)
           ExpansionTile(
             title: Text(readString(guide, 'title')),
-            subtitle: Text(readString(guide, 'subtitle', fallback: readString(guide, 'category'))),
-            children: [Padding(padding: const EdgeInsets.all(12), child: Text(readString(guide, 'content')))],
+            subtitle: Text(
+              readString(
+                guide,
+                'subtitle',
+                fallback: readString(guide, 'category'),
+              ),
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(readString(guide, 'content')),
+              ),
+            ],
           ),
       ],
     );

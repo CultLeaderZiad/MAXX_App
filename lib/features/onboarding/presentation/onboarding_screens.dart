@@ -166,7 +166,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     if (goalsRaw != null && goalsRaw.isNotEmpty) {
       if (goalsRaw.startsWith('[')) {
         final decoded = jsonDecode(goalsRaw);
-        if (decoded is List) goals.addAll([for (final item in decoded) '$item']);
+        if (decoded is List) {
+          goals.addAll([for (final item in decoded) '$item']);
+        }
       } else {
         goals.add(goalsRaw);
       }
@@ -176,15 +178,17 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         ? [for (final item in weakDecoded) '$item']
         : <String>[];
     setState(() => _loading = true);
-    final error = await ref.read(authControllerProvider.notifier).updateProfile({
-      'goals': goals,
-      'weak_spots': weakSpots,
-      'height_cm': _heightCm,
-      'weight_kg': _weightKg,
-      'sleep_hours': _sleep,
-      'activity_level': _activity,
-      'onboarding_completed': true,
-    });
+    final error = await ref.read(authControllerProvider.notifier).updateProfile(
+      {
+        'goals': goals,
+        'weak_spots': weakSpots,
+        'height_cm': _heightCm,
+        'weight_kg': _weightKg,
+        'sleep_hours': _sleep,
+        'activity_level': _activity,
+        'onboarding_completed': true,
+      },
+    );
     if (!mounted) return;
     setState(() => _loading = false);
     if (error != null) {

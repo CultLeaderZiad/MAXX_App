@@ -38,7 +38,8 @@ class PlansScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (plan.popular) const BadgeChip(label: 'MOST POPULAR', active: true),
+                  if (plan.popular)
+                    const BadgeChip(label: 'MOST POPULAR', active: true),
                   Text(
                     plan.name,
                     style: const TextStyle(fontFamily: 'Cinzel', fontSize: 28),
@@ -50,7 +51,10 @@ class PlansScreen extends StatelessWidget {
                   ),
                   const Text('7 DAYS FREE'),
                   for (final feature in plan.features)
-                    Text('• $feature', style: TextStyle(color: colors.textSecondary)),
+                    Text(
+                      '• $feature',
+                      style: TextStyle(color: colors.textSecondary),
+                    ),
                   for (final missing in plan.excluded)
                     Text(
                       '• $missing',
@@ -98,7 +102,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       await ref.read(authControllerProvider.notifier).updateProfile({
         'plan': widget.plan.toLowerCase(),
         'trial_start': DateTime.now().toIso8601String(),
-        'trial_end': DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+        'trial_end': DateTime.now()
+            .add(const Duration(days: 7))
+            .toIso8601String(),
       });
     }
     if (!mounted) return;
@@ -173,7 +179,9 @@ class RetentionScreen extends ConsumerWidget {
             if (protocol.key != 'trial')
               TextButton(
                 onPressed: () {
-                  final gate = PlanGate(ref.read(authControllerProvider).profile);
+                  final gate = PlanGate(
+                    ref.read(authControllerProvider).profile,
+                  );
                   final message = gate.gateMessage(protocol.key);
                   if (message != null) {
                     ref.read(premiumPromptProvider.notifier).show(message);

@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "MAXX",
+  "startTrial": "START YOUR FREE 7 DAYS",
+  "haveAccount": "I ALREADY HAVE AN ACCOUNT",
+  "exploreDemo": "EXPLORE DEMO",
+  "missionControl": "MISSION CONTROL",
+  "demoBanner": "Demo data · connect Supabase to save",
+  "settings": "Settings",
+  "darkMode": "Dark mode",
+  "language": "Language",
+  "english": "English",
+  "arabic": "Arabic",
+  "back": "Back"
+}

@@ -22,10 +22,22 @@ class MainShell extends StatelessWidget {
         ),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.track_changes), label: 'Train'),
-          NavigationDestination(icon: Icon(Icons.remove_red_eye_outlined), label: 'Focus'),
-          NavigationDestination(icon: Icon(Icons.groups_outlined), label: 'Social'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
+          NavigationDestination(
+            icon: Icon(Icons.track_changes),
+            label: 'Train',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.remove_red_eye_outlined),
+            label: 'Focus',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.groups_outlined),
+            label: 'Social',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
         ],
       ),
     );

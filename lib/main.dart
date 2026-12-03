@@ -5,6 +5,7 @@ import 'package:maxx/app.dart';
 import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/storage/prefs_store.dart';
+import 'package:maxx/core/storage/secret_store.dart';
 import 'package:maxx/core/theme/maxx_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         keyValueStoreProvider.overrideWithValue(PrefsStore(prefs)),
+        secretStoreProvider.overrideWithValue(FlutterSecureSecretStore()),
         if (client != null) supabaseClientProvider.overrideWithValue(client),
       ],
       child: const MaxxApp(),
