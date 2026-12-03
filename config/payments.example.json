@@ -1,0 +1,8 @@
+{
+  "WHOP_CHECKOUT_GRIND": "https://whop.com/checkout/plan_XXXXXXXX",
+  "WHOP_CHECKOUT_ALPHA": "https://whop.com/checkout/plan_XXXXXXXX",
+  "WHOP_CHECKOUT_SIGMA": "https://whop.com/checkout/plan_XXXXXXXX",
+  "PAYPAL_CHECKOUT_GRIND": "https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-XXXXXXXX",
+  "PAYPAL_CHECKOUT_ALPHA": "https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-XXXXXXXX",
+  "PAYPAL_CHECKOUT_SIGMA": "https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-XXXXXXXX"
+}

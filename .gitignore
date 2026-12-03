@@ -60,3 +60,4 @@ ios/Flutter/flutter_export_environment.sh
 
 # Remote-mode defines (copy config/remote.example.json); never commit values.
 config/remote.json
+config/payments.json
