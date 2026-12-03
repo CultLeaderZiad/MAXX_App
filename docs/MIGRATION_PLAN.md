@@ -377,7 +377,7 @@ Everything removed is listed with its reason and PR in the [Removed features log
 
 | Expo source (`21acb88`) | Dart | Status | Verified by |
 | --- | --- | --- | --- |
-| `app/index.tsx` | `welcome/presentation/welcome_screen.dart` | Done | `02_welcome`, `45_welcome_dark`, integration |
+| `app/index.tsx` | `welcome/presentation/welcome_screen.dart` | Done | `02_welcome`, `47_welcome_dark`, integration |
 | `app/login.tsx` | `auth/presentation/login_screen.dart` | Done | `03_login`, integration |
 | `app/register.tsx` | `auth/presentation/register_screen.dart` | Done; photo stays local | `04_register`, integration |
 | `app/otp.tsx` | `auth/presentation/otp_screen.dart` | Done | `05_otp`, integration |

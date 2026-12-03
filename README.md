@@ -9,11 +9,12 @@ It runs fully offline out of the box on a seeded demo database, so anyone can cl
 <table>
   <tr><td align="center"><img src="docs/screenshots/01_splash.png" width="180" alt="Splash"><br><sub>Splash</sub></td><td align="center"><img src="docs/screenshots/02_welcome.png" width="180" alt="Welcome"><br><sub>Welcome</sub></td><td align="center"><img src="docs/screenshots/03_login.png" width="180" alt="Sign in (demo)"><br><sub>Sign in (demo)</sub></td><td align="center"><img src="docs/screenshots/08_goals.png" width="180" alt="Onboarding"><br><sub>Onboarding</sub></td></tr>
   <tr><td align="center"><img src="docs/screenshots/13_home.png" width="180" alt="Mission control"><br><sub>Mission control</sub></td><td align="center"><img src="docs/screenshots/14_train.png" width="180" alt="Train"><br><sub>Train</sub></td><td align="center"><img src="docs/screenshots/17_focus.png" width="180" alt="Mind"><br><sub>Mind</sub></td><td align="center"><img src="docs/screenshots/21_track.png" width="180" alt="Track"><br><sub>Track</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/22_profile.png" width="180" alt="Profile"><br><sub>Profile</sub></td><td align="center"><img src="docs/screenshots/16_calculator.png" width="180" alt="Calculators"><br><sub>Calculators</sub></td><td align="center"><img src="docs/screenshots/24_supplements.png" width="180" alt="Supplements"><br><sub>Supplements</sub></td><td align="center"><img src="docs/screenshots/19_library_book.png" width="180" alt="Library"><br><sub>Library</sub></td></tr>
-  <tr><td align="center"><img src="docs/screenshots/40_home_dark.png" width="180" alt="Home · dark"><br><sub>Home · dark</sub></td><td align="center"><img src="docs/screenshots/41_train_dark.png" width="180" alt="Train · dark"><br><sub>Train · dark</sub></td><td align="center"><img src="docs/screenshots/42_focus_dark.png" width="180" alt="Mind · dark"><br><sub>Mind · dark</sub></td><td align="center"><img src="docs/screenshots/44_profile_dark.png" width="180" alt="Profile · dark"><br><sub>Profile · dark</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/15_exercise.png" width="180" alt="Exercise + home swap"><br><sub>Exercise + home swap</sub></td><td align="center"><img src="docs/screenshots/24_supplements.png" width="180" alt="Supplements"><br><sub>Supplements</sub></td><td align="center"><img src="docs/screenshots/25_supplement_detail.png" width="180" alt="Supplement"><br><sub>Supplement</sub></td><td align="center"><img src="docs/screenshots/34_podcast.png" width="180" alt="Podcast"><br><sub>Podcast</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/16_calculator.png" width="180" alt="Calculators"><br><sub>Calculators</sub></td><td align="center"><img src="docs/screenshots/18_library.png" width="180" alt="Library"><br><sub>Library</sub></td><td align="center"><img src="docs/screenshots/22_profile.png" width="180" alt="Profile"><br><sub>Profile</sub></td><td align="center"><img src="docs/screenshots/12_payment.png" width="180" alt="Checkout"><br><sub>Checkout</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/40_home_dark.png" width="180" alt="Home · dark"><br><sub>Home · dark</sub></td><td align="center"><img src="docs/screenshots/43_track_dark.png" width="180" alt="Track · dark"><br><sub>Track · dark</sub></td><td align="center"><img src="docs/screenshots/45_supplements_dark.png" width="180" alt="Supplements · dark"><br><sub>Supplements · dark</sub></td><td align="center"><img src="docs/screenshots/46_exercise_dark.png" width="180" alt="Exercise · dark"><br><sub>Exercise · dark</sub></td></tr>
 </table>
 
-All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screenshots/). They are rendered from the real app with its bundled Cinzel and Inter fonts (`tool/screenshots/capture.sh`).
+All 42 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screenshots/). They are rendered from the real app with its bundled Cinzel and Inter fonts (`tool/screenshots/capture.sh`).
 
 ## Features
 
@@ -108,6 +109,7 @@ docs/                      migration plan, analysis, screenshots
 
 ## Docs
 
+- [`docs/CODE_WALKTHROUGH.md`](docs/CODE_WALKTHROUGH.md): a file-by-file tour (app start, routing, Riverpod, data layer and demo mode, one screen end to end, tests and CI).
 - [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md): demo, Supabase and Firebase adapters, and how to finish Firebase.
 - [`docs/PAYMENTS.md`](docs/PAYMENTS.md): payment providers, connecting Whop and PayPal, webhooks, store rules.
 
