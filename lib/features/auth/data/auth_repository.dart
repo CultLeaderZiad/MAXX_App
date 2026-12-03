@@ -6,13 +6,16 @@ import 'package:maxx/features/auth/domain/profile.dart';
 /// (offline, default), `SupabaseAuthRepository` (`BACKEND=supabase`) and the
 /// `FirebaseAuthRepository` skeleton (`BACKEND=firebase`).
 ///
-/// Methods that return `String?` return `null` on success and a user-facing
-/// error message on failure.
+/// Auth methods return `null` on success and a typed [AuthFailure] on
+/// failure. Input is validated in `AuthController` first (see
+/// `AuthValidation`); repositories still enforce their own rules.
 abstract interface class AuthRepository {
   /// `false` when remote mode was requested without configuration.
   bool get isConfigured;
 
-  Future<String?> signUp({
+  /// Creates an unverified account and sends a verification code. The user
+  /// is signed in only after [verifyOtp].
+  Future<AuthFailure?> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -21,21 +24,38 @@ abstract interface class AuthRepository {
     Map<String, Object?> extra = const {},
   });
 
-  Future<String?> signIn({required String email, required String password});
+  /// Email + password. Returns [AuthErrorCode.emailNotVerified] (and resends
+  /// the code) for accounts that never confirmed their email.
+  Future<AuthFailure?> signIn({
+    required String email,
+    required String password,
+  });
+
+  /// Google account sign-in (creates the account on first use). Returns
+  /// [AuthErrorCode.cancelled] when the user closes the picker.
+  Future<AuthFailure?> signInWithGoogle();
 
   Future<void> signOut();
 
-  Future<String?> verifyOtp({
+  /// [mode] is `signup` or `recovery`.
+  Future<AuthFailure?> verifyOtp({
     required String email,
     required String token,
     required String mode,
   });
 
-  Future<String?> resendOtp({required String email, required String mode});
+  Future<AuthFailure?> resendOtp({required String email, required String mode});
 
-  Future<String?> resetPasswordForEmail(String email);
+  /// Sends a reset code. Answers the same way whether or not the account
+  /// exists, so it cannot be used to discover accounts.
+  Future<AuthFailure?> resetPasswordForEmail(String email);
 
-  Future<String?> updatePassword(String password);
+  /// Sets a new password for the signed-in user. When [currentPassword] is
+  /// given (Settings → Change password) it is checked first.
+  Future<AuthFailure?> updatePassword(
+    String password, {
+    String? currentPassword,
+  });
 
   AuthUser? currentUser();
 

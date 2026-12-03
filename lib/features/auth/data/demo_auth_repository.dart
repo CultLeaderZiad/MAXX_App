@@ -6,28 +6,41 @@ import 'package:maxx/core/data/password_hash.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
+import 'package:maxx/features/auth/data/google_auth.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
+import 'package:maxx/features/auth/domain/auth_validation.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 
 /// Offline [AuthRepository]. Accounts live in the on-device demo database;
-/// every verification code is [DemoAccount.otp].
+/// every verification code is [DemoAccount.otp]. The session (the user id)
+/// is kept in the key-value store, so it survives an app restart.
+///
+/// Demo only: everything here runs on the device and can be changed by
+/// anyone with the device. Real builds use a server (Supabase/Firebase).
 class DemoAuthRepository implements AuthRepository {
-  DemoAuthRepository(this._db, this._store) {
+  DemoAuthRepository(
+    this._db,
+    this._store, {
+    this._google = const DemoGoogleAuth(),
+  }) {
     final id = _store.getString(sessionKey);
     if (id != null) _current = _userFor(id);
   }
 
   static const sessionKey = 'maxx_demo_session';
+  static const maxCodeAttempts = 5;
   static const _users = 'auth_users';
   static const _profiles = 'profiles';
 
   final LocalDatabase _db;
   final KeyValueStore _store;
+  final GoogleAuth _google;
   final _changes = StreamController<AuthUser?>.broadcast();
   AuthUser? _current;
 
-  /// Email waiting for OTP confirmation after sign-up or reset.
+  /// Email waiting for a code after sign-up, sign-in or reset.
   String? _pendingEmail;
+  var _wrongCodes = 0;
 
   @override
   bool get isConfigured => true;
@@ -39,7 +52,7 @@ class DemoAuthRepository implements AuthRepository {
   Stream<AuthUser?> authChanges() => _changes.stream;
 
   @override
-  Future<String?> signUp({
+  Future<AuthFailure?> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -47,108 +60,172 @@ class DemoAuthRepository implements AuthRepository {
     required String dob,
     Map<String, Object?> extra = const {},
   }) async {
-    final normalized = _normalize(email);
+    final invalid = AuthValidation.signUp(
+      email: email,
+      password: password,
+      fullName: fullName,
+    );
+    if (invalid != null) return invalid;
+    final normalized = AuthValidation.normalizeEmail(email);
     if (_findUser(normalized) != null) {
-      return 'This email is already registered. Please sign in instead.';
+      return const AuthFailure(AuthErrorCode.emailInUse);
     }
     final user = await _db.insert(_users, {
       'email': normalized,
       'password_hash': hashDemoPassword(normalized, password),
       'verified': false,
+      'providers': const ['password'],
     });
-    await _db.insert(_profiles, {
-      'id': readString(user, 'id'),
-      'email': normalized,
-      'full_name': fullName.trim().isEmpty ? 'Brother' : fullName.trim(),
-      'phone': phone,
-      'date_of_birth': dob,
-      'role': 'user',
-      // No plan yet: the 7-day trial starts when the user picks a plan.
-      'plan': null,
-      'subscription_status': 'none',
-      'xp': 0,
-      'power_level': 0,
-      'level_title': 'Beginner',
-      'onboarding_completed': false,
-      'goals': extra['fitness_goals'] ?? const <String>[],
-      'weak_spots': const <String>[],
-      'height_cm': extra['height_cm'],
-      'weight_kg': extra['weight_kg'],
-      'body_type': extra['body_type'],
-      'play_type': extra['play_type'],
-      'banned': false,
-    });
-    _pendingEmail = normalized;
+    await _createProfile(
+      id: readString(user, 'id'),
+      email: normalized,
+      fullName: fullName,
+      phone: phone,
+      dob: dob,
+      extra: extra,
+    );
+    _awaitCode(normalized);
     return null;
   }
 
   @override
-  Future<String?> signIn({
+  Future<AuthFailure?> signIn({
     required String email,
     required String password,
   }) async {
-    final normalized = _normalize(email);
+    final normalized = AuthValidation.normalizeEmail(email);
     final user = _findUser(normalized);
+    final hash = user == null ? null : readString(user, 'password_hash');
     if (user == null ||
-        readString(user, 'password_hash') !=
-            hashDemoPassword(normalized, password)) {
-      return 'Invalid login credentials';
+        hash == null ||
+        hash.isEmpty ||
+        hash != hashDemoPassword(normalized, password)) {
+      return const AuthFailure(AuthErrorCode.invalidCredentials);
     }
     final id = readString(user, 'id');
-    final profile = _db.first(_profiles, (row) => row['id'] == id);
-    if (profile != null && readBool(profile, 'banned')) {
-      return 'Your account has been banned. Contact support.';
+    if (_isBanned(id)) return const AuthFailure(AuthErrorCode.banned);
+    if (!readBool(user, 'verified')) {
+      _awaitCode(normalized);
+      return const AuthFailure(AuthErrorCode.emailNotVerified);
     }
     await _startSession(id, normalized);
+    return null;
+  }
+
+  @override
+  Future<AuthFailure?> signInWithGoogle() async {
+    if (!_google.isAvailable) {
+      return const AuthFailure(AuthErrorCode.googleUnavailable);
+    }
+    final account = await _google.pickAccount();
+    if (account == null) return const AuthFailure(AuthErrorCode.cancelled);
+    final email = AuthValidation.normalizeEmail(account.email);
+    var user = _findUser(email);
+    if (user == null) {
+      // First Google sign-in creates a verified account without a password.
+      user = await _db.insert(_users, {
+        'email': email,
+        'password_hash': '',
+        'verified': true,
+        'providers': const ['google'],
+      });
+      await _createProfile(
+        id: readString(user, 'id'),
+        email: email,
+        fullName: account.displayName,
+      );
+    } else {
+      // Google has confirmed the address, so link it to the account.
+      final providers = {...readStringList(user, 'providers'), 'google'};
+      await _db.update(_users, {
+        'verified': true,
+        'providers': providers.toList(),
+      }, (row) => row['id'] == user!['id']);
+    }
+    final id = readString(user, 'id');
+    if (_isBanned(id)) {
+      await _google.signOut();
+      return const AuthFailure(AuthErrorCode.banned);
+    }
+    await _startSession(id, email);
     return null;
   }
 
   @override
   Future<void> signOut() async {
     _current = null;
+    _pendingEmail = null;
+    await _google.signOut();
     await _store.remove(sessionKey);
     _changes.add(null);
   }
 
   @override
-  Future<String?> verifyOtp({
+  Future<AuthFailure?> verifyOtp({
     required String email,
     required String token,
     required String mode,
   }) async {
-    if (token.trim() != DemoAccount.otp) {
-      return 'Invalid code. Check your email and try again.';
+    final normalized = AuthValidation.normalizeEmail(
+      email.isEmpty ? _pendingEmail ?? '' : email,
+    );
+    if (_pendingEmail == null || _pendingEmail != normalized) {
+      return const AuthFailure(AuthErrorCode.codeExpired);
     }
-    final normalized = _normalize(email.isEmpty ? _pendingEmail ?? '' : email);
+    if (_wrongCodes >= maxCodeAttempts) {
+      return const AuthFailure(AuthErrorCode.tooManyAttempts);
+    }
+    if (token.trim() != DemoAccount.otp) {
+      _wrongCodes += 1;
+      return _wrongCodes >= maxCodeAttempts
+          ? const AuthFailure(AuthErrorCode.tooManyAttempts)
+          : const AuthFailure(AuthErrorCode.invalidCode);
+    }
     final user = _findUser(normalized);
-    if (user == null) return 'No account found for this email.';
+    if (user == null) return const AuthFailure(AuthErrorCode.invalidCode);
     final id = readString(user, 'id');
+    if (_isBanned(id)) return const AuthFailure(AuthErrorCode.banned);
     await _db.update(_users, {'verified': true}, (row) => row['id'] == id);
     _pendingEmail = null;
+    _wrongCodes = 0;
     await _startSession(id, normalized);
     return null;
   }
 
   @override
-  Future<String?> resendOtp({
+  Future<AuthFailure?> resendOtp({
     required String email,
     required String mode,
   }) async {
+    _awaitCode(AuthValidation.normalizeEmail(email));
     return null;
   }
 
   @override
-  Future<String?> resetPasswordForEmail(String email) async {
+  Future<AuthFailure?> resetPasswordForEmail(String email) async {
     // Same answer whether or not the account exists (no user enumeration).
-    _pendingEmail = _normalize(email);
+    _awaitCode(AuthValidation.normalizeEmail(email));
     return null;
   }
 
   @override
-  Future<String?> updatePassword(String password) async {
+  Future<AuthFailure?> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {
     final user = _current;
-    if (user == null) return 'Not logged in';
+    if (user == null) return const AuthFailure(AuthErrorCode.notSignedIn);
+    final weak = AuthValidation.newPassword(password);
+    if (weak != null) return weak;
     final email = user.email ?? '';
+    if (currentPassword != null) {
+      final row = _findUser(email);
+      final hash = row == null ? '' : readString(row, 'password_hash');
+      // Google-only accounts have no password yet and may set one.
+      if (hash.isNotEmpty && hash != hashDemoPassword(email, currentPassword)) {
+        return const AuthFailure(AuthErrorCode.wrongCurrentPassword);
+      }
+    }
     await _db.update(_users, {
       'password_hash': hashDemoPassword(email, password),
     }, (row) => row['id'] == user.id);
@@ -162,7 +239,7 @@ class DemoAuthRepository implements AuthRepository {
     final profile = Profile.fromJson(row);
     if (profile.banned) {
       await signOut();
-      throw const AuthFailure('Your account has been banned. Contact support.');
+      throw const AuthFailure(AuthErrorCode.banned);
     }
     await _db.update(_profiles, {
       'last_active': DateTime.now().toUtc().toIso8601String(),
@@ -180,6 +257,48 @@ class DemoAuthRepository implements AuthRepository {
     return changed == 0 ? 'Profile not found' : null;
   }
 
+  Future<void> _createProfile({
+    required String id,
+    required String email,
+    required String fullName,
+    String phone = '',
+    String dob = '',
+    Map<String, Object?> extra = const {},
+  }) {
+    return _db.insert(_profiles, {
+      'id': id,
+      'email': email,
+      'full_name': fullName.trim().isEmpty ? 'Brother' : fullName.trim(),
+      'phone': phone,
+      'date_of_birth': dob,
+      'role': 'user',
+      // No plan yet: the free trial starts when the user picks a plan.
+      'plan': null,
+      'subscription_status': 'none',
+      'xp': 0,
+      'power_level': 0,
+      'level_title': 'Beginner',
+      'onboarding_completed': false,
+      'goals': extra['fitness_goals'] ?? const <String>[],
+      'weak_spots': const <String>[],
+      'height_cm': extra['height_cm'],
+      'weight_kg': extra['weight_kg'],
+      'body_type': extra['body_type'],
+      'play_type': extra['play_type'],
+      'banned': false,
+    });
+  }
+
+  void _awaitCode(String email) {
+    _pendingEmail = email;
+    _wrongCodes = 0;
+  }
+
+  bool _isBanned(String id) {
+    final profile = _db.first(_profiles, (row) => row['id'] == id);
+    return profile != null && readBool(profile, 'banned');
+  }
+
   Future<void> _startSession(String id, String email) async {
     _current = AuthUser(id: id, email: email);
     await _store.setString(sessionKey, id);
@@ -194,6 +313,4 @@ class DemoAuthRepository implements AuthRepository {
 
   JsonMap? _findUser(String email) =>
       _db.first(_users, (row) => row['email'] == email);
-
-  String _normalize(String email) => email.trim().toLowerCase();
 }

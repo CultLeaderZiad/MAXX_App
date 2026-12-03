@@ -64,7 +64,7 @@ ProviderContainer(overrides: [
 
 Rules every adapter follows:
 
-- Auth methods that return `String?` return `null` on success and a **user-facing message** on failure. They never throw for expected failures. `fetchProfile` throws `AuthFailure` for banned users.
+- Auth methods return `null` on success and a typed `AuthFailure` (an `AuthErrorCode` plus a user-facing message) on failure. They never throw for expected failures. `fetchProfile` throws `AuthFailure(AuthErrorCode.banned)` for banned users. See [`AUTH.md`](AUTH.md).
 - Rows are `JsonMap` (`Map<String, Object?>`) with the **same field names** in every backend (`full_name`, `onboarding_completed`, `started_at`, ...). Screens parse them with `readString` / `readInt` from `lib/core/network/json_read.dart`, so a new backend only has to return the same keys.
 - No adapter may be imported by a screen. Screens only see the interfaces.
 
@@ -112,25 +112,29 @@ Replace each stub body with the call named in its doc comment. For example:
 
 ```dart
 @override
-Future<String?> signIn({required String email, required String password}) async {
+Future<AuthFailure?> signIn({required String email, required String password}) async {
   try {
-    await FirebaseAuth.instance.signInWithEmailAndPassword(
+    final result = await FirebaseAuth.instance.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+    if (!(result.user?.emailVerified ?? false)) {
+      await result.user?.sendEmailVerification();
+      return const AuthFailure(AuthErrorCode.emailNotVerified);
+    }
     return null;
   } on FirebaseAuthException catch (error) {
     return switch (error.code) {
       'invalid-credential' || 'wrong-password' || 'user-not-found' =>
-        'Email or password is incorrect.',
-      'too-many-requests' => 'Too many attempts. Try again in a minute.',
-      _ => error.message ?? 'Sign-in failed.',
+        const AuthFailure(AuthErrorCode.invalidCredentials),
+      'too-many-requests' => const AuthFailure(AuthErrorCode.tooManyAttempts),
+      _ => AuthFailure.backend(error.message ?? 'Sign-in failed.'),
     };
   }
 }
 ```
 
-Keep the same rule as the other adapters: map backend errors to short user-facing messages, and never swallow an error silently.
+Keep the same rule as the other adapters: map backend errors to an `AuthErrorCode` (screens branch on it), and never swallow an error silently. Google sign-in is covered in [`AUTH.md`](AUTH.md).
 
 ### 5. Data model in Firestore
 

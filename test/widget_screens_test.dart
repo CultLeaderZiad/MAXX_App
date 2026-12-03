@@ -29,9 +29,10 @@ void main() {
         ),
       ),
     );
+    await tester.ensureVisible(find.text('SIGN IN'));
     await tester.tap(find.text('SIGN IN'));
     await tester.pump();
-    expect(find.text('Please fill in all fields'), findsOneWidget);
+    expect(find.text('Please fill in all fields.'), findsOneWidget);
   });
 
   testWidgets('home shows mission control for a signed-in profile', (

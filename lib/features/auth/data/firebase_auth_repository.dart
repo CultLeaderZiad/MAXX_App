@@ -16,6 +16,10 @@ class FirebaseAuthRepository implements AuthRepository {
   const FirebaseAuthRepository();
 
   static const _notConnected = BackendNotConnected('Firebase');
+  static final _failure = AuthFailure(
+    AuthErrorCode.notConfigured,
+    message: _notConnected.message,
+  );
 
   /// Becomes `true` once `Firebase.initializeApp` has run in `main.dart`.
   @override
@@ -25,23 +29,31 @@ class FirebaseAuthRepository implements AuthRepository {
   /// `user.sendEmailVerification()` and a `users/{uid}` profile document
   /// with [fullName], [phone], [dob] and [extra].
   @override
-  Future<String?> signUp({
+  Future<AuthFailure?> signUp({
     required String email,
     required String password,
     required String fullName,
     required String phone,
     required String dob,
     Map<String, Object?> extra = const {},
-  }) async => _notConnected.message;
+  }) async => _failure;
 
   /// `FirebaseAuth.instance.signInWithEmailAndPassword`.
   @override
-  Future<String?> signIn({
+  Future<AuthFailure?> signIn({
     required String email,
     required String password,
-  }) async => _notConnected.message;
+  }) async => _failure;
 
-  /// `FirebaseAuth.instance.signOut()`.
+  /// Google: get an ID token from `GoogleAuth.pickAccount()` (the
+  /// `google_sign_in` package), then
+  /// `FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider
+  /// .credential(idToken: account.idToken))`. Create the `users/{uid}`
+  /// profile on first sign-in, as [signUp] does. See `docs/AUTH.md`.
+  @override
+  Future<AuthFailure?> signInWithGoogle() async => _failure;
+
+  /// `FirebaseAuth.instance.signOut()` and `GoogleAuth.signOut()`.
   @override
   Future<void> signOut() async {}
 
@@ -49,29 +61,32 @@ class FirebaseAuthRepository implements AuthRepository {
   /// this screen for a Cloud Function that issues codes, or route sign-up to
   /// a "check your inbox" screen and reload `currentUser.emailVerified`.
   @override
-  Future<String?> verifyOtp({
+  Future<AuthFailure?> verifyOtp({
     required String email,
     required String token,
     required String mode,
-  }) async => _notConnected.message;
+  }) async => _failure;
 
   /// `currentUser.sendEmailVerification()` or `sendPasswordResetEmail`.
   @override
-  Future<String?> resendOtp({
+  Future<AuthFailure?> resendOtp({
     required String email,
     required String mode,
-  }) async => _notConnected.message;
+  }) async => _failure;
 
   /// `FirebaseAuth.instance.sendPasswordResetEmail(email: email)`.
   @override
-  Future<String?> resetPasswordForEmail(String email) async =>
-      _notConnected.message;
+  Future<AuthFailure?> resetPasswordForEmail(String email) async => _failure;
 
-  /// `currentUser.updatePassword(password)` after a recent sign-in
-  /// (`reauthenticateWithCredential`).
+  /// `currentUser.updatePassword(password)`. When [currentPassword] is
+  /// given, first `reauthenticateWithCredential(EmailAuthProvider
+  /// .credential(email: ..., password: currentPassword))` and map
+  /// `wrong-password` to `AuthErrorCode.wrongCurrentPassword`.
   @override
-  Future<String?> updatePassword(String password) async =>
-      _notConnected.message;
+  Future<AuthFailure?> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async => _failure;
 
   /// Map `FirebaseAuth.instance.currentUser` to [AuthUser] (uid, email).
   @override

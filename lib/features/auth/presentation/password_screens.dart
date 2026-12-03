@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
-import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -25,18 +24,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Future<void> _send() async {
-    if (_email.text.trim().isEmpty) {
-      setState(() => _error = 'Please enter your email');
-      return;
-    }
-    setState(() => _loading = true);
-    final error = await ref
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final failure = await ref
         .read(authControllerProvider.notifier)
         .sendReset(_email.text);
     if (!mounted) return;
     setState(() => _loading = false);
-    if (error != null) {
-      setState(() => _error = error);
+    if (failure != null) {
+      setState(() => _error = failure.message);
       return;
     }
     final email = Uri.encodeComponent(_email.text.trim());
@@ -98,27 +96,17 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   }
 
   Future<void> _save() async {
-    if (_password.text.isEmpty || _confirm.text.isEmpty) {
-      setState(() => _error = 'Please fill in all fields.');
-      return;
-    }
-    if (_password.text != _confirm.text) {
-      setState(() => _error = 'Passwords do not match.');
-      return;
-    }
-    final rule = OnboardingRules.passwordError(_password.text);
-    if (rule != null) {
-      setState(() => _error = rule);
-      return;
-    }
-    setState(() => _loading = true);
-    final error = await ref
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final failure = await ref
         .read(authControllerProvider.notifier)
-        .updatePassword(_password.text);
+        .updatePassword(_password.text, confirm: _confirm.text);
     if (!mounted) return;
     setState(() => _loading = false);
-    if (error != null) {
-      setState(() => _error = error);
+    if (failure != null) {
+      setState(() => _error = failure.message);
       return;
     }
     await showMaxxAlert(
@@ -144,7 +132,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           MaxxField(
             label: 'NEW PASSWORD',
             controller: _password,
-            hint: 'Min 8 chars',
+            hint: '8+ chars, a letter and a number',
             obscure: _obscure,
             onToggleObscure: () => setState(() => _obscure = !_obscure),
           ),

@@ -5,6 +5,7 @@ import 'package:maxx/core/errors/backend_not_connected.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/auth/data/demo_auth_repository.dart';
 import 'package:maxx/features/auth/data/firebase_auth_repository.dart';
+import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/content/data/demo_content_repository.dart';
@@ -65,7 +66,8 @@ void main() {
       final error = await container
           .read(authControllerProvider.notifier)
           .signIn('a@b.co', 'secret123');
-      expect(error, contains('Firebase backend is not connected'));
+      expect(error?.code, AuthErrorCode.notConfigured);
+      expect(error?.message, contains('Firebase backend is not connected'));
     },
   );
 }

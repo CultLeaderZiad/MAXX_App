@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:maxx/app.dart';
 
 void main() {
@@ -10,6 +11,11 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('I ALREADY HAVE AN ACCOUNT'));
     await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.text('USE DEMO ACCOUNT'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('OFFLINE DEMO'), findsOneWidget);
     await tester.tap(find.text('USE DEMO ACCOUNT'));
     await tester.pump();

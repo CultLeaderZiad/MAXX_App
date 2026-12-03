@@ -10,6 +10,11 @@ abstract final class DemoAccount {
 
   /// One-time code accepted by every demo verification step.
   static const otp = '123456';
+
+  /// Account returned by the demo "Continue with Google" button. It is
+  /// created on first use, like a real first Google sign-in.
+  static const googleEmail = 'demo.google@gmail.com';
+  static const googleName = 'Google Demo';
 }
 
 /// Realistic seed data for the offline demo. Dates are relative to [now] so

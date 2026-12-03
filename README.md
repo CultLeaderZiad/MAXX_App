@@ -19,6 +19,7 @@ All 46 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screens
 
 ## Features
 
+- **Accounts**: sign up with a 6-digit email code, sign in, **Continue with Google** (a labelled demo account offline), forgot and reset password, change password, and a session that survives restarts. Inputs are validated and errors are typed. See [`docs/AUTH.md`](docs/AUTH.md).
 - **Onboarding**: 5-step sign-up with validation, email code, goals, weak spots and body stats.
 - **Mission control**: daily missions with XP, streaks, a rank ladder and a trial countdown.
 - **Train**: jaw, body and posture programs with set and rest timers, form videos, and six body calculators (calories, hydration, sleep, FFMI, BMI and body fat, macros).
@@ -112,6 +113,7 @@ docs/                      migration plan, analysis, screenshots
 ## Docs
 
 - [`docs/CODE_WALKTHROUGH.md`](docs/CODE_WALKTHROUGH.md): a file-by-file tour (app start, routing, Riverpod, data layer and demo mode, one screen end to end, tests and CI).
+- [`docs/AUTH.md`](docs/AUTH.md): every auth flow, validation and typed errors, the Google sign-in seam and how to connect real Google sign-in.
 - [`docs/BACKEND_ADAPTERS.md`](docs/BACKEND_ADAPTERS.md): demo, Supabase and Firebase adapters, and how to finish Firebase.
 - [`docs/PAYMENTS.md`](docs/PAYMENTS.md): payment providers, connecting Whop and PayPal, webhooks, store rules.
 

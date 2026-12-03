@@ -6,7 +6,6 @@ import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
-import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
 import 'package:maxx/features/plans/presentation/entitlement.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -201,34 +200,25 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           MaxxButton(
             title: 'UPDATE',
             onPressed: () async {
-              if (_old.text.isEmpty ||
-                  _next.text.isEmpty ||
-                  _confirm.text.isEmpty) {
-                setState(() => _error = 'Please fill in all fields.');
-                return;
-              }
-              if (_next.text != _confirm.text) {
-                setState(() => _error = 'Passwords do not match.');
-                return;
-              }
-              final rule = OnboardingRules.passwordError(_next.text);
-              if (rule != null) {
-                setState(() => _error = rule);
-                return;
-              }
-              final error = await ref
+              final failure = await ref
                   .read(authControllerProvider.notifier)
-                  .updatePassword(_next.text);
+                  .updatePassword(
+                    _next.text,
+                    confirm: _confirm.text,
+                    currentPassword: _old.text,
+                  );
               if (!context.mounted) return;
-              if (error != null) {
-                setState(() => _error = error);
+              if (failure != null) {
+                setState(() => _error = failure.message);
                 return;
               }
-              safeBack(context);
+              await showMaxxAlert(
+                context,
+                title: 'Password Updated',
+                message: 'Use your new password next time you sign in.',
+              );
+              if (context.mounted) safeBack(context);
             },
-          ),
-          const Text(
-            'The current password is collected to match the Expo form. Supabase updateUser does not verify the old password.',
           ),
         ],
       ),

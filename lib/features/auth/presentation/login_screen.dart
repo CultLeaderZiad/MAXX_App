@@ -5,7 +5,9 @@ import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
+import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/auth/presentation/google_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -33,12 +35,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _loading = true;
       _error = null;
     });
-    final error = await ref
+    final failure = await ref
         .read(authControllerProvider.notifier)
         .signIn(_email.text, _password.text);
     if (!mounted) return;
     setState(() => _loading = false);
-    if (error != null) setState(() => _error = error);
+    if (failure == null) return;
+    setState(() => _error = failure.message);
+    if (failure.code == AuthErrorCode.emailNotVerified) {
+      // The repository has sent a fresh code; finish verification.
+      final email = Uri.encodeComponent(_email.text.trim());
+      await context.push('/otp?email=$email&mode=signup');
+    }
   }
 
   @override
@@ -54,29 +62,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'Sign in to continue your journey',
             style: TextStyle(color: colors.textSecondary),
           ),
-          if (!ref.watch(remoteModeProvider)) ...[
-            const SizedBox(height: 16),
-            CaptainCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('OFFLINE DEMO'),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${DemoAccount.email} · ${DemoAccount.password}',
-                    style: TextStyle(color: colors.textSecondary),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _email.text = DemoAccount.email;
-                      _password.text = DemoAccount.password;
-                    }),
-                    child: const Text('USE DEMO ACCOUNT'),
-                  ),
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 24),
           MaxxField(
             label: 'EMAIL',
@@ -107,11 +92,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             loading: _loading,
             onPressed: _submit,
           ),
+          const AuthOrDivider(),
+          GoogleSignInButton(
+            onError: (message) => setState(() => _error = message),
+          ),
           const SizedBox(height: 16),
           TextButton(
             onPressed: () => context.push('/register'),
             child: const Text("Don't have an account? Sign Up"),
           ),
+          if (!ref.watch(remoteModeProvider)) ...[
+            const SizedBox(height: 24),
+            CaptainCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('OFFLINE DEMO'),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${DemoAccount.email} · ${DemoAccount.password}',
+                    style: TextStyle(color: colors.textSecondary),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _email.text = DemoAccount.email;
+                      _password.text = DemoAccount.password;
+                    }),
+                    child: const Text('USE DEMO ACCOUNT'),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
