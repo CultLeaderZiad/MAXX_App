@@ -36,7 +36,7 @@ Dark frames for the same main screens are `35_welcome_dark.png` through `42_sett
 - Brotherhood feed, profile audit, and dating lessons
 - Supplements, stack builder, library, favorites, and emergency protocol
 - Settings, theme toggle, and an admin console
-- Demo data when Supabase is not configured
+- Local demo data by default, with a remote repository behind `USE_REMOTE`
 
 ## Run
 
@@ -45,10 +45,11 @@ flutter pub get
 flutter run
 ```
 
-That is demo mode. Auth stays on the device and content comes from `lib/features/content/data/demo_catalog.dart`.
+That is local mode. `USE_REMOTE` defaults to false, so nothing calls a server. Sign in with `demo@maxx.app` / `demo`, or tap Explore Demo. Posts, favorites, missions, and profile edits stay on the device. Seeded rows live in `lib/features/content/data/demo_catalog.dart`.
 
 ```bash
 flutter run \
+  --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL= \
   --dart-define=SUPABASE_ANON_KEY= \
   --dart-define=BACKEND_URL=
@@ -56,9 +57,10 @@ flutter run \
 
 | Define | What it is |
 | --- | --- |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Supabase publishable key |
-| `BACKEND_URL` | FastAPI base URL. Defaults to `https://maxx-app.onrender.com` |
+| `USE_REMOTE` | `false` by default. `true` selects the Supabase and HTTP implementations. |
+| `SUPABASE_URL` | Supabase project URL. Used only when `USE_REMOTE` is true. |
+| `SUPABASE_ANON_KEY` | Supabase publishable key. Used only when `USE_REMOTE` is true. |
+| `BACKEND_URL` | FastAPI base URL. Empty by default. There is no built-in host. |
 
 Do not commit those values.
 
@@ -81,17 +83,17 @@ flowchart LR
   subgraph data
     AuthRepo[Auth repository]
     ContentRepo[Content repository]
-    Demo[Demo catalog]
-    Api[Backend API]
+    Local[Local store]
+    Remote[Supabase and API]
   end
   Screens --> Router
   Screens --> Riverpod
   Riverpod --> AuthRepo
   Riverpod --> ContentRepo
-  ContentRepo --> Demo
-  ContentRepo --> Supabase
-  AuthRepo --> Supabase
-  Screens --> Api
+  AuthRepo --> Local
+  ContentRepo --> Local
+  AuthRepo --> Remote
+  ContentRepo --> Remote
 ```
 
 Feature-first. Each feature has `data`, `domain`, and `presentation` where it needs them.

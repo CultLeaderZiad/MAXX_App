@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/onboarding/domain/onboarding_rules.dart';
@@ -51,7 +52,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Text('Enter your email to receive a password reset code.'),
+          const Text(
+            Env.useRemote
+                ? 'Enter your email to receive a password reset code.'
+                : 'Demo mode: use demo@maxx.app, then any 6-digit code.',
+          ),
           const SizedBox(height: 20),
           MaxxField(
             label: 'EMAIL ADDRESS',

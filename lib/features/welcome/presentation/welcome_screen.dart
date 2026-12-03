@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/locale/locale_controller.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_colors.dart';
@@ -163,11 +164,13 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                     variant: MaxxButtonVariant.secondary,
                     onPressed: () => context.push('/login'),
                   ),
-                  if (!auth.configured)
+                  if (!Env.useRemote || !auth.configured)
                     TextButton(
-                      onPressed: () {
-                        ref.read(authControllerProvider.notifier).enterDemo();
-                        context.go('/home');
+                      onPressed: () async {
+                        await ref
+                            .read(authControllerProvider.notifier)
+                            .enterDemo();
+                        if (context.mounted) context.go('/home');
                       },
                       child: Text(strings.exploreDemo),
                     ),

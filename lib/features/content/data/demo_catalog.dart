@@ -1,6 +1,6 @@
 import 'package:maxx/core/network/json_read.dart';
 
-/// Offline rows used when Supabase is not configured.
+/// Seeded rows for local mode. Remote mode ignores these when Supabase returns data.
 /// No secrets. Public video ids only.
 abstract final class DemoCatalog {
   static List<JsonMap> programs(String category) {
@@ -132,6 +132,23 @@ abstract final class DemoCatalog {
       'xp': 220,
     },
   ];
+
+  static List<JsonMap> preview(String table) {
+    final rows = switch (table) {
+      'training_programs' => _programs,
+      'exercises' => _exercises,
+      'library_videos' => _videos,
+      'library_books' => _books,
+      'supplement_catalog' => _supplements,
+      'wisdom_cards' => <JsonMap>[_wisdom, _wisdomOlder],
+      'looksmaxx_guides' => _looks,
+      'nutrition_guides' => _nutrition,
+      _ => const <JsonMap>[],
+    };
+    return [
+      for (final row in rows) {...row},
+    ];
+  }
 
   static int count(String table) {
     return switch (table) {

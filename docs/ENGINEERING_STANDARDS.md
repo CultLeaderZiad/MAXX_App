@@ -7,7 +7,7 @@ Owner: Ziad Sabry. This is the bar for the Flutter app on `flutter-rebuild`. The
 Feature-first. A feature may have `domain`, `data`, and `presentation`.
 
 - `presentation` draws widgets and reads Riverpod providers. It does not construct Supabase clients.
-- `data` talks to Supabase, the FastAPI client, and the demo catalog.
+- `data` talks to a local store by default. Supabase and the FastAPI client are the remote implementations, selected with `USE_REMOTE`.
 - `domain` holds pure rules: plan gates, body math, onboarding validation, conversation fallbacks.
 - `core` holds theme, routing, `Result`, logging, and storage ports.
 
@@ -25,7 +25,7 @@ Caught database and player errors are written with `MaxxLog` and then turned int
 
 ## Configuration and secrets
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `BACKEND_URL` come from `--dart-define`. They are not committed. `secretStoreProvider` is `FlutterSecureSecretStore` in `main` and `MemorySecretStore` in tests. App-owned secrets go through `SecretStore`. The Supabase session string is still stored by `supabase_flutter`, not by `SecretStore`.
+`USE_REMOTE` defaults to false. `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `BACKEND_URL` come from `--dart-define` and are read only when `USE_REMOTE` is true. `BACKEND_URL` has no default host. They are not committed. Local accounts and content edits use `shared_preferences` (`KeyValueStore`). The demo password is the word `demo` and is not a production secret. `secretStoreProvider` is `FlutterSecureSecretStore` in `main` and `MemorySecretStore` in tests. App-owned secrets go through `SecretStore`. The Supabase session string is still stored by `supabase_flutter` when remote mode is on, not by `SecretStore`.
 
 ## Validation
 
@@ -45,7 +45,7 @@ Train, home, social, and library use scrollable lists. Network images set an err
 
 ## Tests and CI
 
-`flutter test --coverage` on this machine covered **2122 / 4025 lines (52.7%)**. That includes unit tests (math, plan rules, conversation script, `Result`, secret store), widget tests for every route, and an Arabic direction test. There is no device integration test. `integration_test` is not in CI because this environment has no emulator.
+`flutter test --coverage` on this machine covered **2378 / 4333 lines (54.9%)**. That includes unit tests (math, plan rules, conversation script, `Result`, secret store, local auth and content), widget tests for every route, a demo sign-in, and an Arabic direction test. There is no device integration test. `integration_test` is not in CI because this environment has no emulator.
 
 GitHub Actions (`.github/workflows/flutter.yml`):
 
@@ -73,6 +73,6 @@ GitHub Actions (`.github/workflows/flutter.yml`):
 | Phone / tablet width | Done via `MaxxFrame` on `MaxxPage`. Tab screens (home, train, focus, social, profile) are still full-bleed. |
 | Lists, const, image cache | Lists and const are in use. Disk image cache is not. |
 | Logging | Done. `MaxxLog` only. |
-| Coverage | 52.7% line coverage from `flutter test --coverage`. No coverage gate. No device integration test. |
+| Coverage | 54.9% line coverage from `flutter test --coverage` (2378 / 4333). No coverage gate. No device integration test. |
 | CI format, analyze, test, debug APK | Done in `.github/workflows/flutter.yml`. The APK job has not been observed green on GitHub yet. |
 | Changelog, semver, license, contributing, templates | Done. |

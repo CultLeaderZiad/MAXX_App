@@ -48,6 +48,9 @@ GoRouter appRouter(Ref ref) {
       final isReset = path == '/reset-password';
       if (!auth.isSignedIn && !isPublic && !isReset) return '/';
       if (!auth.isSignedIn) return null;
+      final recovery =
+          path == '/otp' && state.uri.queryParameters['mode'] == 'recovery';
+      if (recovery) return null;
       if (auth.loading && auth.profile == null) return null;
       if (isReset) return null;
       final done = auth.profile?.onboardingCompleted ?? false;

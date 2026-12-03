@@ -24,6 +24,10 @@ class BackendApi {
   final String? token;
 
   Future<Result<JsonMap>> post(String path, JsonMap body) async {
+    if (baseUrl.isEmpty) {
+      MaxxLog.info('POST $path skipped: remote API is off');
+      return const Err(Failure('Remote API is off'));
+    }
     final uri = Uri.parse('$baseUrl$path');
     try {
       final response = await http

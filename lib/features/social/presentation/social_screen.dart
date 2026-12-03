@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/result/result.dart';
@@ -311,6 +312,13 @@ class _AuditTabState extends ConsumerState<_AuditTab> {
 
   Future<void> _analyse() async {
     setState(() => _busy = true);
+    if (!Env.hasBackend) {
+      setState(() {
+        _result = localProfileAudit(_platform, _bio.text);
+        _busy = false;
+      });
+      return;
+    }
     final session = ref.read(authRepositoryProvider).currentSession();
     final data = await BackendApi(token: session?.accessToken)
         .post('/api/profile-audit', {
@@ -403,4 +411,25 @@ class _DatingTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Score card used when no remote API is configured.
+JsonMap localProfileAudit(String platform, String bio) {
+  final trimmed = bio.trim();
+  final words = trimmed
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .length;
+  final hasNumber = RegExp(r'\d').hasMatch(trimmed);
+  final score = (4 + (words >= 12 ? 3 : 1) + (hasNumber ? 1 : 0)).clamp(1, 10);
+  final rewritten = trimmed.isEmpty
+      ? 'Training four days. One page at night. $platform stays quiet until the work is done.'
+      : trimmed;
+  return {
+    'score': score,
+    'strengths': ['Reads like a person, not a slogan'],
+    'improvements': ['Name one thing you do this week'],
+    'rewritten_bio': rewritten,
+    'quick_wins': ['Cut one vague adjective', 'Add a number'],
+  };
 }

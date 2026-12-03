@@ -125,20 +125,28 @@ No values belong in git. Flutter reads `--dart-define` (names only):
 | --- | --- |
 | `SUPABASE_URL` | `EXPO_PUBLIC_SUPABASE_URL` (client), `SUPABASE_URL` (server) |
 | `SUPABASE_ANON_KEY` | `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
-| `BACKEND_URL` | `EXPO_PUBLIC_BACKEND_URL` (code default host is `https://maxx-app.onrender.com` in `frontend/lib/api.ts`) |
+| `USE_REMOTE` | Off by default. `true` turns on Supabase and the HTTP API. |
+| `BACKEND_URL` | `EXPO_PUBLIC_BACKEND_URL`. Empty unless passed in. The old Render host is not a default. |
 
 Server-only, never shipped in the app: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `GEMINI_API_KEY`, `PORT`. `dev_tst_server.py` also reads `ADMIN_EMAIL`. `HANDOFF_STATUS.md` mentions `MONGO_URL` and `JWT_SECRET`; current `server.py` does not.
 
 Run:
 
 ```bash
+flutter run
+```
+
+That is the default. `USE_REMOTE` is false, so accounts, posts, favorites, missions, calculator rows, and support tickets stay on the device. Seeded rows come from `lib/features/content/data/demo_catalog.dart`. The demo account is `demo@maxx.app` / `demo`. A password reset accepts any 6-digit code because nothing is emailed.
+
+```bash
 flutter run \
+  --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL=... \
   --dart-define=SUPABASE_ANON_KEY=... \
   --dart-define=BACKEND_URL=...
 ```
 
-Without the Supabase defines the UI still opens and auth actions return a configuration error. That is what the widget tests use.
+`USE_REMOTE=true` selects `AuthRepository` and `ContentRepository` against Supabase, and lets `BackendApi` call `BACKEND_URL`. Without those defines the remote path stays off. Widget tests run in the default local mode.
 
 ## Secrets review
 
@@ -382,24 +390,24 @@ The theme is Material 3, ember on ink, in `lib/core/theme/maxx_colors.dart` and 
 | Goals, weak spots, stats | Work locally. Continue writes the profile when a user id exists. Stats unit toggle is display-only. |
 | Plans | Works. Three plan cards. |
 | Payment | Works as a trial start. It writes `plan`, `trial_start`, and `trial_end`. It does not charge a card. |
-| Home | Works. Rank, trial clock, shortcuts, three local missions, wisdom fallback. Mission rows come from Supabase when a row exists. |
-| Train | Works. Five sections, calculator chips, exercise deep link. Program rows need Supabase. |
+| Home | Works offline. Rank, trial clock, shortcuts, three seeded missions, wisdom. Toggling a mission writes the device store. |
+| Train | Works offline. Five sections, calculator chips, exercise deep link, seeded programs. |
 | Focus | Works. Wisdom, ten modules, convo lab, library slice. |
-| Convo lab | Works without a user Gemini key. The service is called with the session token. Offline replies come from `convo_script.dart`. |
-| Social | Works. Audit calls `/api/profile-audit` and falls back to a local card. Dating lessons open scenarios. The feed posts when a user id exists. Latest and Oldest reload the query. |
-| Profile | Works for the signed-in fixture. Avatar upload and badge counts need Supabase. |
+| Convo lab | Works offline. Replies come from `convo_script.dart` unless `USE_REMOTE=true` and `BACKEND_URL` are both set. |
+| Social | Works offline. The feed, respects, and new posts stay on the device. Profile audit uses a local score card. Dating lessons open scenarios. |
+| Profile | Works for the demo account and the signed-in fixture. Avatar bytes are not stored locally. Badge counts come from the demo catalog. |
 | Exercise | Works. Form confirm starts the set timer. YouTube opens only for an id that answered oEmbed. |
 | Emergency | Works. 30s SOS, then breathing and one required physical task. |
-| Calculator | Works. Six formulas, prefill, local result. Saving the row needs Supabase. |
-| Supplements and detail | Work. Catalog rows need Supabase. The detail screen gates on plan and opens a buy link only when the row has one. |
-| Stack builder | Works as a goal filter. The scan calls `/api/supplement-stack` when a token exists, then the catalog. The "genome" wording is theater. |
-| Library | Works. Empty archive message when Supabase has no rows. Book and video routes show "not in the archive" instead of a spinner that never ends. |
-| Favorites | Works. Empty until rows exist. |
-| Support | Works. Empty form is rejected. WhatsApp (`https://wa.me/201557242579`) returned 200 on 2026-12-03. The form inserts `support_tickets` when Supabase is configured. |
-| Settings | Works. Edit profile, password, dark mode, plan, support, sign out. |
-| Admin | Works for `role == admin`. User actions and content counts need Supabase. |
+| Calculator | Works offline. Six formulas, prefill, and the saved row stay on the device. |
+| Supplements and detail | Work offline from the seeded catalog. The detail screen gates on plan and opens a buy link only when the row has one. |
+| Stack builder | Works offline as a goal filter over the catalog. It calls `/api/supplement-stack` only when a remote session token exists. The "genome" wording is theater. |
+| Library | Works offline. Book and video routes resolve the seeded ids. A missing id says "not in the archive". |
+| Favorites | Works offline. Seeded rows are shown, and new favorites stay on the device. |
+| Support | Works offline. Empty form is rejected. A filled form is stored on the device. WhatsApp (`https://wa.me/201557242579`) returned 200 on 2026-12-03. |
+| Settings | Works offline. Edit profile, password, dark mode, language, plan, support, sign out. |
+| Admin | Works offline for the seeded admin (`demo-user`). User edits, logs, counts, and content previews stay on the device. |
 
-`GET https://maxx-app.onrender.com/`, `/status`, and `/api/status` returned 200 on 2026-12-03 (`{"status":"online","supabase":"connected"}` on `/api/status`). `POST /api/conversation`, `/api/moderate-post`, `/api/supplement-stack`, and `/api/profile-audit` returned 401 without a bearer token, which is the expected gate, not a missing route. `POST /api/support` returned 422 for an empty body, so the route exists.
+On 2026-12-03 a probe of `https://maxx-app.onrender.com` returned 200 for `/`, `/status`, and `/api/status`. Ziad later answered the open question: that host and the Railway host are both dead and unreachable. The Flutter client no longer calls either one. `BACKEND_URL` has no default. `USE_REMOTE` defaults to false. `BackendApi.post` returns an error without opening a socket when the base URL is empty.
 
 ### What to ADD
 
@@ -409,7 +417,7 @@ Nothing in this list is built.
 2. **One rank scale** (high value, low effort). Home uses 500/1500/5000 XP. Profile uses 1000/3000/6000. Pick one and show it on both.
 3. **Persist daily missions** (high value, low effort). Home writes `daily_missions` only when a row already exists. A Supabase function should create today's three tasks.
 4. **Push for the trial and the daily mission** (medium value, medium effort).
-5. **Offline cache of the last program and wisdom card** (medium value, medium effort). Training and wisdom are empty without Supabase.
+5. **A real backend behind `USE_REMOTE`** (medium value, medium effort). The interfaces are already split. A new host needs `USE_REMOTE=true`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `BACKEND_URL`. Do not put a dead host back in as a default.
 6. **Account deletion that deletes** (medium value, medium effort). The fake delete button was removed. Sign out remains. A real delete needs a Supabase function.
 7. **YouTube fallback chain inside the player** (lower value, medium effort). Exercise opens one live watch URL. It does not walk the rest of the id list when an embed fails.
 
@@ -419,7 +427,7 @@ Nothing in this list is built.
 2. **Trial checkout copy that still sounds like a store.** The fake radios are gone. Replace the remaining "7 days free, then a price" plan cards when a processor exists, so the price is not a promise.
 3. **Stack builder "GENOME ANALYZER" and "SCANNING BIOMARKERS".** Replace with a plain "build a stack from these goals". The delay and the medical wording do not match a catalog filter.
 4. **`convo_lab` plan key.** The lock said Alpha only, but `PlanGate` treats unknown keys as level 0, so the lock never appeared for a signed-in profile. The lock was removed. If convo lab should be Alpha, add `convo_lab` to the hierarchy instead of a special case.
-5. **FastAPI on Render.** The client still defaults to `https://maxx-app.onrender.com`. The service code is on `main`, not on this branch. Replace that split when the API should ship beside the Flutter app, or keep `main` as the API archive on purpose.
+5. **The old FastAPI hosts.** Render (`maxx-app.onrender.com`) and the Railway host are dead. The client does not name either as a default. The service code stays on `main`. Plug a new host in with `USE_REMOTE=true` and `BACKEND_URL` when one exists.
 6. **Exercise WebView.** Replace with a player that tries the next fallback id. The current WebView is skipped in widget tests because there is no platform implementation.
 7. **Goals overwriting `profiles.goals` with a rank.** Replace with two columns, or stop writing the rank into `goals`.
 
@@ -500,7 +508,7 @@ No Android emulator and no Xcode on this machine. Each route opens in a 390×844
 
 ## Open questions for Ziad
 
-1. `GET https://maxx-app.onrender.com/api/status` returned 200 on 2026-12-03. Should that stay the default `BACKEND_URL`?
+1. Answered: both `maxx-app.onrender.com` and the Railway host are dead. The app defaults to local data. Do not restore either URL.
 2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? The goals screen still overwrites the latter.
 3. Which XP ladder is real, home (500/1500/5000) or profile (1000/3000/6000)?
 4. Should `convo_lab` be a real Alpha feature in `PlanGate`, or stay open to every signed-in profile?
