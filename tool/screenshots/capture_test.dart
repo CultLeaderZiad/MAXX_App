@@ -104,6 +104,8 @@ void main() {
       ('35_trial_home', '/home', null),
       ('36_locked', '/stack-builder', null),
       ('37_plans_trialing', '/plans', null),
+      // Debug-only developer tools (trial clock).
+      ('39_dev_menu', '/dev', null),
     ]) {
       await shoot(shot);
     }
@@ -120,6 +122,8 @@ void main() {
 
     for (final shot in <_Shot>[
       ('12_payment', '/payment?plan=alpha', null),
+      // The top plan: SIGMA unlocks everything, $35 from PlanConfig.
+      ('48_payment_sigma', '/payment?plan=sigma', null),
       ('13_home', '/home', null),
       ('14_train', '/train', null),
       (
