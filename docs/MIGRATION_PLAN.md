@@ -1,14 +1,16 @@
 # MAXX Flutter migration plan
 
-Owner: Ziad Sabry. This document is the Phase 1 analysis of the Expo/TypeScript client and the FastAPI backend, plus the decisions for the Dart rebuild in `flutter_app/`. The TypeScript app is left in place until removal is approved.
+Owner: Ziad Sabry. This document is the Phase 1 analysis of the Expo/TypeScript client and the FastAPI backend, plus the decisions for the Dart rebuild at the repository root. The TypeScript app and Python API have since been removed (see below).
 
 ## Where the Flutter app lives
 
-The Flutter project is **`flutter_app/`**, not a replacement of the repository root.
+The Flutter project is the **repository root** (`pubspec.yaml`, `lib/`, `android/`, `ios/`, `test/`). It was moved there from `flutter_app/` with `git mv`, so file history is preserved.
 
-- `frontend/` is the shipping Expo app (package `com.ziad.maxxapp`, EAS project id in `frontend/app.json`). Replacing it in place would mix Metro, `node_modules`, and the new `android/` / `ios/` trees, and it would delete the reference implementation before review.
-- Root `package.json` stays the monorepo pointer for the existing client and the Python API.
-- `flutter_app/android` and `flutter_app/ios` are the new platform projects. They use the same application id / bundle id (`com.ziad.maxxapp`) so a later store build can take over that identity. They do **not** copy EAS signing, provisioning profiles, or upload keystores. Debug builds use Flutter's debug keystore only. Release signing is not configured.
+The legacy code was deleted from `main` and lives only in git history. Every `frontend/…`, `backend/…`, and `tests/…` path in this document refers to commit [`21acb88d75bf3836dd0e6c44b38a98f39cfcc84f`](https://github.com/CultLeaderZiad/MAXX_App/tree/21acb88d75bf3836dd0e6c44b38a98f39cfcc84f), the last commit that contains it. To read an old file: `git show 21acb88:frontend/app/login.tsx`.
+
+Removed with it: the Expo app (`frontend/`), root `package.json` / `package-lock.json` / `tsconfig.json`, the FastAPI service (`backend/`) and its pytest suite (`tests/`), `dev_tst_server.py`, `scratch/`, `scratch.py`, `memory/`, `implementations/`, `test_reports/`, `design_guidelines.json`, a committed `.gitconfig` (another agent's git identity), and outdated status docs (`HANDOFF_STATUS.md`, `PROJECT_STATUS.md`, `DEEP_AUDIT.md`, `LATEST.md`, `LOL-Latest.md`, `GITHUB_ISSUE.md`, `BETA_TESTERS.md`).
+
+- `android/` and `ios/` use application id / bundle id `com.ziad.maxxapp`, the same identity as the old Expo app. They do **not** copy EAS signing, provisioning profiles, or upload keystores. Debug builds use Flutter's debug keystore only. Release signing is not configured.
 - iOS was not compiled here. This environment is Linux and has no Xcode.
 
 ## State management
@@ -94,7 +96,7 @@ Taken from the manifest files, not from the older status write-ups (those disagr
 | google-generativeai | `0.5.4` | same |
 | Python | `3.11.0` | `backend/runtime.txt` |
 
-Flutter rebuild: Flutter **3.50.1**, Dart **3.14.0**, `very_good_analysis` 10.3.0. Package pins are in `flutter_app/pubspec.yaml`.
+Flutter rebuild: Flutter **3.50.1**, Dart **3.14.0**, `very_good_analysis` 10.3.0. Package pins are in `pubspec.yaml`.
 
 ## Backend and data
 
@@ -132,7 +134,6 @@ Server-only, never shipped in the app: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JW
 Run:
 
 ```bash
-cd flutter_app
 flutter run \
   --dart-define=SUPABASE_URL=... \
   --dart-define=SUPABASE_ANON_KEY=... \
@@ -182,54 +183,54 @@ Flagged, not secret keys:
 
 | Source | Dart |
 | --- | --- |
-| `frontend/app/index.tsx` | `flutter_app/lib/features/welcome/presentation/welcome_screen.dart` |
-| `frontend/app/_layout.tsx` | `flutter_app/lib/app.dart`, `flutter_app/lib/core/router/app_router.dart`, `flutter_app/lib/main.dart` |
+| `frontend/app/index.tsx` | `lib/features/welcome/presentation/welcome_screen.dart` |
+| `frontend/app/_layout.tsx` | `lib/app.dart`, `lib/core/router/app_router.dart`, `lib/main.dart` |
 | `frontend/app/+html.tsx` | drop — Expo web HTML shell |
-| `frontend/app/login.tsx` | `flutter_app/lib/features/auth/presentation/login_screen.dart` |
-| `frontend/app/register.tsx` | `flutter_app/lib/features/auth/presentation/register_screen.dart` |
-| `frontend/app/otp.tsx` | `flutter_app/lib/features/auth/presentation/otp_screen.dart` |
-| `frontend/app/forgot-password.tsx` | `flutter_app/lib/features/auth/presentation/password_screens.dart` (`ForgotPasswordScreen`) |
-| `frontend/app/reset-password.tsx` | `flutter_app/lib/features/auth/presentation/password_screens.dart` (`ResetPasswordScreen`) |
-| `frontend/app/goals.tsx` | `flutter_app/lib/features/onboarding/presentation/onboarding_screens.dart` (`GoalsScreen`) |
+| `frontend/app/login.tsx` | `lib/features/auth/presentation/login_screen.dart` |
+| `frontend/app/register.tsx` | `lib/features/auth/presentation/register_screen.dart` |
+| `frontend/app/otp.tsx` | `lib/features/auth/presentation/otp_screen.dart` |
+| `frontend/app/forgot-password.tsx` | `lib/features/auth/presentation/password_screens.dart` (`ForgotPasswordScreen`) |
+| `frontend/app/reset-password.tsx` | `lib/features/auth/presentation/password_screens.dart` (`ResetPasswordScreen`) |
+| `frontend/app/goals.tsx` | `lib/features/onboarding/presentation/onboarding_screens.dart` (`GoalsScreen`) |
 | `frontend/app/weakspots.tsx` | same file (`WeakSpotsScreen`) |
 | `frontend/app/stats.tsx` | same file (`StatsScreen`) |
-| `frontend/app/plans.tsx` | `flutter_app/lib/features/plans/presentation/plan_screens.dart` (`PlansScreen`) |
+| `frontend/app/plans.tsx` | `lib/features/plans/presentation/plan_screens.dart` (`PlansScreen`) |
 | `frontend/app/payment.tsx` | same file (`PaymentScreen`) |
-| `frontend/app/(tabs)/_layout.tsx` | `flutter_app/lib/features/shell/presentation/main_shell.dart` |
-| `frontend/app/(tabs)/index.tsx` | `flutter_app/lib/features/home/presentation/home_screen.dart` |
-| `frontend/app/(tabs)/train.tsx` | `flutter_app/lib/features/train/presentation/train_screen.dart` |
-| `frontend/app/(tabs)/focus.tsx` | `flutter_app/lib/features/focus/presentation/focus_screen.dart` |
-| `frontend/app/(tabs)/social.tsx` | `flutter_app/lib/features/social/presentation/social_screen.dart` |
-| `frontend/app/(tabs)/profile.tsx` | `flutter_app/lib/features/profile/presentation/profile_screen.dart` |
-| `frontend/app/exercise.tsx` | `flutter_app/lib/features/exercise/presentation/exercise_screen.dart` |
-| `frontend/app/emergency.tsx` | `flutter_app/lib/features/emergency/presentation/emergency_screen.dart` |
-| `frontend/app/nofap.tsx` | `flutter_app/lib/features/plans/presentation/plan_screens.dart` (`RetentionScreen`) |
-| `frontend/app/calculator.tsx` | `flutter_app/lib/features/calculator/presentation/calculator_screen.dart` |
-| `frontend/app/supplements.tsx` | `flutter_app/lib/features/supplements/presentation/supplement_screens.dart` |
+| `frontend/app/(tabs)/_layout.tsx` | `lib/features/shell/presentation/main_shell.dart` |
+| `frontend/app/(tabs)/index.tsx` | `lib/features/home/presentation/home_screen.dart` |
+| `frontend/app/(tabs)/train.tsx` | `lib/features/train/presentation/train_screen.dart` |
+| `frontend/app/(tabs)/focus.tsx` | `lib/features/focus/presentation/focus_screen.dart` |
+| `frontend/app/(tabs)/social.tsx` | `lib/features/social/presentation/social_screen.dart` |
+| `frontend/app/(tabs)/profile.tsx` | `lib/features/profile/presentation/profile_screen.dart` |
+| `frontend/app/exercise.tsx` | `lib/features/exercise/presentation/exercise_screen.dart` |
+| `frontend/app/emergency.tsx` | `lib/features/emergency/presentation/emergency_screen.dart` |
+| `frontend/app/nofap.tsx` | `lib/features/plans/presentation/plan_screens.dart` (`RetentionScreen`) |
+| `frontend/app/calculator.tsx` | `lib/features/calculator/presentation/calculator_screen.dart` |
+| `frontend/app/supplements.tsx` | `lib/features/supplements/presentation/supplement_screens.dart` |
 | `frontend/app/supplement-detail.tsx` | same file |
 | `frontend/app/stack-builder.tsx` | same file |
-| `frontend/app/library.tsx` | `flutter_app/lib/features/library/presentation/library_screens.dart` |
+| `frontend/app/library.tsx` | `lib/features/library/presentation/library_screens.dart` |
 | `frontend/app/library-book.tsx` | same file |
 | `frontend/app/library-video.tsx` | same file |
 | `frontend/app/favorites.tsx` | same file |
-| `frontend/app/support.tsx` | `flutter_app/lib/features/settings/presentation/settings_screens.dart` (`SupportScreen`) |
+| `frontend/app/support.tsx` | `lib/features/settings/presentation/settings_screens.dart` (`SupportScreen`) |
 | `frontend/app/settings/index.tsx` | same file (`SettingsScreen`) |
 | `frontend/app/settings/edit-profile.tsx` | same file |
 | `frontend/app/settings/change-password.tsx` | same file |
-| `frontend/app/admin/index.tsx` | `flutter_app/lib/features/admin/presentation/admin_screen.dart` |
-| `frontend/context/AuthContext.tsx` | `flutter_app/lib/features/auth/presentation/auth_controller.dart`, `flutter_app/lib/features/auth/data/auth_repository.dart`, `flutter_app/lib/features/auth/domain/profile.dart` |
-| `frontend/context/PlanContext.tsx` | `flutter_app/lib/features/plans/domain/plan_gate.dart` (feature table fallback not used; the hook is what screens call) |
-| `frontend/hooks/usePlan.ts` | `flutter_app/lib/features/plans/domain/plan_gate.dart` |
-| `frontend/src/context/ThemeContext.tsx` | `flutter_app/lib/core/state/app_providers.dart` (`ThemeController`) |
-| `frontend/src/constants/theme.ts` | `flutter_app/lib/core/theme/maxx_colors.dart` |
-| `frontend/src/constants/mockData.ts` | `flutter_app/lib/core/catalog/catalog.dart` |
-| `frontend/lib/supabase.ts` | `flutter_app/lib/main.dart` (`Supabase.initialize`) |
-| `frontend/lib/api.ts` | `flutter_app/lib/core/network/backend_api.dart` |
+| `frontend/app/admin/index.tsx` | `lib/features/admin/presentation/admin_screen.dart` |
+| `frontend/context/AuthContext.tsx` | `lib/features/auth/presentation/auth_controller.dart`, `lib/features/auth/data/auth_repository.dart`, `lib/features/auth/domain/profile.dart` |
+| `frontend/context/PlanContext.tsx` | `lib/features/plans/domain/plan_gate.dart` (feature table fallback not used; the hook is what screens call) |
+| `frontend/hooks/usePlan.ts` | `lib/features/plans/domain/plan_gate.dart` |
+| `frontend/src/context/ThemeContext.tsx` | `lib/core/state/app_providers.dart` (`ThemeController`) |
+| `frontend/src/constants/theme.ts` | `lib/core/theme/maxx_colors.dart` |
+| `frontend/src/constants/mockData.ts` | `lib/core/catalog/catalog.dart` |
+| `frontend/lib/supabase.ts` | `lib/main.dart` (`Supabase.initialize`) |
+| `frontend/lib/api.ts` | `lib/core/network/backend_api.dart` |
 | `frontend/src/services/api.ts` | same — duplicate client, dropped as a separate type |
-| `frontend/lib/safeBack.ts` | `safeBack` in `flutter_app/lib/core/widgets/maxx_widgets.dart` |
-| `frontend/lib/youtubePlayer.ts` | `flutter_app/lib/features/exercise/domain/youtube_catalog.dart` |
+| `frontend/lib/safeBack.ts` | `safeBack` in `lib/core/widgets/maxx_widgets.dart` |
+| `frontend/lib/youtubePlayer.ts` | `lib/features/exercise/domain/youtube_catalog.dart` |
 | `frontend/src/components/Button.tsx` | `MaxxButton` in `maxx_widgets.dart` |
-| `frontend/src/components/PremiumModal.tsx` | `PremiumPrompt` listener in `flutter_app/lib/app.dart` |
+| `frontend/src/components/PremiumModal.tsx` | `PremiumPrompt` listener in `lib/app.dart` |
 | `frontend/src/components/TrialBanner.tsx` | `TrialBanner` in `maxx_widgets.dart` |
 | `frontend/src/components/XPToast.tsx` | `XpToast` |
 | `frontend/src/components/CaptainCard.tsx` | `CaptainCard` |
@@ -244,7 +245,7 @@ Flagged, not secret keys:
 | `frontend/src/components/ErrorBoundary.tsx` | `ErrorWidget.builder` in `main.dart` |
 | `frontend/src/components/Card.tsx` | drop — screens use Material containers |
 
-Calculator formulas: `flutter_app/lib/features/calculator/domain/body_math.dart`. Rank and trial clock: `flutter_app/lib/features/home/domain/progress.dart`. Shared Supabase reads: `flutter_app/lib/features/content/data/content_repository.dart`.
+Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and trial clock: `lib/features/home/domain/progress.dart`. Shared Supabase reads: `lib/features/content/data/content_repository.dart`.
 
 ## npm dependency map
 
@@ -298,3 +299,12 @@ Calculator formulas: `flutter_app/lib/features/calculator/domain/body_math.dart`
 4. Should convo lab keep accepting a user-supplied Gemini key, or only the server `GEMINI_API_KEY`?
 5. When should the Expo tree be deleted?
 6. Is `com.ziad.maxxapp` still the store id the Flutter app should ship with, and who holds the release keystore? None is in this repo, and none was created.
+
+### Legacy files with no Dart counterpart
+
+| Source (at `21acb88`) | Dart |
+| --- | --- |
+| `frontend/babel.config.js`, `frontend/metro.config.js`, `frontend/eslint.config.js` | drop — Expo / Metro / ESLint tooling; replaced by `analysis_options.yaml` |
+| `frontend/scripts/reset-project.js` | drop — Expo template script |
+| `frontend/seed_videos.js` | drop — one-off Supabase seeding script |
+| `tests/__init__.py` | drop — package marker for the removed pytest suite |

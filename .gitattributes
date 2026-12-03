@@ -1,0 +1,30 @@
+# Normalize line endings.
+* text=auto eol=lf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.jar binary
+
+# Generated Dart code: excluded from GitHub language stats and collapsed in diffs.
+*.g.dart linguist-generated=true
+*.freezed.dart linguist-generated=true
+*.gr.dart linguist-generated=true
+*.mocks.dart linguist-generated=true
+lib/l10n/generated/** linguist-generated=true
+lib/generated/** linguist-generated=true
+pubspec.lock linguist-generated=true
+
+# Platform runner scaffolding created by `flutter create`; not hand-written app code.
+android/** linguist-vendored=true
+ios/** linguist-vendored=true
+linux/** linguist-vendored=true
+macos/** linguist-vendored=true
+windows/** linguist-vendored=true
+web/** linguist-vendored=true
+
+# Documentation.
+docs/** linguist-documentation=true
+*.md linguist-documentation=true
