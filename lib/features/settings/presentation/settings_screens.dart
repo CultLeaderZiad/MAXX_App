@@ -299,14 +299,26 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 return;
               }
               final profile = ref.read(authControllerProvider).profile;
-              await ref.read(contentRepositoryProvider).supportTicket({
-                'name': profile?.fullName ?? 'Brother',
-                'email': ref.read(authControllerProvider).email ?? '',
-                'category': _category,
-                'subject': _subject.text.trim(),
-                'message': _message.text.trim(),
-              });
+              try {
+                await ref.read(contentRepositoryProvider).supportTicket({
+                  'name': profile?.fullName ?? 'Brother',
+                  'email': ref.read(authControllerProvider).email ?? '',
+                  'category': _category,
+                  'subject': _subject.text.trim(),
+                  'message': _message.text.trim(),
+                });
+              } on Object {
+                if (!context.mounted) return;
+                await showMaxxAlert(
+                  context,
+                  title: 'Not sent',
+                  message: 'Check your connection and try again.',
+                );
+                return;
+              }
               if (!context.mounted) return;
+              _subject.clear();
+              _message.clear();
               await showMaxxAlert(
                 context,
                 title: 'Transmission Sent',

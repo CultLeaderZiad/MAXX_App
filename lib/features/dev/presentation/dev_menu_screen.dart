@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
@@ -109,10 +110,14 @@ class DevMenuScreen extends ConsumerWidget {
             enabled: trialEnd != null,
             onPressed: trialEnd == null
                 ? null
-                : () => moveTo(
-                    access.trialEnd!.add(const Duration(minutes: 1)),
-                    'Trial ended',
-                  ),
+                : () async {
+                    await moveTo(
+                      access.trialEnd!.add(const Duration(minutes: 1)),
+                      'Trial ended',
+                    );
+                    // Home redirects to checkout now that access is gone.
+                    if (context.mounted) context.go('/home');
+                  },
           ),
           const SizedBox(height: 8),
           MaxxButton(

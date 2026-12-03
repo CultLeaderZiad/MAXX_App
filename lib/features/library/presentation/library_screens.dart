@@ -90,7 +90,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ? LockedFeature(feature: Feature.fullLibrary, access: access)
                 : _items.isEmpty
                 ? const EmptyState(
-                    message: 'The archive is empty until Supabase has rows.',
+                    message: 'Nothing in this section yet.',
                   )
                 : ListView(
                     children: [
