@@ -33,11 +33,16 @@ void main() {
     expect(gate.isInTrial, isTrue);
     expect(gate.canAccess('grind'), isTrue);
     expect(gate.canAccess('sigma'), isFalse);
-    expect(gate.gateMessage('sigma'), 'This is a premium feature. Upgrade to unlock.');
+    expect(
+      gate.gateMessage('sigma'),
+      'This is a premium feature. Upgrade to unlock.',
+    );
   });
 
   test('expired trial only keeps level-0 features', () {
-    final end = DateTime.now().subtract(const Duration(days: 1)).toIso8601String();
+    final end = DateTime.now()
+        .subtract(const Duration(days: 1))
+        .toIso8601String();
     final gate = PlanGate(profile(plan: 'sigma', trialEnd: end));
     expect(gate.trialExpired, isTrue);
     expect(gate.canAccess('trial'), isTrue);
@@ -64,7 +69,9 @@ void main() {
     final created = DateTime.utc(2026, 1, 1, 12);
     final clock = TrialClock.remaining(
       createdAt: created,
-      now: created.add(const Duration(days: 6, hours: 3, minutes: 4, seconds: 5)),
+      now: created.add(
+        const Duration(days: 6, hours: 3, minutes: 4, seconds: 5),
+      ),
     );
     expect(clock.days, 0);
     expect(clock.hours, 20);
@@ -88,7 +95,10 @@ void main() {
 
   test('stats unit toggle converts for display without double-scaling', () {
     expect(OnboardingRules.kgToLb(75), closeTo(165.375, 0.01));
-    expect(OnboardingRules.lbToKg(OnboardingRules.kgToLb(75)), closeTo(75, 0.01));
+    expect(
+      OnboardingRules.lbToKg(OnboardingRules.kgToLb(75)),
+      closeTo(75, 0.01),
+    );
   });
 
   test('youtube lookup and keyword filter follow the Expo tables', () {

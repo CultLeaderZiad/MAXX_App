@@ -1,122 +1,39 @@
 # MAXX
 
-Men's self-improvement. Train, focus, eat, and keep a brotherhood — without the noise.
+MAXX is a men's self-improvement app built with Flutter and Dart: training (jaw, posture, body), nutrition and supplements, focus and conversation practice, a community feed, and an admin console.
 
-Developed by Ziad Sabry.
+The previous Expo / React Native client and the Python API were retired. They remain in git history at commit `21acb88d75bf3836dd0e6c44b38a98f39cfcc84f`.
 
-[![Flutter CI](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml/badge.svg?branch=flutter-rebuild)](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml)
-![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
-![Riverpod](https://img.shields.io/badge/Riverpod-3.5-6C4DFF)
-![go_router](https://img.shields.io/badge/go__router-18-8E24AA)
-![Material 3](https://img.shields.io/badge/Material-3-6750A4)
+## Run in VS Code
 
-`flutter-rebuild` is the Flutter app. `flutter run` with no keys opens a demo profile and demo content. Pass Supabase defines when you want a real account.
+1. Install Flutter (stable) and VS Code; open this folder.
+2. Accept the recommended extensions (Dart, Flutter).
+3. Start an Android emulator or iOS simulator and press **F5**.
 
-## Screens
+The default launch config **MAXX (demo, debug)** runs the offline demo; no keys or backend needed. **MAXX (demo, profile)** is for performance checks. **MAXX (remote, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored).
 
-| Welcome | Home | Train |
-| --- | --- | --- |
-| ![Welcome](test/review_shots/02_welcome_light.png) | ![Home](test/review_shots/14_home_light.png) | ![Train](test/review_shots/15_train_light.png) |
-
-| Focus | Social | Plans |
-| --- | --- | --- |
-| ![Focus](test/review_shots/16_focus_light.png) | ![Social](test/review_shots/17_social_light.png) | ![Plans](test/review_shots/11_plans_light.png) |
-
-Dark frames for the same main screens are `35_welcome_dark.png` through `42_settings_dark.png` in `test/review_shots/`.
-
-## Features
-
-- Welcome, five-step register, login, OTP, and password reset
-- Onboarding: goals, weak spots, body stats
-- Plans and a 7-day trial start (no card is charged)
-- Home mission control, rank, and trial clock
-- Train: jaw, body, posture, nutrition, guides, and six calculators
-- Focus: daily wisdom, confidence modules, and conversation practice
-- Brotherhood feed, profile audit, and dating lessons
-- Supplements, stack builder, library, favorites, and emergency protocol
-- Settings, theme toggle, and an admin console
-- Demo data when Supabase is not configured
+App id / bundle id: `com.ziad.maxxapp`. Android: AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5, Java 17. iOS: deployment target 15.0 (`ios/Podfile`). Launcher icons and the native splash are generated from `assets/branding/` (`flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`).
 
 ## Run
 
 ```bash
 flutter pub get
-flutter run
+flutter run          # offline demo on seeded data, no keys needed
 ```
 
-That is demo mode. Auth stays on the device and content comes from `lib/features/content/data/demo_catalog.dart`.
+Sign in with the demo account `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen can fill it for you). Verification codes in demo mode are `123456`. Demo progress is saved on the device.
+
+To use a live backend instead:
 
 ```bash
-flutter run \
-  --dart-define=SUPABASE_URL= \
-  --dart-define=SUPABASE_ANON_KEY= \
-  --dart-define=BACKEND_URL=
+flutter run --dart-define=USE_REMOTE=true \
+  --dart-define=SUPABASE_URL=... \
+  --dart-define=SUPABASE_ANON_KEY=... \
+  --dart-define=BACKEND_URL=...
 ```
 
-| Define | What it is |
-| --- | --- |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Supabase publishable key |
-| `BACKEND_URL` | FastAPI base URL. Defaults to `https://maxx-app.onrender.com` |
+Checks: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`.
 
-Do not commit those values.
+See `docs/MIGRATION_PLAN.md` for behavior, the TSX → Dart file map, and known gaps. Do not commit key values.
 
-```bash
-flutter analyze
-flutter test
-```
-
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph presentation
-    Screens
-    Router[go_router]
-  end
-  subgraph state
-    Riverpod
-  end
-  subgraph data
-    AuthRepo[Auth repository]
-    ContentRepo[Content repository]
-    Demo[Demo catalog]
-    Api[Backend API]
-  end
-  Screens --> Router
-  Screens --> Riverpod
-  Riverpod --> AuthRepo
-  Riverpod --> ContentRepo
-  ContentRepo --> Demo
-  ContentRepo --> Supabase
-  AuthRepo --> Supabase
-  Screens --> Api
-```
-
-Feature-first. Each feature has `data`, `domain`, and `presentation` where it needs them.
-
-```text
-lib/
-  main.dart
-  app.dart
-  core/       theme, router, network, widgets
-  features/   auth, onboarding, home, train, focus, social, ...
-```
-
-- State: Riverpod
-- Routing: go_router, with a short fade and slide between pages
-- Theme: Material 3 ember on ink, light and dark, in `lib/core/theme/maxx_colors.dart`
-- App id: `com.ziad.maxxapp`. Release signing is not configured
-- Display name: MAXX
-
-The screen map, parity checklist, and the add / replace / removed notes are in `docs/MIGRATION_PLAN.md`.
-
-## Icons and splash
-
-```bash
-dart run flutter_launcher_icons
-dart run flutter_native_splash:create
-```
-
-Both read `assets/images/icon.png`.
+Developed by Ziad Sabry.

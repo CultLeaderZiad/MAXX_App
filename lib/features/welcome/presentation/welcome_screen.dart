@@ -87,7 +87,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             right: 8,
             child: ThemeToggleButton(
               dark: theme == ThemeChoice.dark,
-              onPressed: () => ref.read(themeControllerProvider.notifier).toggle(),
+              onPressed: () =>
+                  ref.read(themeControllerProvider.notifier).toggle(),
             ),
           ),
           SafeArea(
@@ -159,11 +160,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                     variant: MaxxButtonVariant.secondary,
                     onPressed: () => context.push('/login'),
                   ),
-                  if (!auth.configured)
+                  if (!ref.watch(remoteModeProvider))
                     TextButton(
-                      onPressed: () {
-                        ref.read(authControllerProvider.notifier).enterDemo();
-                        context.go('/home');
+                      onPressed: () async {
+                        final error = await ref
+                            .read(authControllerProvider.notifier)
+                            .enterDemo();
+                        if (error == null && context.mounted) {
+                          context.go('/home');
+                        }
                       },
                       child: const Text('EXPLORE DEMO'),
                     ),

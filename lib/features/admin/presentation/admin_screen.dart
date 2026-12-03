@@ -26,7 +26,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   }
 
   Future<void> _loadUsers() async {
-    final rows = await ref.read(contentRepositoryProvider).adminUsers(_query.text.trim());
+    final rows = await ref
+        .read(contentRepositoryProvider)
+        .adminUsers(_query.text.trim());
     if (mounted) setState(() => _rows = rows);
   }
 
@@ -47,7 +49,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           Row(
             children: [
               for (final tab in const ['Users', 'Content', 'Subs', 'Logs'])
-                TextButton(onPressed: () => setState(() => _tab = tab), child: Text(tab)),
+                TextButton(
+                  onPressed: () => setState(() => _tab = tab),
+                  child: Text(tab),
+                ),
             ],
           ),
           Expanded(child: _panel()),
@@ -62,38 +67,44 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       'Subs' => const _SubsTab(),
       'Logs' => const _LogsTab(),
       _ => ListView(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: TextField(
-                controller: _query,
-                decoration: const InputDecoration(hintText: 'Search name'),
-                onSubmitted: (_) => _loadUsers(),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              controller: _query,
+              decoration: const InputDecoration(hintText: 'Search name'),
+              onSubmitted: (_) => _loadUsers(),
+            ),
+          ),
+          if (_note != null) Text(_note!),
+          for (final user in _rows)
+            ListTile(
+              title: Text(
+                readString(
+                  user,
+                  'full_name',
+                  fallback: readString(user, 'username'),
+                ),
+              ),
+              subtitle: Text(
+                '${readString(user, 'plan')} · ${readString(user, 'role')} · banned ${readBool(user, 'banned')}',
+              ),
+              trailing: PopupMenuButton<String>(
+                onSelected: (action) => _act(user, action),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 'ban', child: Text('Ban / unban')),
+                  PopupMenuItem(value: 'admin', child: Text('Toggle admin')),
+                  PopupMenuItem(value: 'grind', child: Text('Grant GRIND')),
+                  PopupMenuItem(value: 'alpha', child: Text('Grant ALPHA')),
+                  PopupMenuItem(value: 'sigma', child: Text('Grant SIGMA')),
+                  PopupMenuItem(value: 'expire', child: Text('Expire')),
+                  PopupMenuItem(value: 'email', child: Text('Email')),
+                ],
               ),
             ),
-            if (_note != null) Text(_note!),
-            for (final user in _rows)
-              ListTile(
-                title: Text(readString(user, 'full_name', fallback: readString(user, 'username'))),
-                subtitle: Text(
-                  '${readString(user, 'plan')} · ${readString(user, 'role')} · banned ${readBool(user, 'banned')}',
-                ),
-                trailing: PopupMenuButton<String>(
-                  onSelected: (action) => _act(user, action),
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'ban', child: Text('Ban / unban')),
-                    PopupMenuItem(value: 'admin', child: Text('Toggle admin')),
-                    PopupMenuItem(value: 'grind', child: Text('Grant GRIND')),
-                    PopupMenuItem(value: 'alpha', child: Text('Grant ALPHA')),
-                    PopupMenuItem(value: 'sigma', child: Text('Grant SIGMA')),
-                    PopupMenuItem(value: 'expire', child: Text('Expire')),
-                    PopupMenuItem(value: 'email', child: Text('Email')),
-                  ],
-                ),
-              ),
-            TextButton(onPressed: _loadUsers, child: const Text('LOAD USERS')),
-          ],
-        ),
+          TextButton(onPressed: _loadUsers, child: const Text('LOAD USERS')),
+        ],
+      ),
     };
   }
 
@@ -122,7 +133,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           'target_id': id,
         });
       case 'grind' || 'alpha' || 'sigma':
-        await repo.adminUpdate(id, {'plan': action, 'subscription_status': 'active'});
+        await repo.adminUpdate(id, {
+          'plan': action,
+          'subscription_status': 'active',
+        });
         await repo.notifyUser({
           'user_id': id,
           'type': 'subscription',
@@ -168,7 +182,9 @@ class _ContentTabState extends ConsumerState<_ContentTab> {
         'nutrition_guides',
       ];
       for (final table in tables) {
-        _counts[table] = await ref.read(contentRepositoryProvider).countTable(table);
+        _counts[table] = await ref
+            .read(contentRepositoryProvider)
+            .countTable(table);
       }
       if (mounted) setState(() {});
     });
@@ -193,17 +209,23 @@ class _ContentTabState extends ConsumerState<_ContentTab> {
                     fallback: readString(
                       row,
                       'name',
-                      fallback: readString(row, 'quote', fallback: 'Unnamed Item'),
+                      fallback: readString(
+                        row,
+                        'quote',
+                        fallback: 'Unnamed Item',
+                      ),
                     ),
                   ),
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
-                    await ref.read(contentRepositoryProvider).deleteRow(
-                      table,
-                      readString(row, 'id'),
-                    );
+                    await ref
+                        .read(contentRepositoryProvider)
+                        .deleteRow(
+                          table,
+                          readString(row, 'id'),
+                        );
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
                   },
                 ),

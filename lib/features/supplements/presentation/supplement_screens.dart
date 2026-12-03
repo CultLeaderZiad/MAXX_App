@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
-import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
@@ -36,7 +35,10 @@ class _SupplementsScreenState extends ConsumerState<SupplementsScreen> {
   Widget build(BuildContext context) {
     final visible = _items.where((item) {
       if (_category == 'All') return true;
-      return readString(item, 'category').toLowerCase().contains(_category.toLowerCase());
+      return readString(
+        item,
+        'category',
+      ).toLowerCase().contains(_category.toLowerCase());
     });
     return MaxxPage(
       title: 'SUPPLEMENTS',
@@ -55,16 +57,28 @@ class _SupplementsScreenState extends ConsumerState<SupplementsScreen> {
               for (final category in supplementCategories)
                 GestureDetector(
                   onTap: () => setState(() => _category = category),
-                  child: BadgeChip(label: category, active: _category == category),
+                  child: BadgeChip(
+                    label: category,
+                    active: _category == category,
+                  ),
                 ),
             ],
           ),
-          if (visible.isEmpty) const EmptyState(message: 'No supplements in the catalog yet.'),
+          if (visible.isEmpty)
+            const EmptyState(message: 'No supplements in the catalog yet.'),
           for (final item in visible)
             ListTile(
               title: Text(readString(item, 'name')),
-              subtitle: Text('${readString(item, 'brand')} · ${readString(item, 'dose_text')}'),
-              trailing: Text(readString(item, 'required_plan', fallback: 'trial').toUpperCase()),
+              subtitle: Text(
+                '${readString(item, 'brand')} · ${readString(item, 'dose_text')}',
+              ),
+              trailing: Text(
+                readString(
+                  item,
+                  'required_plan',
+                  fallback: 'trial',
+                ).toUpperCase(),
+              ),
               onTap: () => context.push('/supplement-detail', extra: item),
             ),
         ],
@@ -92,9 +106,14 @@ class SupplementDetailScreen extends ConsumerWidget {
           Text(readString(item, 'brand'), style: TextStyle(color: colors.gold)),
           Text(readString(item, 'what_it_does')),
           const SizedBox(height: 8),
-          Text('ADMINISTRATION PROTOCOL\n${readString(item, 'dose_text')} · ${readString(item, 'best_time')}'),
+          Text(
+            'ADMINISTRATION PROTOCOL\n${readString(item, 'dose_text')} · ${readString(item, 'best_time')}',
+          ),
           if (!allowed)
-            Text('REQUIRES ${plan.toUpperCase()} CLEARANCE', style: TextStyle(color: colors.red)),
+            Text(
+              'REQUIRES ${plan.toUpperCase()} CLEARANCE',
+              style: TextStyle(color: colors.red),
+            ),
           const SizedBox(height: 12),
           MaxxButton(
             title: allowed ? '+ ADD TO BIO-STACK' : 'UPGRADE PROFILE',
@@ -106,14 +125,22 @@ class SupplementDetailScreen extends ConsumerWidget {
                 }
                 return;
               }
-              showMaxxAlert(context, title: 'Saved locally', message: 'Open the stack builder to persist a protocol.');
+              showMaxxAlert(
+                context,
+                title: 'Saved locally',
+                message: 'Open the stack builder to persist a protocol.',
+              );
             },
           ),
           TextButton(
             onPressed: () {
               final link = readString(item, 'buy_link');
               if (link.isEmpty) {
-                showMaxxAlert(context, title: 'Coming Soon', message: 'No buy link yet.');
+                showMaxxAlert(
+                  context,
+                  title: 'Coming Soon',
+                  message: 'No buy link yet.',
+                );
                 return;
               }
               launchUrl(Uri.parse(link));
@@ -140,27 +167,18 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
 
   Future<void> _scan() async {
     if (_goals.isEmpty) {
-      await showMaxxAlert(context, title: 'Select Goals', message: 'Pick at least one vector.');
+      await showMaxxAlert(
+        context,
+        title: 'Select Goals',
+        message: 'Pick at least one vector.',
+      );
       return;
     }
     setState(() => _scanning = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
-    var rows = <JsonMap>[];
-    final token = ref.read(authRepositoryProvider).currentSession()?.accessToken;
-    if (token != null) {
-      try {
-        final generated = await BackendApi(token: token).post('/api/supplement-stack', {
-          'goals': _goals.toList(),
-        });
-        final stack = generated['stack'] ?? generated['supplements'];
-        rows = asJsonList(stack);
-      } on BackendException {
-        rows = const [];
-      }
-    }
-    if (rows.isEmpty) {
-      rows = await ref.read(contentRepositoryProvider).stackForGoals(_goals.toList());
-    }
+    final rows = await ref
+        .read(contentRepositoryProvider)
+        .stackForGoals(_goals.toList());
     if (mounted) {
       setState(() {
         _results = rows;
@@ -204,7 +222,13 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
                   fallback: readString(_results[i], 'supplement_key'),
                 ),
               ),
-              subtitle: Text(i == 0 ? 'CRITICAL' : i == 1 ? 'HIGH' : 'MEDIUM'),
+              subtitle: Text(
+                i == 0
+                    ? 'CRITICAL'
+                    : i == 1
+                    ? 'HIGH'
+                    : 'MEDIUM',
+              ),
             ),
           if (_results.isNotEmpty)
             MaxxButton(
@@ -212,11 +236,13 @@ class _StackBuilderScreenState extends ConsumerState<StackBuilderScreen> {
               onPressed: () async {
                 final userId = ref.read(authControllerProvider).userId;
                 if (userId == null) return;
-                await ref.read(contentRepositoryProvider).saveStack(
-                  userId: userId,
-                  supplements: _results,
-                  goals: _goals.toList(),
-                );
+                await ref
+                    .read(contentRepositoryProvider)
+                    .saveStack(
+                      userId: userId,
+                      supplements: _results,
+                      goals: _goals.toList(),
+                    );
                 if (context.mounted) safeBack(context);
               },
             ),

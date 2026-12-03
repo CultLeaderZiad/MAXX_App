@@ -53,7 +53,9 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
   Future<void> _prefill() async {
     final userId = ref.read(authControllerProvider).userId;
     if (userId == null) return;
-    final rows = await ref.read(contentRepositoryProvider).calculatorResults(userId);
+    final rows = await ref
+        .read(contentRepositoryProvider)
+        .calculatorResults(userId);
     for (final row in rows) {
       if (readString(row, 'calc_type') != widget.type) continue;
       final inputs = asJsonMap(row['inputs']);
@@ -91,45 +93,51 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
     super.dispose();
   }
 
-  double get _kg => BodyMath.toKg(double.tryParse(_weight.text) ?? 0, imperial: _imperial);
-  double get _cm => BodyMath.toCm(double.tryParse(_height.text) ?? 0, imperial: _imperial);
+  double get _kg =>
+      BodyMath.toKg(double.tryParse(_weight.text) ?? 0, imperial: _imperial);
+  double get _cm =>
+      BodyMath.toCm(double.tryParse(_height.text) ?? 0, imperial: _imperial);
 
   Future<void> _save(Map<String, Object?> results) async {
     final profile = ref.read(authControllerProvider).profile;
     final userId = profile?.id;
     setState(() {
       _saving = true;
-      _summary = results.entries.map((entry) => '${entry.key}: ${entry.value}').join('\n');
+      _summary = results.entries
+          .map((entry) => '${entry.key}: ${entry.value}')
+          .join('\n');
     });
     if (userId != null) {
-      await ref.read(contentRepositoryProvider).saveCalculator(
-        userId: userId,
-        calcType: widget.type,
-        inputs: {
-          'weight_kg': _kg,
-          'height_cm': _cm,
-          'age': int.tryParse(_age.text),
-          'gender': _male ? 'male' : 'female',
-          'activity_level': _activity,
-          'goal': _goal,
-          'calories_target': _calories.text,
-          'neck_cm': _neck.text,
-          'waist_cm': _waist.text,
-        },
-        results: results,
-        unitSystem: _imperial ? 'imperial' : 'metric',
-      );
-      try {
-        await ref.read(authControllerProvider.notifier).updateProfile({
-          'weight_kg': _kg,
-          'height_cm': _cm.round(),
-          'age': int.tryParse(_age.text),
-          'gender': _male ? 'male' : 'female',
-          'xp': (profile?.xp ?? 0) + 25,
-        });
-      } on Object {
-        // The result is already on screen if the profile write cannot run.
-      }
+      await ref
+          .read(contentRepositoryProvider)
+          .saveCalculator(
+            userId: userId,
+            calcType: widget.type,
+            inputs: {
+              'weight_kg': _kg,
+              'height_cm': _cm,
+              'age': int.tryParse(_age.text),
+              'gender': _male ? 'male' : 'female',
+              'activity_level': _activity,
+              'goal': _goal,
+              'calories_target': _calories.text,
+              'neck_cm': _neck.text,
+              'waist_cm': _waist.text,
+            },
+            results: results,
+            unitSystem: _imperial ? 'imperial' : 'metric',
+          );
+      final error = await ref
+          .read(authControllerProvider.notifier)
+          .updateProfile({
+            'weight_kg': _kg,
+            'height_cm': _cm.round(),
+            'age': int.tryParse(_age.text),
+            'gender': _male ? 'male' : 'female',
+            'xp': (profile?.xp ?? 0) + 25,
+          });
+      // The result stays on screen; the profile sync error is only logged.
+      if (error != null) debugPrint('Calculator profile sync failed: $error');
     }
     if (!mounted) return;
     setState(() => _saving = false);
@@ -153,10 +161,21 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
             title: const Text('Imperial units'),
             onChanged: (value) => setState(() => _imperial = value),
           ),
-          TextField(controller: _weight, decoration: const InputDecoration(labelText: 'Weight')),
-          TextField(controller: _height, decoration: const InputDecoration(labelText: 'Height')),
-          if (widget.type == 'calorie' || widget.type == 'ffmi' || widget.type == 'bmi_bodyfat')
-            TextField(controller: _age, decoration: const InputDecoration(labelText: 'Age')),
+          TextField(
+            controller: _weight,
+            decoration: const InputDecoration(labelText: 'Weight'),
+          ),
+          TextField(
+            controller: _height,
+            decoration: const InputDecoration(labelText: 'Height'),
+          ),
+          if (widget.type == 'calorie' ||
+              widget.type == 'ffmi' ||
+              widget.type == 'bmi_bodyfat')
+            TextField(
+              controller: _age,
+              decoration: const InputDecoration(labelText: 'Age'),
+            ),
           if (widget.type == 'calorie') ...[
             SwitchListTile.adaptive(
               value: _male,
@@ -169,10 +188,14 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                 DropdownMenuItem(value: 'sedentary', child: Text('Sedentary')),
                 DropdownMenuItem(value: 'light', child: Text('Light')),
                 DropdownMenuItem(value: 'moderate', child: Text('Moderate')),
-                DropdownMenuItem(value: 'very_active', child: Text('Very active')),
+                DropdownMenuItem(
+                  value: 'very_active',
+                  child: Text('Very active'),
+                ),
                 DropdownMenuItem(value: 'athlete', child: Text('Athlete')),
               ],
-              onChanged: (value) => setState(() => _activity = value ?? _activity),
+              onChanged: (value) =>
+                  setState(() => _activity = value ?? _activity),
             ),
             DropdownButton<String>(
               value: _goal,
@@ -191,11 +214,18 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                 DropdownMenuItem(value: 'Normal', child: Text('Normal')),
                 DropdownMenuItem(value: 'Hot', child: Text('Hot')),
               ],
-              onChanged: (value) => setState(() => _climate = value ?? _climate),
+              onChanged: (value) =>
+                  setState(() => _climate = value ?? _climate),
             ),
           if (widget.type == 'sleep') ...[
-            TextField(controller: _wakeHour, decoration: const InputDecoration(labelText: 'Wake hour')),
-            TextField(controller: _wakeMinute, decoration: const InputDecoration(labelText: 'Wake minute')),
+            TextField(
+              controller: _wakeHour,
+              decoration: const InputDecoration(labelText: 'Wake hour'),
+            ),
+            TextField(
+              controller: _wakeMinute,
+              decoration: const InputDecoration(labelText: 'Wake minute'),
+            ),
             SwitchListTile.adaptive(
               value: _wakePm,
               title: const Text('PM'),
@@ -208,17 +238,30 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                 DropdownMenuItem(value: 'recovery', child: Text('Recovery')),
                 DropdownMenuItem(value: 'max_t', child: Text('Max T')),
               ],
-              onChanged: (value) => setState(() => _sleepGoal = value ?? _sleepGoal),
+              onChanged: (value) =>
+                  setState(() => _sleepGoal = value ?? _sleepGoal),
             ),
           ],
           if (widget.type == 'ffmi' || widget.type == 'bmi_bodyfat')
-            TextField(controller: _bodyFat, decoration: const InputDecoration(labelText: 'Body fat %')),
+            TextField(
+              controller: _bodyFat,
+              decoration: const InputDecoration(labelText: 'Body fat %'),
+            ),
           if (widget.type == 'bmi_bodyfat') ...[
-            TextField(controller: _waist, decoration: const InputDecoration(labelText: 'Waist cm')),
-            TextField(controller: _neck, decoration: const InputDecoration(labelText: 'Neck cm')),
+            TextField(
+              controller: _waist,
+              decoration: const InputDecoration(labelText: 'Waist cm'),
+            ),
+            TextField(
+              controller: _neck,
+              decoration: const InputDecoration(labelText: 'Neck cm'),
+            ),
           ],
           if (widget.type == 'macro')
-            TextField(controller: _calories, decoration: const InputDecoration(labelText: 'Calories')),
+            TextField(
+              controller: _calories,
+              decoration: const InputDecoration(labelText: 'Calories'),
+            ),
           const SizedBox(height: 12),
           MaxxButton(
             title: 'CALCULATE',
@@ -247,7 +290,9 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                   );
                   return {
                     'total_hours': value.totalHours,
-                    'bedtimes': value.windows.map((window) => window.bedtime).join(', '),
+                    'bedtimes': value.windows
+                        .map((window) => window.bedtime)
+                        .join(', '),
                     'note': value.note,
                   };
                 }(),

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/data/demo_seed.dart';
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
@@ -121,7 +123,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Check your inbox and spam folder',
+            ref.watch(remoteModeProvider)
+                ? 'Check your inbox and spam folder'
+                : 'Offline demo: use code ${DemoAccount.otp}',
             style: TextStyle(color: colors.textMuted, fontSize: 12),
           ),
           const SizedBox(height: 24),

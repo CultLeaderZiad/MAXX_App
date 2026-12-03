@@ -46,3 +46,17 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets and local environment (never commit)
+.env
+*.env
+.env.*
+*.jks
+*.keystore
+key.properties
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# Remote-mode defines (copy config/remote.example.json); never commit values.
+config/remote.json

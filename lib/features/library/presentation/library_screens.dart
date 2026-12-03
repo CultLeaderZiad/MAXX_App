@@ -28,7 +28,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Future<void> _load() async {
     final repo = ref.read(contentRepositoryProvider);
-    final rows = _reading ? await repo.activeBooks() : await repo.activeVideos();
+    final rows = _reading
+        ? await repo.activeBooks()
+        : await repo.activeVideos();
     if (mounted) setState(() => _items = rows);
   }
 
@@ -40,22 +42,42 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         children: [
           Row(
             children: [
-              TextButton(onPressed: () { setState(() => _reading = true); _load(); }, child: const Text('READING')),
-              TextButton(onPressed: () { setState(() => _reading = false); _load(); }, child: const Text('WATCHING')),
+              TextButton(
+                onPressed: () {
+                  setState(() => _reading = true);
+                  _load();
+                },
+                child: const Text('READING'),
+              ),
+              TextButton(
+                onPressed: () {
+                  setState(() => _reading = false);
+                  _load();
+                },
+                child: const Text('WATCHING'),
+              ),
             ],
           ),
           Expanded(
             child: _items.isEmpty
-                ? const EmptyState(message: 'The archive is empty until Supabase has rows.')
+                ? const EmptyState(
+                    message: 'The archive is empty until Supabase has rows.',
+                  )
                 : ListView(
                     children: [
                       for (final item in _items)
                         ListTile(
                           title: Text(readString(item, 'title')),
-                          subtitle: Text(readString(item, _reading ? 'author' : 'creator')),
+                          subtitle: Text(
+                            readString(item, _reading ? 'author' : 'creator'),
+                          ),
                           onTap: () {
                             final id = readString(item, 'id');
-                            context.push(_reading ? '/library-book?id=$id' : '/library-video?id=$id');
+                            context.push(
+                              _reading
+                                  ? '/library-book?id=$id'
+                                  : '/library-video?id=$id',
+                            );
                           },
                         ),
                     ],
@@ -117,7 +139,8 @@ class _LibraryBookScreenState extends ConsumerState<LibraryBookScreen> {
           Text(readString(book, 'description')),
           const SizedBox(height: 8),
           const Text('KEY PROTOCOLS'),
-          for (final lesson in readStringList(book, 'key_lessons')) Text('• $lesson'),
+          for (final lesson in readStringList(book, 'key_lessons'))
+            Text('• $lesson'),
           TextButton(
             onPressed: () {
               final link = readString(book, 'buy_link');
@@ -192,19 +215,26 @@ class _LibraryVideoScreenState extends ConsumerState<LibraryVideoScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           if (youtube.isNotEmpty)
-            Image.network(youtubeThumb(youtube), errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            Image.network(
+              youtubeThumb(youtube),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           Text(readString(video, 'description')),
           const Text('Playback Notice — if embed fails, open YouTube.'),
           TextButton(
             onPressed: () {
-              if (youtube.isNotEmpty) launchUrl(Uri.parse(youtubeWatchUrl(youtube)));
+              if (youtube.isNotEmpty) {
+                launchUrl(Uri.parse(youtubeWatchUrl(youtube)));
+              }
             },
             child: const Text('WATCH ON YOUTUBE'),
           ),
           TextButton(
             onPressed: () {
               if (youtube.isEmpty) return;
-              SharePlus.instance.share(ShareParams(text: 'https://youtu.be/$youtube'));
+              SharePlus.instance.share(
+                ShareParams(text: 'https://youtu.be/$youtube'),
+              );
             },
             child: const Text('Share'),
           ),
@@ -248,10 +278,14 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                 for (final item in _items)
                   ListTile(
                     title: Text(readString(item, 'item_title')),
-                    subtitle: Text('${readString(item, 'item_type')} · ${readString(item, 'item_subtitle')}'),
+                    subtitle: Text(
+                      '${readString(item, 'item_type')} · ${readString(item, 'item_subtitle')}',
+                    ),
                     trailing: IconButton(
                       onPressed: () async {
-                        await ref.read(contentRepositoryProvider).removeFavorite(readString(item, 'id'));
+                        await ref
+                            .read(contentRepositoryProvider)
+                            .removeFavorite(readString(item, 'id'));
                         await _load();
                       },
                       icon: const Icon(Icons.delete_outline),

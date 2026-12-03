@@ -4,7 +4,11 @@ on:
   pull_request:
   push:
     branches:
-      - flutter-rebuild
+      - main
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   analyze-and-test:
@@ -16,5 +20,6 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test

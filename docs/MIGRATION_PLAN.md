@@ -1,14 +1,16 @@
 # MAXX Flutter migration plan
 
-Owner: Ziad Sabry. This document is the Phase 1 analysis of the Expo/TypeScript client and the FastAPI backend, plus the decisions for the Dart rebuild. On `flutter-rebuild` the repository root **is** the Flutter app. The TypeScript client, the Python API, and the old status notes stay on `main`.
+Owner: Ziad Sabry. This document is the Phase 1 analysis of the Expo/TypeScript client and the FastAPI backend, plus the decisions for the Dart rebuild at the repository root. The TypeScript app and Python API have since been removed (see below).
 
 ## Where the Flutter app lives
 
-`pubspec.yaml`, `lib/`, `android/`, `ios/`, and `test/` are at the repository root on this branch.
+The Flutter project is the **repository root** (`pubspec.yaml`, `lib/`, `android/`, `ios/`, `test/`). It was moved there from `flutter_app/` with `git mv`, so file history is preserved.
 
-- The Expo tree (`frontend/`), root `package.json`, `tsconfig.json`, and `backend/` were removed from `flutter-rebuild` so GitHub language stats read Dart. They are still on `main` and in git history.
-- `.gitattributes` marks `android/**`, `ios/**`, images, and fonts as vendored, and turns off Linguist detection for Markdown and YAML, so the language bar is the Dart in `lib/` and `test/`.
-- `android/` and `ios/` use application id / bundle id `com.ziad.maxxapp` and display name MAXX. They do **not** copy EAS signing, provisioning profiles, or upload keystores. Debug builds use Flutter's debug keystore only. The release build type still points at the debug signing config that the Flutter template ships. No keystore was created.
+The legacy code was deleted from `main` and lives only in git history. Every `frontend/…`, `backend/…`, and `tests/…` path in this document refers to commit [`21acb88d75bf3836dd0e6c44b38a98f39cfcc84f`](https://github.com/CultLeaderZiad/MAXX_App/tree/21acb88d75bf3836dd0e6c44b38a98f39cfcc84f), the last commit that contains it. To read an old file: `git show 21acb88:frontend/app/login.tsx`.
+
+Removed with it: the Expo app (`frontend/`), root `package.json` / `package-lock.json` / `tsconfig.json`, the FastAPI service (`backend/`) and its pytest suite (`tests/`), `dev_tst_server.py`, `scratch/`, `scratch.py`, `memory/`, `implementations/`, `test_reports/`, `design_guidelines.json`, a committed `.gitconfig` (another agent's git identity), and outdated status docs (`HANDOFF_STATUS.md`, `PROJECT_STATUS.md`, `DEEP_AUDIT.md`, `LATEST.md`, `LOL-Latest.md`, `GITHUB_ISSUE.md`, `BETA_TESTERS.md`).
+
+- `android/` and `ios/` use application id / bundle id `com.ziad.maxxapp`, the same identity as the old Expo app. They do **not** copy EAS signing, provisioning profiles, or upload keystores. Debug builds use Flutter's debug keystore only. Release signing is not configured.
 - iOS was not compiled here. This environment is Linux and has no Xcode.
 
 ## State management
@@ -119,26 +121,43 @@ Supabase tables the client touches: `profiles`, `plan_features`, `streaks`, `dai
 
 ## Environment variable names
 
-No values belong in git. Flutter reads `--dart-define` (names only):
+No values belong in git. Flutter reads `--dart-define` (names only). With no defines at all the app runs the **offline demo** (see "Data modes" below).
 
 | Flutter define | Expo / backend name |
 | --- | --- |
+| `USE_REMOTE` (default `false`) | — new: switches every repository to Supabase + backend |
 | `SUPABASE_URL` | `EXPO_PUBLIC_SUPABASE_URL` (client), `SUPABASE_URL` (server) |
 | `SUPABASE_ANON_KEY` | `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
-| `BACKEND_URL` | `EXPO_PUBLIC_BACKEND_URL` (code default host is `https://maxx-app.onrender.com` in `frontend/lib/api.ts`) |
+| `BACKEND_URL` (no default) | `EXPO_PUBLIC_BACKEND_URL` (the old Render and Railway hosts are dead; the hard-coded default was removed) |
 
 Server-only, never shipped in the app: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `GEMINI_API_KEY`, `PORT`. `dev_tst_server.py` also reads `ADMIN_EMAIL`. `HANDOFF_STATUS.md` mentions `MONGO_URL` and `JWT_SECRET`; current `server.py` does not.
 
 Run:
 
 ```bash
+flutter run                      # offline demo, no keys needed
 flutter run \
+  --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL=... \
   --dart-define=SUPABASE_ANON_KEY=... \
-  --dart-define=BACKEND_URL=...
+  --dart-define=BACKEND_URL=...   # live backend
 ```
 
-Without the Supabase defines the UI still opens and auth actions return a configuration error. That is what the widget tests use.
+`USE_REMOTE=true` without the Supabase defines keeps the remote repositories but auth actions return a configuration error.
+
+## Data modes
+
+Every screen talks to a repository interface, never to Supabase or HTTP directly:
+
+| Interface | Demo (default) | Remote (`USE_REMOTE=true`) |
+| --- | --- | --- |
+| `AuthRepository` (`lib/features/auth/data/`) | `DemoAuthRepository`: on-device accounts, salted SHA-256 passwords, session in prefs, OTP `123456` | `SupabaseAuthRepository`: Supabase Auth; session stored with `flutter_secure_storage` (`SecureSessionStorage`) |
+| `ContentRepository` (`lib/features/content/data/`) | `DemoContentRepository` over `LocalDatabase` | `SupabaseContentRepository`: the original Supabase queries |
+| `CoachRepository` (`lib/features/coach/data/`) | `DemoCoachRepository`: scripted, rule-based coach and bio audit | `RemoteCoachRepository`: `POST /api/conversation`, `POST /api/profile-audit` on `BACKEND_URL` |
+
+`LocalDatabase` (`lib/core/data/`) is a small JSON table store seeded from `demo_seed.dart` (programs, exercises, guides, wisdom cards, mentors, community posts, supplements, books, 9 member profiles, admin logs) and persisted to shared preferences after every write, so demo progress survives restarts. Seed dates are relative to the first launch.
+
+Demo account: `demo@maxx.app` / `MaxxDemo1!` (admin, Alpha plan). The sign-in screen shows it and has a one-tap fill button in demo mode.
 
 ## Secrets review
 
@@ -150,7 +169,7 @@ Flagged, not secret keys:
 - `tests/test_full_flow.py` and `tests/test_user_progress.py` hardcode a test password. Path only; the value is not repeated here.
 - `dev_tst_server.py` has a default for `ADMIN_EMAIL` (a personal address). Prefer the env var with no default.
 - `frontend/app/exercise.tsx` has public storage object URLs. Those are not credentials.
-- `frontend/app.json` on `main` has a public EAS project id. It is not on this branch.
+- `frontend/app.json` has a public EAS project id. Left untouched.
 
 ## Problems found
 
@@ -279,17 +298,15 @@ Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and t
 
 ## Not ported, and why
 
-These stay out because the Expo screen does not perform them, or this machine cannot build them:
-
-- EAS Update / OTA (`expo-updates`, `frontend/eas.json`, `frontend/app.json` on `main`). Those files are not on this branch, and they were not edited on `main`.
-- A live Apple Pay, Stripe, or PayPal charge. `payment.tsx` only writes the trial fields.
-- Device biometric enrollment. Settings shows "Configure in your device settings."
-- A server delete-account endpoint. The button signs the user out after the erasure alert.
-- `frontend/app/+html.tsx` (Expo web document).
-- The Python API itself. Client calls are ported. `server.py` was not changed.
-- An iOS binary. Linux has no Xcode. `ios/` is present with bundle id `com.ziad.maxxapp`.
-
-Profile, brotherhood, and the auth profile listener subscribe when Supabase is configured. The stack builder calls `POST /api/supplement-stack` and falls back to the catalog filter.
+- EAS Update / OTA (`expo-updates`, `frontend/eas.json`, `frontend/app.json` `updates`). Different delivery system. Those files were not edited.
+- Real Apple Pay, Stripe, and PayPal. The Expo payment screen does not call them.
+- Face ID enrollment. The settings switch is an alert.
+- Account deletion on the server. The button signs out.
+- Gemini supplement generation from the stack screen. The current screen filters `supplement_catalog`. The `/api/supplement-stack` route still exists for a later pass.
+- Realtime postgres channels. The Expo feed and profile subscribe; Dart refetches on action. Wiring channels needs a configured Supabase project to verify.
+- `frontend/app/+html.tsx` and Expo web.
+- Backend Python. This rebuild is the client. `server.py` bugs are listed above and were not changed.
+- iOS binary. No macOS/Xcode in this environment. The `ios/` project is generated and the bundle id is set.
 
 ## Parity checklist
 
@@ -419,7 +436,7 @@ Nothing in this list is built.
 2. **Trial checkout copy that still sounds like a store.** The fake radios are gone. Replace the remaining "7 days free, then a price" plan cards when a processor exists, so the price is not a promise.
 3. **Stack builder "GENOME ANALYZER" and "SCANNING BIOMARKERS".** Replace with a plain "build a stack from these goals". The delay and the medical wording do not match a catalog filter.
 4. **`convo_lab` plan key.** The lock said Alpha only, but `PlanGate` treats unknown keys as level 0, so the lock never appeared for a signed-in profile. The lock was removed. If convo lab should be Alpha, add `convo_lab` to the hierarchy instead of a special case.
-5. **FastAPI on Render.** The client still defaults to `https://maxx-app.onrender.com`. The service code is on `main`, not on this branch. Replace that split when the API should ship beside the Flutter app, or keep `main` as the API archive on purpose.
+5. **FastAPI on Render.** The client no longer has a default backend; set `BACKEND_URL` with `USE_REMOTE=true`. Re-checked 2026-12-03 09:58 (Cairo): `GET /api/status` timed out once (cold start, 20 s) and then returned `{"status":"online","supabase":"connected"}`. The Python source lives only in git history (`21acb88:backend/`).
 6. **Exercise WebView.** Replace with a player that tries the next fallback id. The current WebView is skipped in widget tests because there is no platform implementation.
 7. **Goals overwriting `profiles.goals` with a rank.** Replace with two columns, or stop writing the rank into `goals`.
 
@@ -500,9 +517,28 @@ No Android emulator and no Xcode on this machine. Each route opens in a 390×844
 
 ## Open questions for Ziad
 
-1. `GET https://maxx-app.onrender.com/api/status` returned 200 on 2026-12-03. Should that stay the default `BACKEND_URL`?
-2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? The goals screen still overwrites the latter.
+1. ~~Which live API?~~ Answered: both old hosts are dead. The app runs offline by default; a new backend can be plugged in via `BACKEND_URL` + `USE_REMOTE=true`.
+2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? Today the goals screen overwrites the latter.
 3. Which XP ladder is real, home (500/1500/5000) or profile (1000/3000/6000)?
-4. Should `convo_lab` be a real Alpha feature in `PlanGate`, or stay open to every signed-in profile?
-5. Should `main` stay the Expo and API archive?
-6. Is `com.ziad.maxxapp` still the store id, and who holds the release keystore? None is in this repo, and none was created.
+4. ~~User-supplied Gemini key in convo lab?~~ Removed: the key was kept in plain shared preferences and sent to the server. AI keys now live only on the backend.
+5. ~~When should the Expo tree be deleted?~~ Done in PR #6.
+6. Is `com.ziad.maxxapp` still the store id the Flutter app should ship with, and who holds the release keystore? None is in this repo, and none was created.
+
+### Legacy files with no Dart counterpart
+
+| Source (at `21acb88`) | Dart |
+| --- | --- |
+| `frontend/babel.config.js`, `frontend/metro.config.js`, `frontend/eslint.config.js` | drop — Expo / Metro / ESLint tooling; replaced by `analysis_options.yaml` |
+| `frontend/scripts/reset-project.js` | drop — Expo template script |
+| `frontend/seed_videos.js` | drop — one-off Supabase seeding script |
+| `tests/__init__.py` | drop — package marker for the removed pytest suite |
+
+## Removed features log
+
+| Removed | Why | PR |
+| --- | --- | --- |
+| Convo lab "AI engine settings" (user Gemini key + model picker) | The key was stored in plain shared preferences and posted to the backend; the backend it targeted is dead. AI keys belong on the server only. | PR 2 |
+| Hard-coded `BACKEND_URL` default `https://maxx-app.onrender.com` | Treated as dead per the brief (it answers after a ~20 s cold start); the app must not depend on it and now runs offline by default. | PR 2 |
+| Realtime listeners (profile updates, Brotherhood feed inserts) from PR #8 | They called Supabase realtime directly from the auth controller and the feed screen, outside the repository interfaces, and do nothing offline. The feed reloads on open and after posting. Can return as a `ContentRepository` stream. | PR #8 merge |
+| PR #8's `demo_catalog.dart` and in-memory "Explore Demo" profile | Superseded by the persisted demo data layer from PR #7. "Explore Demo" now signs in to the seeded demo account. | PR #8 merge |
+| Direct `BackendApi` calls in convo lab, stack builder and post moderation (PR #8) | Routed through `CoachRepository` (convo lab, moderation) or the content repository (stack builder), so demo mode never calls a dead host. The silent "post anyway if the moderator is offline" fallback became an explicit error. | PR #8 merge |

@@ -124,8 +124,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     await showMaxxAlert(
       context,
       title: 'Password Updated',
-      message:
-          'Your password has been successfully reset. Please sign in with your new password.',
+      message: 'Your password has been successfully reset. Please sign in with your new password.',
       action: 'Go to Login',
     );
     await ref.read(authControllerProvider.notifier).signOut();

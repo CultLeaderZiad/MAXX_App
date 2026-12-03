@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/network/json_read.dart';
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
@@ -80,7 +81,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (missionId != null && missionId.isNotEmpty) {
       await ref.read(contentRepositoryProvider).saveMissions(missionId, {
         'tasks': _tasks,
-        'completed_count': _tasks.where((item) => readBool(item, 'completed')).length,
+        'completed_count': _tasks
+            .where((item) => readBool(item, 'completed'))
+            .length,
       });
     }
   }
@@ -108,16 +111,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: TextStyle(fontFamily: 'Cinzel', fontSize: 22),
             ),
             Text(profile?.displayName ?? 'OPERATIVE'),
-            if (profile?.id == 'demo-user')
+            if (!ref.watch(remoteModeProvider))
               Text(
-                'Demo data · connect Supabase to save',
+                'Offline demo · progress is saved on this device',
                 style: TextStyle(color: colors.textMuted, fontSize: 12),
               ),
             const SizedBox(height: 12),
             Text(rank.name, style: TextStyle(color: colors.gold, fontSize: 20)),
             Text('PROGRESS TO ${rank.nextName}'),
             GoldProgress(value: rank.progress),
-            Text('${profile?.xp ?? 0} XP · streak ${profile?.streakDays ?? 0}d'),
+            Text(
+              '${profile?.xp ?? 0} XP · streak ${profile?.streakDays ?? 0}d',
+            ),
             const SizedBox(height: 12),
             Text(
               '7-DAY TRIAL REMAINING  ${clock.days}d ${clock.hoursLabel}:${clock.minutesLabel}:${clock.secondsLabel}',
@@ -125,8 +130,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (daysLeft > 0) ...[
               const SizedBox(height: 8),
               const Text('ALPHA ONBOARDING'),
-              _link(context, 'Complete Body Calculations', '/calculator?type=calorie', profile?.weightKg != null),
-              _link(context, 'Lock In Your Fitness Goals', '/goals', (profile?.goals.length ?? 0) > 0),
+              _link(
+                context,
+                'Complete Body Calculations',
+                '/calculator?type=calorie',
+                profile?.weightKg != null,
+              ),
+              _link(
+                context,
+                'Lock In Your Fitness Goals',
+                '/goals',
+                (profile?.goals.length ?? 0) > 0,
+              ),
               _link(context, 'Watch Alpha Library Video', '/library', false),
             ],
             TrialBanner(daysLeft: daysLeft, plan: profile?.plan ?? 'trial'),
@@ -162,7 +177,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-            Text(readString(_wisdom ?? const {}, 'author', fallback: 'THE ARCHITECT')),
+            Text(
+              readString(
+                _wisdom ?? const {},
+                'author',
+                fallback: 'THE ARCHITECT',
+              ),
+            ),
             if (_toast != null) XpToast(amount: _toast!),
           ],
         ),

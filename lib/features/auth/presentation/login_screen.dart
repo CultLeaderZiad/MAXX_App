@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/data/demo_seed.dart';
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
@@ -52,6 +54,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'Sign in to continue your journey',
             style: TextStyle(color: colors.textSecondary),
           ),
+          if (!ref.watch(remoteModeProvider)) ...[
+            const SizedBox(height: 16),
+            CaptainCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('OFFLINE DEMO'),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${DemoAccount.email} · ${DemoAccount.password}',
+                    style: TextStyle(color: colors.textSecondary),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _email.text = DemoAccount.email;
+                      _password.text = DemoAccount.password;
+                    }),
+                    child: const Text('USE DEMO ACCOUNT'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           MaxxField(
             label: 'EMAIL',

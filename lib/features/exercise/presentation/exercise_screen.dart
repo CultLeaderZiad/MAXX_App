@@ -61,11 +61,15 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
         _player = WebViewController()
           ..setJavaScriptMode(JavaScriptMode.unrestricted)
           ..loadRequest(Uri.parse(youtubeWatchUrl(videoId)));
-      } on Object {
+      } on Object catch (error) {
+        // No WebView platform (tests, unsupported targets): show the
+        // "Watch on YouTube" fallback instead of an inline player.
+        debugPrint('Inline player unavailable: $error');
         _player = null;
       }
     }
   }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -97,12 +101,15 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   Future<void> _finish() async {
     final userId = ref.read(authControllerProvider).userId;
     if (userId != null && widget.id.isNotEmpty) {
-      await ref.read(contentRepositoryProvider).logWorkout(
-        userId: userId,
-        exerciseId: widget.id,
-        xp: widget.xp,
-      );
-      final xp = (ref.read(authControllerProvider).profile?.xp ?? 0) + widget.xp;
+      await ref
+          .read(contentRepositoryProvider)
+          .logWorkout(
+            userId: userId,
+            exerciseId: widget.id,
+            xp: widget.xp,
+          );
+      final xp =
+          (ref.read(authControllerProvider).profile?.xp ?? 0) + widget.xp;
       await ref.read(authControllerProvider.notifier).updateProfile({'xp': xp});
     }
     if (mounted) setState(() => _showXp = true);
@@ -116,14 +123,21 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(widget.name, style: const TextStyle(fontFamily: 'Cinzel', fontSize: 24)),
+          Text(
+            widget.name,
+            style: const TextStyle(fontFamily: 'Cinzel', fontSize: 24),
+          ),
           if (widget.description.isNotEmpty) Text(widget.description),
           if (widget.coachNote.isNotEmpty)
             CaptainCard(child: Text(widget.coachNote)),
           if (widget.proTip.isNotEmpty) Text('PRO TIP  ${widget.proTip}'),
           Text('Hold ${widget.hold}s · Rest ${widget.rest}s'),
           if (widget.gifUrl.isNotEmpty)
-            Image.network(widget.gifUrl, height: 180, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            Image.network(
+              widget.gifUrl,
+              height: 180,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           if (_phase == 'video' && _player != null)
             SizedBox(height: 220, child: WebViewWidget(controller: _player!)),
           if (videoId != null)
@@ -140,7 +154,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             Text('SET $_set / ${widget.sets}'),
             if (_running) Text('RE-CALIBRATING $_left'),
             MaxxButton(
-              title: _set >= widget.sets ? 'TERMINATE PROTOCOL' : 'SET COMPLETE',
+              title: _set >= widget.sets
+                  ? 'TERMINATE PROTOCOL'
+                  : 'SET COMPLETE',
               onPressed: () {
                 if (_set >= widget.sets) {
                   _finish();
@@ -164,7 +180,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
             onPressed: () async {
               final id = videoId;
               if (id == null) return;
-              await SharePlus.instance.share(ShareParams(text: youtubeWatchUrl(id)));
+              await SharePlus.instance.share(
+                ShareParams(text: youtubeWatchUrl(id)),
+              );
             },
             child: const Text('Share Video'),
           ),
@@ -178,7 +196,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                 'item_id': widget.id,
                 'item_title': widget.name,
                 'item_subtitle': 'Exercise Video',
-                'item_image_url': videoId == null ? null : youtubeThumb(videoId),
+                'item_image_url': videoId == null
+                    ? null
+                    : youtubeThumb(videoId),
               });
             },
             child: const Text('Add to Favorites'),

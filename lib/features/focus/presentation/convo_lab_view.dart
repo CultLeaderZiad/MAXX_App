@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
-import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/coach/data/coach_repository.dart';
 import 'package:maxx/features/focus/domain/convo_script.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
 
@@ -82,33 +82,27 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
     required String? imageBase64,
     required bool entry,
   }) async {
+    if (entry && !ref.read(remoteModeProvider)) {
+      return convoEntryFallback(scenario.id);
+    }
     try {
-      final token = ref
-          .read(authRepositoryProvider)
-          .currentSession()
-          ?.accessToken;
-      final api = BackendApi(token: token);
-      final reply = await api.post('/api/conversation', {
-        'scenario': scenario.id,
-        'messages': [
-          for (final message in history)
-            {
-              'role': readString(message, 'role'),
-              'content': readString(message, 'content'),
-            },
-        ],
-        'user_message': userMessage,
-        'image_base64': imageBase64,
-        'model': _model,
-      });
-      return convoReplyText(
-        reply,
-        fallback: entry ? convoEntryFallback(scenario.id) : 'I see...',
-      );
-    } on Exception {
-      return entry
-          ? convoEntryFallback(scenario.id)
-          : convoSendFallback(scenario.id);
+      return await ref
+          .read(coachRepositoryProvider)
+          .reply(
+            scenario: scenario.id,
+            history: [
+              for (final message in history)
+                {
+                  'role': readString(message, 'role'),
+                  'content': readString(message, 'content'),
+                },
+            ],
+            message: userMessage,
+            imageBase64: imageBase64,
+            model: _model,
+          );
+    } on CoachException catch (error) {
+      return error.message;
     }
   }
 
@@ -172,7 +166,8 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
         widget.initialScenario != null &&
         gate.canAccess('convo_lab')) {
       for (final scenario in convoScenarios) {
-        if (scenario.id == widget.initialScenario && gate.canAccess(scenario.plan)) {
+        if (scenario.id == widget.initialScenario &&
+            gate.canAccess(scenario.plan)) {
           _enteredInitial = true;
           Future<void>.microtask(() => _enter(scenario));
         }
@@ -247,7 +242,10 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
             }),
             icon: const Icon(Icons.arrow_back),
           ),
-          title: Text(scenario.title, style: TextStyle(color: context.maxx.gold)),
+          title: Text(
+            scenario.title,
+            style: TextStyle(color: context.maxx.gold),
+          ),
           trailing: IconButton(
             onPressed: () => _showSettings(context),
             icon: const Icon(Icons.settings),
@@ -257,8 +255,7 @@ class _ConvoLabViewState extends ConsumerState<ConvoLabView> {
           child: ListView(
             padding: const EdgeInsets.all(12),
             children: [
-              if (_messages.isEmpty)
-                const Text('Loading AI response...'),
+              if (_messages.isEmpty) const Text('Loading AI response...'),
               for (final message in _messages)
                 Align(
                   alignment: readString(message, 'role') == 'user'

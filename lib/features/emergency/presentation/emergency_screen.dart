@@ -62,11 +62,20 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           if (_sos) ...[
-            const Text("DON'T GIVE UP", style: TextStyle(fontFamily: 'Cinzel', fontSize: 32)),
-            Text('HELP  $_countdown', style: TextStyle(color: colors.red, fontSize: 48)),
+            const Text(
+              "DON'T GIVE UP",
+              style: TextStyle(fontFamily: 'Cinzel', fontSize: 32),
+            ),
+            Text(
+              'HELP  $_countdown',
+              style: TextStyle(color: colors.red, fontSize: 48),
+            ),
             const Text('HOLD THE LINE'),
           ] else ...[
-            Text(_phases[_phase], style: TextStyle(color: colors.gold, fontSize: 36)),
+            Text(
+              _phases[_phase],
+              style: TextStyle(color: colors.gold, fontSize: 36),
+            ),
             Text('$_breath s'),
             const Text('Hold 4s · Exhale 4s · Repeat 3x'),
             const SizedBox(height: 16),
@@ -75,7 +84,8 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
               CheckboxListTile(
                 value: _tasks[i],
                 title: Text(_labels[i]),
-                onChanged: (value) => setState(() => _tasks[i] = value ?? false),
+                onChanged: (value) =>
+                    setState(() => _tasks[i] = value ?? false),
               ),
             MaxxButton(
               title: 'I Survived (Close)',

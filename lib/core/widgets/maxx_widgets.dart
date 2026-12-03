@@ -291,7 +291,11 @@ class LoadingSpinner extends StatelessWidget {
 }
 
 class CaptainCard extends StatelessWidget {
-  const CaptainCard({required this.child, this.title = 'Your gym bro says:', super.key});
+  const CaptainCard({
+    required this.child,
+    this.title = 'Your gym bro says:',
+    super.key,
+  });
 
   final Widget child;
   final String title;
@@ -418,7 +422,11 @@ class BadgeChip extends StatelessWidget {
 }
 
 class ThemeToggleButton extends StatelessWidget {
-  const ThemeToggleButton({required this.dark, required this.onPressed, super.key});
+  const ThemeToggleButton({
+    required this.dark,
+    required this.onPressed,
+    super.key,
+  });
 
   final bool dark;
   final VoidCallback onPressed;
@@ -449,7 +457,10 @@ Future<void> showMaxxAlert(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(action)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(action),
+        ),
       ],
     ),
   );

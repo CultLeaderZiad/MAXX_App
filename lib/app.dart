@@ -12,7 +12,9 @@ class MaxxApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final choice = ref.watch(themeControllerProvider);
     final router = ref.watch(appRouterProvider);
-    final colors = choice == ThemeChoice.light ? MaxxColors.light : MaxxColors.dark;
+    final colors = choice == ThemeChoice.light
+        ? MaxxColors.light
+        : MaxxColors.dark;
     ref.listen<String?>(premiumPromptProvider, (previous, next) {
       if (next == null || next.isEmpty) return;
       final host = router.routerDelegate.navigatorKey.currentContext;

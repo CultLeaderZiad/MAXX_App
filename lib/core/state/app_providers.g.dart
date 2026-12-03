@@ -92,6 +92,97 @@ final class SupabaseClientProvider
 
 String _$supabaseClientHash() => r'e034314418ad8d758342b69de8cf5438dfb7b7e1';
 
+/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+
+@ProviderFor(remoteMode)
+final remoteModeProvider = RemoteModeProvider._();
+
+/// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+
+final class RemoteModeProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// `true` when the app was built with `--dart-define=USE_REMOTE=true`.
+  RemoteModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'remoteModeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$remoteModeHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return remoteMode(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$remoteModeHash() => r'f30520c18e269b782630b21cfe91e6ad3b619fda';
+
+/// On-device database behind every demo repository.
+
+@ProviderFor(localDatabase)
+final localDatabaseProvider = LocalDatabaseProvider._();
+
+/// On-device database behind every demo repository.
+
+final class LocalDatabaseProvider
+    extends $FunctionalProvider<LocalDatabase, LocalDatabase, LocalDatabase>
+    with $Provider<LocalDatabase> {
+  /// On-device database behind every demo repository.
+  LocalDatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'localDatabaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$localDatabaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<LocalDatabase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LocalDatabase create(Ref ref) {
+    return localDatabase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LocalDatabase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LocalDatabase>(value),
+    );
+  }
+}
+
+String _$localDatabaseHash() => r'70fba620a6046ff6c48a21844fd2a7d6f74678d6';
+
 @ProviderFor(ThemeController)
 final themeControllerProvider = ThemeControllerProvider._();
 
@@ -176,7 +267,7 @@ final class PremiumPromptProvider
   }
 }
 
-String _$premiumPromptHash() => r'6314af0808d753a82aed7f897beb99ed926243cf';
+String _$premiumPromptHash() => r'40b1376f8cba61e46352cce7970fbd785acdafb1';
 
 abstract class _$PremiumPrompt extends $Notifier<String?> {
   String? build();
