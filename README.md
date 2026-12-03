@@ -1,39 +1,117 @@
 # MAXX
 
-MAXX is a men's self-improvement app built with Flutter and Dart: training (jaw, posture, body), nutrition and supplements, focus and conversation practice, a community feed, and an admin console.
+[![Flutter CI](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/CultLeaderZiad/MAXX_App/actions/workflows/flutter.yml)
 
-The previous Expo / React Native client and the Python API were retired. They remain in git history at commit `21acb88d75bf3836dd0e6c44b38a98f39cfcc84f`.
+A men's self-improvement app built with Flutter: training programs for jaw, posture and body, body calculators, supplements, a focus area with wisdom and conversation practice, a brotherhood feed, and an admin console.
+
+It runs fully offline out of the box on a seeded demo database, so anyone can clone it, press F5 and use every screen without keys or a server.
+
+<table>
+  <tr><td align="center"><img src="docs/screenshots/01_splash.png" width="180" alt="Splash"><br><sub>Splash</sub></td><td align="center"><img src="docs/screenshots/02_welcome.png" width="180" alt="Welcome"><br><sub>Welcome</sub></td><td align="center"><img src="docs/screenshots/03_login.png" width="180" alt="Sign in (demo)"><br><sub>Sign in (demo)</sub></td><td align="center"><img src="docs/screenshots/08_goals.png" width="180" alt="Onboarding"><br><sub>Onboarding</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/13_home.png" width="180" alt="Mission control"><br><sub>Mission control</sub></td><td align="center"><img src="docs/screenshots/14_train.png" width="180" alt="Train"><br><sub>Train</sub></td><td align="center"><img src="docs/screenshots/17_focus.png" width="180" alt="Focus"><br><sub>Focus</sub></td><td align="center"><img src="docs/screenshots/21_social.png" width="180" alt="Social"><br><sub>Social</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/22_profile.png" width="180" alt="Profile"><br><sub>Profile</sub></td><td align="center"><img src="docs/screenshots/16_calculator.png" width="180" alt="Calculators"><br><sub>Calculators</sub></td><td align="center"><img src="docs/screenshots/24_supplements.png" width="180" alt="Supplements"><br><sub>Supplements</sub></td><td align="center"><img src="docs/screenshots/19_library_book.png" width="180" alt="Library"><br><sub>Library</sub></td></tr>
+  <tr><td align="center"><img src="docs/screenshots/40_home_dark.png" width="180" alt="Home · dark"><br><sub>Home · dark</sub></td><td align="center"><img src="docs/screenshots/41_train_dark.png" width="180" alt="Train · dark"><br><sub>Train · dark</sub></td><td align="center"><img src="docs/screenshots/42_focus_dark.png" width="180" alt="Focus · dark"><br><sub>Focus · dark</sub></td><td align="center"><img src="docs/screenshots/44_profile_dark.png" width="180" alt="Profile · dark"><br><sub>Profile · dark</sub></td></tr>
+</table>
+
+All 39 screenshots, in light and dark, are in [`docs/screenshots/`](docs/screenshots/). They are rendered from the real app with its bundled Cinzel and Inter fonts (`tool/screenshots/capture.sh`).
+
+## Features
+
+- **Onboarding**: 5-step sign-up with validation, email code, goals, weak spots and body stats.
+- **Mission control**: daily missions with XP, streaks, a rank ladder and a trial countdown.
+- **Train**: jaw, body and posture programs with set and rest timers, form videos, and six body calculators (calories, hydration, sleep, FFMI, BMI and body fat, macros).
+- **Focus**: daily wisdom, confidence modules, 28 conversation scenarios with a coach, and a book and video library.
+- **Social**: profile audit, dating lessons, and a brotherhood feed with respect votes.
+- **Supplements**: catalog with plan gating and a stack builder.
+- **Favorites**: save books, videos and exercises to a wishlist.
+- **Account**: profile with avatar, edit profile, change password, light and dark theme, support form, and an admin console for users, content and logs.
+- **Offline demo mode** (default): every feature works on a local database stored on the device. **Remote mode** switches the same screens to Supabase and the MAXX API.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  UI["Screens and widgets<br/>lib/features/*/presentation"] --> State["Riverpod controllers and providers"]
+  Router["go_router<br/>auth and onboarding redirects"] --> UI
+  State --> Repos{"Repository interfaces<br/>auth · content · coach"}
+  Repos -->|default| Demo["Demo repositories"]
+  Repos -->|USE_REMOTE=true| Remote["Remote repositories"]
+  Demo --> DB["LocalDatabase<br/>seeded JSON tables"]
+  DB --> KV["shared_preferences"]
+  Remote --> Supabase["Supabase<br/>auth + Postgres"]
+  Remote --> Api["MAXX API (FastAPI)<br/>AI coach, profile audit"]
+  Supabase --> Secure["Session in flutter_secure_storage"]
+```
+
+Screens never call a backend directly. They read controllers, and controllers talk to a repository interface. `remoteModeProvider` picks the demo or the remote implementation once at start-up, so both modes run the same UI code. Errors are typed (`AuthFailure`, `CoachException`, `BackendException`) and shown to the user; nothing is swallowed silently.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | Flutter 3.50 (stable), Dart 3.14, Material 3 |
+| State | Riverpod 3 with code generation |
+| Navigation | go_router 18 |
+| Backend (optional) | Supabase (`supabase_flutter`), MAXX API over `http` |
+| Storage | `shared_preferences` (demo data), `flutter_secure_storage` (session) |
+| Media | `webview_flutter` (form videos), `image_picker`, `url_launcher`, `share_plus` |
+| Quality | `very_good_analysis` (strict), unit, widget and integration tests, GitHub Actions |
+| Platforms | Android (`com.ziad.maxxapp`, min SDK 24). iOS project included (deployment target 15.0), not yet built on a Mac |
 
 ## Run in VS Code
 
-1. Install Flutter (stable) and VS Code; open this folder.
+1. Install [Flutter](https://docs.flutter.dev/get-started/install) (stable) and VS Code, then open this folder.
 2. Accept the recommended extensions (Dart, Flutter).
 3. Start an Android emulator or iOS simulator and press **F5**.
 
-The default launch config **MAXX (demo, debug)** runs the offline demo; no keys or backend needed. **MAXX (demo, profile)** is for performance checks. **MAXX (remote, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored).
+**MAXX (demo, debug)** is the default launch config: offline, no keys. **MAXX (demo, profile)** is for performance checks. **MAXX (remote, debug)** reads `config/remote.json` (copy `config/remote.example.json`; the real file is git-ignored).
 
-App id / bundle id: `com.ziad.maxxapp`. Android: AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5, Java 17. iOS: deployment target 15.0 (`ios/Podfile`). Launcher icons and the native splash are generated from `assets/branding/` (`flutter_launcher_icons.yaml`, `flutter_native_splash.yaml`).
+Demo account: `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen fills it in for you). Email codes in demo mode are `123456`. Demo progress is saved on the device.
 
-## Run
+### From the command line
 
 ```bash
 flutter pub get
-flutter run          # offline demo on seeded data, no keys needed
-```
+flutter run                     # offline demo
 
-Sign in with the demo account `demo@maxx.app` / `MaxxDemo1!` (the sign-in screen can fill it for you). Verification codes in demo mode are `123456`. Demo progress is saved on the device.
-
-To use a live backend instead:
-
-```bash
 flutter run --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL=... \
   --dart-define=SUPABASE_ANON_KEY=... \
-  --dart-define=BACKEND_URL=...
+  --dart-define=BACKEND_URL=...  # live backend
 ```
 
-Checks: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`.
+## Quality checks
 
-See `docs/MIGRATION_PLAN.md` for behavior, the TSX → Dart file map, and known gaps. Do not commit key values.
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+flutter test -d flutter-tester integration_test
+```
+
+CI runs all four on every pull request and also builds a debug APK, uploaded as a build artifact.
+
+Integration tests drive the real app through demo sign-in, sign-up and onboarding, training, focus, social, and profile and settings.
+
+## Project layout
+
+```
+lib/
+  app.dart, main.dart      app shell and start-up
+  core/                    config, router, theme, data (local DB + demo seed), storage, network, widgets
+  features/<feature>/      data (repositories), domain (models, rules), presentation (screens)
+integration_test/          end-to-end flows on the demo database
+test/                      unit and widget tests
+tool/screenshots/          screenshot capture with real fonts
+docs/                      migration plan, analysis, screenshots
+```
+
+## Docs
+
+[`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md) covers the move from the old Expo / React Native client: the screen-by-screen parity checklist, what exists and its status, features to add ranked by value and effort, what to replace, and what was removed and why.
+
+The old Expo client and Python API are in git history at `21acb88d75bf3836dd0e6c44b38a98f39cfcc84f`.
+
+Never commit keys: `config/remote.json` and `.env` files are git-ignored.
 
 Developed by Ziad Sabry.

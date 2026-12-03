@@ -111,7 +111,7 @@ Map<String, List<JsonMap>> demoSeed({DateTime? now}) {
     'supplement_catalog': _supplements,
     'supplement_stacks': <JsonMap>[],
     'library_books': _books,
-    'library_videos': <JsonMap>[],
+    'library_videos': _videos,
     'library_creators': <JsonMap>[],
     'favorites': <JsonMap>[],
     'calculator_results': <JsonMap>[],
@@ -272,6 +272,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-pushup',
     'program_id': 'prog-body-1',
     'name': 'Push-up',
+    'youtube_id': 'IODxDxX7oi4',
     'sets': 3,
     'rest_seconds': 60,
     'xp_reward': 25,
@@ -312,6 +313,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-chin-tuck',
     'program_id': 'prog-posture-1',
     'name': 'Chin Tuck',
+    'youtube_id': 'gIBoxQ6AlS0',
     'sets': 3,
     'rest_seconds': 30,
     'xp_reward': 15,
@@ -332,6 +334,7 @@ const _exercises = <JsonMap>[
     'id': 'ex-mewing',
     'program_id': 'prog-jaw-1',
     'name': 'Mewing Hold',
+    'youtube_id': '3Z_Fp9lGrGY',
     'sets': 5,
     'rest_seconds': 30,
     'xp_reward': 20,
@@ -748,6 +751,38 @@ const _books = <JsonMap>[
     'buy_link': '',
     'cover_url': '',
     'sort_order': 5,
+    'is_active': true,
+  },
+];
+
+/// YouTube IDs verified with YouTube oEmbed on 2026-12-03.
+const _videos = <JsonMap>[
+  {
+    'id': 'video-1',
+    'title': 'Mewing, the quiet version',
+    'creator': 'Dr. Mike Mew',
+    'description': "Dr. Mike Mew's beginner guide to correct tongue posture.",
+    'youtube_id': '3Z_Fp9lGrGY',
+    'sort_order': 1,
+    'is_active': true,
+  },
+  {
+    'id': 'video-2',
+    'title': 'The perfect push-up',
+    'creator': 'Calisthenicmovement',
+    'description': 'Hand position, body line and tempo for clean push-ups.',
+    'youtube_id': 'IODxDxX7oi4',
+    'sort_order': 2,
+    'is_active': true,
+  },
+  {
+    'id': 'video-3',
+    'title': 'Chin tucks for forward head posture',
+    'creator': 'PostureFlow',
+    'description':
+        'How to do chin tucks correctly to fix forward head position.',
+    'youtube_id': 'gIBoxQ6AlS0',
+    'sort_order': 3,
     'is_active': true,
   },
 ];

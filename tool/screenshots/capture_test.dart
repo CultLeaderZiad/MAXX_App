@@ -1,0 +1,164 @@
+// Captures portfolio screenshots of every screen with the real bundled fonts.
+//
+// Run with `tool/screenshots/capture.sh`; it is not part of `flutter test`.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maxx/app.dart';
+import 'package:maxx/core/data/demo_seed.dart';
+import 'package:maxx/core/router/app_router.dart';
+import 'package:maxx/core/state/app_providers.dart';
+import 'package:maxx/features/auth/presentation/auth_controller.dart';
+
+const _size = Size(390, 844);
+const _pixelRatio = 2.0;
+
+/// Shot name, route, and optional `extra` for routes that take one.
+typedef _Shot = (String name, String route, Object? extra);
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('capture every screen', (tester) async {
+    tester.view
+      ..physicalSize = _size * _pixelRatio
+      ..devicePixelRatio = _pixelRatio;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const ProviderScope(child: MaxxApp()));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaxxApp)),
+    );
+    final router = container.read(appRouterProvider);
+    final auth = container.read(authControllerProvider.notifier);
+    final theme = container.read(themeControllerProvider.notifier);
+    final supplement = demoSeed()['supplement_catalog']!.first;
+
+    Future<void> shoot(_Shot shot) async {
+      router.go(shot.$2, extra: shot.$3);
+      await _settle(tester);
+      // Let real image decoding finish so assets appear in the shot.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await _settle(tester);
+      await expectLater(
+        find.byType(MaxxApp),
+        matchesGoldenFile('../../docs/screenshots/${shot.$1}.png'),
+      );
+    }
+
+    await theme.toggle(); // Dark is the default; shoot light first.
+    for (final shot in const <_Shot>[
+      ('02_welcome', '/', null),
+      ('03_login', '/login', null),
+      ('04_register', '/register', null),
+      ('05_otp', '/otp?email=demo@maxx.app&mode=signup', null),
+      ('06_forgot_password', '/forgot-password', null),
+      ('07_reset_password', '/reset-password', null),
+    ]) {
+      await shoot(shot);
+    }
+
+    // Onboarding screens only show for a new account, so register one.
+    await auth.signUp(
+      email: 'recruit@maxx.app',
+      password: 'Recruit123!',
+      fullName: 'New Recruit',
+      phone: '',
+      dob: '2000-01-01',
+    );
+    await auth.verifyOtp(
+      email: 'recruit@maxx.app',
+      token: DemoAccount.otp,
+      mode: 'signup',
+    );
+    for (final shot in const <_Shot>[
+      ('08_goals', '/goals', null),
+      ('09_weak_spots', '/weakspots?goals=Intermediate', null),
+      ('10_stats', '/stats', null),
+    ]) {
+      await shoot(shot);
+    }
+    await auth.signOut();
+    await auth.signIn(DemoAccount.email, DemoAccount.password);
+
+    for (final shot in <_Shot>[
+      ('11_plans', '/plans', null),
+      ('12_payment', r'/payment?plan=alpha&price=$19.99', null),
+      ('13_home', '/home', null),
+      ('14_train', '/train', null),
+      (
+        '15_exercise',
+        '/exercise?id=ex-wall-angel&name=Wall%20Angel&sets=3&rest=30&xp=15',
+        null,
+      ),
+      ('16_calculator', '/calculator?type=calorie', null),
+      ('17_focus', '/focus', null),
+      ('18_library', '/library', null),
+      ('19_library_book', '/library-book?id=book-1', null),
+      ('20_library_video', '/library-video?id=video-1', null),
+      ('21_social', '/social', null),
+      ('22_profile', '/profile', null),
+      ('23_favorites', '/favorites', null),
+      ('24_supplements', '/supplements', null),
+      ('25_supplement_detail', '/supplement-detail', supplement),
+      ('26_stack_builder', '/stack-builder', null),
+      ('27_emergency', '/emergency', null),
+      ('28_retention', '/retention', null),
+      ('29_settings', '/settings', null),
+      ('30_edit_profile', '/settings/edit-profile', null),
+      ('31_change_password', '/settings/change-password', null),
+      ('32_support', '/support', null),
+      ('33_admin', '/admin', null),
+    ]) {
+      await shoot(shot);
+    }
+
+    await theme.toggle();
+    for (final shot in const <_Shot>[
+      ('40_home_dark', '/home', null),
+      ('41_train_dark', '/train', null),
+      ('42_focus_dark', '/focus', null),
+      ('43_social_dark', '/social', null),
+      ('44_profile_dark', '/profile', null),
+      ('45_welcome_dark', '/', null),
+    ]) {
+      if (shot.$2 == '/') await auth.signOut();
+      await shoot(shot);
+    }
+  });
+}
+
+/// Pumps fixed frames: the welcome screen animates forever.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Replaces the test font (Ahem boxes) with the app's real fonts.
+Future<void> _loadFonts() async {
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '';
+  final sdkFonts = '$flutterRoot/bin/cache/artifacts/material_fonts';
+  final families = <String, List<String>>{
+    'Cinzel': ['assets/fonts/Cinzel.ttf'],
+    'Inter': ['assets/fonts/Inter.ttf'],
+    'Roboto': [
+      '$sdkFonts/Roboto-Regular.ttf',
+      '$sdkFonts/Roboto-Medium.ttf',
+      '$sdkFonts/Roboto-Bold.ttf',
+    ],
+    'MaterialIcons': ['$sdkFonts/MaterialIcons-Regular.otf'],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final path in entry.value) {
+      final bytes = File(path).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
+  }
+}
