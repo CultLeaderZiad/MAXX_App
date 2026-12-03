@@ -1,4 +1,4 @@
-package com.ziad.maxxapp.maxx
+package com.ziad.maxxapp
 
 import io.flutter.embedding.android.FlutterActivity
 
