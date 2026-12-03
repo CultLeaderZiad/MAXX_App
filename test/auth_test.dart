@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maxx/core/config/demo_policy.dart';
+import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/state/app_providers.dart';
@@ -323,6 +325,116 @@ void main() {
       expect(
         (await none.signInWithGoogle())?.code,
         AuthErrorCode.googleUnavailable,
+      );
+    });
+  });
+
+  group('demo policy (demo mode only)', () {
+    test('123456 is accepted for sign-up and sign-in in demo mode', () async {
+      expect(
+        await auth.signUp(
+          email: 'ziad@gmail.com',
+          password: '123456',
+          fullName: 'Ziad',
+          phone: '',
+          dob: '2000-01-01',
+        ),
+        isNull,
+      );
+      expect(
+        await auth.verifyOtp(
+          email: 'ziad@gmail.com',
+          token: DemoAccount.otp,
+          mode: 'signup',
+        ),
+        isNull,
+      );
+      final profile = await auth.fetchProfile(auth.currentUser()!.id);
+      expect(profile?.isAdmin, isTrue);
+      expect(profile?.plan, isNull);
+      await auth.signOut();
+      expect(
+        await auth.signIn(email: 'ziad@gmail.com', password: '123456'),
+        isNull,
+      );
+    });
+
+    test('the demo still needs 6 characters', () async {
+      final failure = await auth.signUp(
+        email: 'short@gmail.com',
+        password: '12345',
+        fullName: 'Short',
+        phone: '',
+        dob: '',
+      );
+      expect(failure?.code, AuthErrorCode.weakPassword);
+    });
+
+    test('admin on sign-up can be switched off in the policy', () async {
+      final strict = DemoAuthRepository(
+        db,
+        store,
+        policy: const DemoPolicy(adminOnSignUp: false),
+      );
+      await strict.signUp(
+        email: 'user@gmail.com',
+        password: '123456',
+        fullName: 'Plain User',
+        phone: '',
+        dob: '',
+      );
+      await strict.verifyOtp(
+        email: 'user@gmail.com',
+        token: DemoAccount.otp,
+        mode: 'signup',
+      );
+      final profile = await strict.fetchProfile(strict.currentUser()!.id);
+      expect(profile?.isAdmin, isFalse);
+    });
+
+    test('the Google demo account is an admin too', () async {
+      await auth.signInWithGoogle();
+      final profile = await auth.fetchProfile(auth.currentUser()!.id);
+      expect(profile?.isAdmin, isTrue);
+    });
+
+    test('remote mode keeps strict rules and never relaxes them', () async {
+      final container = ProviderContainer(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(store),
+          backendKindProvider.overrideWithValue(BackendKind.supabase),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(activeDemoPolicyProvider), isNull);
+      final failure = await container
+          .read(authControllerProvider.notifier)
+          .signUp(
+            email: 'ziad@gmail.com',
+            password: '123456',
+            fullName: 'Ziad',
+            phone: '',
+            dob: '2000-01-01',
+          );
+      expect(failure?.code, AuthErrorCode.weakPassword);
+      expect(
+        AuthValidation.newPassword('123456')?.code,
+        AuthErrorCode.weakPassword,
+      );
+    });
+
+    test('demo mode validates with the demo policy', () {
+      final container = ProviderContainer(
+        overrides: [keyValueStoreProvider.overrideWithValue(store)],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(activeDemoPolicyProvider), isNotNull);
+      expect(
+        AuthValidation.newPassword(
+          '123456',
+          demo: container.read(activeDemoPolicyProvider),
+        ),
+        isNull,
       );
     });
   });

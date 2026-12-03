@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:maxx/core/config/demo_policy.dart';
+import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
 
@@ -132,7 +134,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           MaxxField(
             label: 'NEW PASSWORD',
             controller: _password,
-            hint: '8+ chars, a letter and a number',
+            hint: ref.watch(remoteModeProvider)
+                ? '8+ chars, a letter and a number'
+                : 'Demo: ${DemoPolicy.standard.minPasswordLength}+ characters',
             obscure: _obscure,
             onToggleObscure: () => setState(() => _obscure = !_obscure),
           ),

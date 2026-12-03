@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:maxx/core/config/demo_policy.dart';
+import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 import 'harness.dart';
@@ -13,7 +15,15 @@ void main() {
       'features, dev-menu expiry, SIGMA demo checkout, full use, sign out', (
     tester,
   ) async {
-    await launchApp(tester);
+    // Admin-on-sign-up is a demo policy; switch it off to test plan gating.
+    await launchApp(
+      tester,
+      overrides: [
+        demoPolicyProvider.overrideWithValue(
+          const DemoPolicy(adminOnSignUp: false),
+        ),
+      ],
+    );
 
     // Account through Google (demo), then onboarding.
     await tapText(tester, 'I ALREADY HAVE AN ACCOUNT');

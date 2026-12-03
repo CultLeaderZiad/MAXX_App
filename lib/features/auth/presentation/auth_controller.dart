@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:maxx/core/config/demo_policy.dart';
 import 'package:maxx/core/config/env.dart';
 import 'package:maxx/core/errors/backend_not_connected.dart';
 import 'package:maxx/core/network/json_read.dart';
@@ -25,6 +26,17 @@ GoogleAuth googleAuth(Ref ref) => switch (ref.watch(backendKindProvider)) {
   _ => const UnconfiguredGoogleAuth(),
 };
 
+/// Demo-only rules (relaxed password, admin on sign-up). Not used by remote
+/// backends.
+@Riverpod(keepAlive: true)
+DemoPolicy demoPolicy(Ref ref) => DemoPolicy.standard;
+
+/// The policy to validate with: the demo's in demo mode, `null` (strict
+/// rules) for any remote backend.
+@riverpod
+DemoPolicy? activeDemoPolicy(Ref ref) =>
+    ref.watch(remoteModeProvider) ? null : ref.watch(demoPolicyProvider);
+
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
   return switch (ref.watch(backendKindProvider)) {
@@ -32,6 +44,7 @@ AuthRepository authRepository(Ref ref) {
       ref.watch(localDatabaseProvider),
       ref.watch(keyValueStoreProvider),
       google: ref.watch(googleAuthProvider),
+      policy: ref.watch(demoPolicyProvider),
     ),
     BackendKind.supabase => SupabaseAuthRepository(
       ref.watch(supabaseClientProvider),
@@ -115,6 +128,7 @@ class AuthController extends _$AuthController {
       email: email,
       password: password,
       fullName: fullName,
+      demo: ref.read(activeDemoPolicyProvider),
     );
     if (invalid != null) return Future.value(invalid);
     return _guard(
@@ -161,9 +175,10 @@ class AuthController extends _$AuthController {
     String? confirm,
     String? currentPassword,
   }) {
+    final demo = ref.read(activeDemoPolicyProvider);
     final invalid = confirm == null
-        ? AuthValidation.newPassword(password)
-        : AuthValidation.passwordChange(password, confirm);
+        ? AuthValidation.newPassword(password, demo: demo)
+        : AuthValidation.passwordChange(password, confirm, demo: demo);
     if (invalid != null) return Future.value(invalid);
     if (currentPassword != null && currentPassword.isEmpty) {
       return Future.value(const AuthFailure(AuthErrorCode.missingFields));

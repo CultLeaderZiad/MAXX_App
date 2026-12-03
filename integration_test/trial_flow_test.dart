@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maxx/app.dart';
+import 'package:maxx/core/config/demo_policy.dart';
 import 'package:maxx/core/time/clock.dart';
+import 'package:maxx/features/auth/presentation/auth_controller.dart';
 import 'package:maxx/features/plans/presentation/entitlement.dart';
 
 import 'harness.dart';
@@ -17,7 +19,12 @@ void main() {
       final clock = FakeClock(DateTime.utc(2026, 12, 3, 9));
       await launchApp(
         tester,
-        overrides: [clockProvider.overrideWithValue(clock)],
+        overrides: [
+          clockProvider.overrideWithValue(clock),
+          demoPolicyProvider.overrideWithValue(
+            const DemoPolicy(adminOnSignUp: false),
+          ),
+        ],
       );
 
       // Sign up and onboard.

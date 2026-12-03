@@ -1,3 +1,4 @@
+import 'package:maxx/core/config/demo_policy.dart';
 import 'package:maxx/features/auth/domain/auth_user.dart';
 
 /// Input rules shared by every auth screen and checked again in
@@ -24,7 +25,19 @@ abstract final class AuthValidation {
   }
 
   /// New passwords: 8+ characters with at least one letter and one digit.
-  static AuthFailure? newPassword(String password) {
+  /// With a [demo] policy only its (shorter) minimum length applies.
+  static AuthFailure? newPassword(String password, {DemoPolicy? demo}) {
+    if (demo != null) {
+      if (password.length < demo.minPasswordLength) {
+        return AuthFailure(
+          AuthErrorCode.weakPassword,
+          message:
+              'Password must be at least ${demo.minPasswordLength} '
+              'characters.',
+        );
+      }
+      return null;
+    }
     if (password.length < minPasswordLength ||
         !_letter.hasMatch(password) ||
         !_digit.hasMatch(password)) {
@@ -51,10 +64,11 @@ abstract final class AuthValidation {
     required String email,
     required String password,
     required String fullName,
+    DemoPolicy? demo,
   }) {
     return name(fullName) ??
         AuthValidation.email(email) ??
-        newPassword(password);
+        newPassword(password, demo: demo);
   }
 
   static AuthFailure? otp(String code) {
@@ -65,13 +79,17 @@ abstract final class AuthValidation {
     return null;
   }
 
-  static AuthFailure? passwordChange(String next, String confirm) {
+  static AuthFailure? passwordChange(
+    String next,
+    String confirm, {
+    DemoPolicy? demo,
+  }) {
     if (next.isEmpty || confirm.isEmpty) {
       return const AuthFailure(AuthErrorCode.missingFields);
     }
     if (next != confirm) {
       return const AuthFailure(AuthErrorCode.passwordMismatch);
     }
-    return newPassword(next);
+    return newPassword(next, demo: demo);
   }
 }

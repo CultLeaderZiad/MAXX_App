@@ -64,6 +64,22 @@ Screens never call a backend directly. They read controllers, and controllers ta
 | Quality | `very_good_analysis` (strict), unit, widget and integration tests, GitHub Actions |
 | Platforms | Android (`com.ziad.maxxapp`, min SDK 24). iOS project included (deployment target 15.0), not yet built on a Mac |
 
+## Install on your phone (Android, offline demo)
+
+The demo build runs entirely on the phone: seeded data, local accounts, no server and no keys. It is a design/demo build, not a store release.
+
+1. Get the APK: build it (`flutter build apk --release`, output `build/app/outputs/flutter-apk/app-release.apk`) or download the `app-debug` artifact from the latest green run in the repo's Actions tab. Copy it to the phone (USB, Drive, AirDrop-style share).
+2. On the phone, allow installs from unknown sources for the app you open the file with (Settings → Apps → Special access → Install unknown apps, or accept the prompt).
+3. Open the APK and install. The app id is `com.ziad.maxxapp`.
+4. Turn on airplane mode if you like: it keeps working. Only YouTube thumbnails and external links need a connection.
+
+Sign in as an admin with every screen unlocked (demo only):
+
+- **Create your own:** Sign up with any email (for example `ziad@gmail.com`), password `123456`, verification code `123456`. In demo mode the new account is an admin, all plans are unlocked, the admin console is visible and there is no trial gating.
+- **Or use the seeded account:** `demo@maxx.app` / `MaxxDemo1!`.
+
+These relaxed rules come from one flag, `DemoPolicy` (`lib/core/config/demo_policy.dart`), and apply to the demo backend only. A remote (Supabase) build keeps strict password rules and never auto-grants admin. The release APK is signed with the debug key, so it is for sideloading only and cannot be uploaded to Play as is. Data lives on the phone; uninstalling the app erases it.
+
 ## Run in VS Code
 
 Zero setup: no keys, no Firebase files, no code generation. The app runs offline on demo data.
@@ -79,11 +95,11 @@ Zero setup: no keys, no Firebase files, no code generation. The app runs offline
 | Flow | How |
 | --- | --- |
 | Demo account | Sign in with `demo@maxx.app` / `MaxxDemo1!` (scroll down on the sign-in screen and tap **USE DEMO ACCOUNT**). It is an admin on the ALPHA plan, so everything is open. |
-| New account and email code | **START YOUR FREE 7 DAYS** → fill the 5 steps → the code is always `123456` in demo mode. |
+| New account (admin) | **START YOUR FREE 7 DAYS** → name `Ziad`, email `ziad@gmail.com`, password `123456` → finish the steps → code `123456`. **In demo mode every new account is an admin with everything unlocked** (all screens, admin console, no trial gate), and passwords of 6+ characters are accepted. Remote builds keep strict rules and never grant admin. See `lib/core/config/demo_policy.dart`. |
 | Google | **Continue with Google (demo)** on the sign-in screen or step 1 of sign-up. It creates or reuses the local account `demo.google@gmail.com`; no real Google account is used. |
-| Forgot password | Sign-in → **Forgot Password?** → code `123456` → new password (8+ characters, a letter and a number). |
+| Forgot password | Sign-in → **Forgot Password?** → code `123456` → new password (demo: 6+ characters; remote builds: 8+ with a letter and a number). |
 | Session restore | Sign in, stop the app, press F5 again: you are still signed in. **Settings → SIGN OUT** clears it. |
-| Free trial | With a new account (or the demo account after the dev menu steps below), finish onboarding and pick a plan: Home shows `GRIND · FREE TRIAL` and the days/hours left. |
+| Free trial | New accounts are admins in the demo, so first switch it off: **Settings → Developer tools → Admin access off** (debug builds), or run with `--dart-define=DEMO_ADMIN_SIGNUP=false` so new sign-ups are normal users. Then pick a plan: Home shows `GRIND · FREE TRIAL` and the days/hours left. |
 | Locked features | On GRIND, open **Settings → Supplements** (ALPHA) or the confidence modules in Mind (ALPHA): you get the locked card with **UPGRADE**. |
 | Trial end and checkout | Use the dev menu (below) → **End trial now**: the app moves to checkout. Pick **SIGMA** → **ACTIVATE DEMO PLAN**: everything unlocks. No payment is taken in demo mode. |
 

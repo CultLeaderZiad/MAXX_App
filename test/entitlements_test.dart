@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maxx/core/config/demo_policy.dart';
 import 'package:maxx/core/data/demo_seed.dart';
 import 'package:maxx/core/data/local_database.dart';
 import 'package:maxx/core/storage/key_value_store.dart';
@@ -151,7 +152,11 @@ void main() {
     test('trial runs exactly 7 days, then expires', () async {
       final store = MemoryStore();
       final db = LocalDatabase.open(store, seed: demoSeed);
-      final auth = DemoAuthRepository(db, store);
+      final auth = DemoAuthRepository(
+        db,
+        store,
+        policy: const DemoPolicy(adminOnSignUp: false),
+      );
       final clock = FakeClock(start);
       final repo = ProfileSubscriptionRepository(auth, demo: true);
 
