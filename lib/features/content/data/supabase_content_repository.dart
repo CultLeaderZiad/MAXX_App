@@ -116,6 +116,26 @@ class SupabaseContentRepository implements ContentRepository {
   }
 
   @override
+  Future<JsonMap?> streak(String userId, String type) {
+    return _maybe(
+      () => client!
+          .from('streaks')
+          .select()
+          .eq('user_id', userId)
+          .eq('streak_type', type)
+          .maybeSingle(),
+    );
+  }
+
+  @override
+  Future<void> saveStreak(String userId, String type, JsonMap values) async {
+    await client?.from('streaks').upsert(
+      {'user_id': userId, 'streak_type': type, ...values},
+      onConflict: 'user_id,streak_type',
+    );
+  }
+
+  @override
   Future<int> workoutCount(String userId) async {
     if (client == null) return 0;
     try {
@@ -170,48 +190,6 @@ class SupabaseContentRepository implements ContentRepository {
       reason: 'Mission complete',
       source: 'workout',
     );
-  }
-
-  @override
-  Future<List<JsonMap>> posts({required bool oldest}) {
-    return _rows(
-      () => client!
-          .from('community_posts')
-          .select('*, profile:profiles!user_id(full_name, avatar_url, role)')
-          .eq('is_flagged', false)
-          .order('created_at', ascending: oldest)
-          .limit(30),
-    );
-  }
-
-  @override
-  Future<void> createPost(JsonMap values) async {
-    await client?.from('community_posts').insert(values);
-  }
-
-  @override
-  Future<bool> alreadyRespected(String userId, String postId) async {
-    final row = await _maybe(
-      () => client!
-          .from('post_respects')
-          .select('id')
-          .eq('user_id', userId)
-          .eq('post_id', postId)
-          .maybeSingle(),
-    );
-    return row != null;
-  }
-
-  @override
-  Future<void> respect(String userId, String postId, int nextCount) async {
-    await client?.from('post_respects').insert({
-      'user_id': userId,
-      'post_id': postId,
-    });
-    await client
-        ?.from('community_posts')
-        .update({'respect_count': nextCount})
-        .eq('id', postId);
   }
 
   @override

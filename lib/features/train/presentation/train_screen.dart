@@ -61,10 +61,6 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/retention'),
-        label: const Text('NoFap'),
-      ),
     );
   }
 

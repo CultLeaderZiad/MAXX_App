@@ -8,7 +8,7 @@ import 'package:maxx/features/content/data/content_repository.dart';
 
 /// Offline [ContentRepository] backed by the seeded [LocalDatabase].
 ///
-/// Every write is persisted on the device, so progress, posts, favorites and
+/// Every write is persisted on the device, so progress, favorites and
 /// admin changes survive restarts. Mirrors the filters and ordering of the
 /// Supabase queries in `SupabaseContentRepository`.
 class DemoContentRepository implements ContentRepository {
@@ -104,6 +104,26 @@ class DemoContentRepository implements ContentRepository {
       _db.select('streaks', (row) => row['user_id'] == userId);
 
   @override
+  Future<JsonMap?> streak(String userId, String type) async => _db.first(
+    'streaks',
+    (row) => row['user_id'] == userId && row['streak_type'] == type,
+  );
+
+  @override
+  Future<void> saveStreak(String userId, String type, JsonMap values) async {
+    bool match(JsonMap row) =>
+        row['user_id'] == userId && row['streak_type'] == type;
+    final changed = await _db.update('streaks', values, match);
+    if (changed == 0) {
+      await _db.insert('streaks', {
+        'user_id': userId,
+        'streak_type': type,
+        ...values,
+      });
+    }
+  }
+
+  @override
   Future<int> workoutCount(String userId) async =>
       _db.count('workout_completions', (row) => row['user_id'] == userId);
 
@@ -145,42 +165,6 @@ class DemoContentRepository implements ContentRepository {
       reason: 'Mission complete',
       source: 'workout',
     );
-  }
-
-  @override
-  Future<List<JsonMap>> posts({required bool oldest}) async {
-    final rows = _sorted(
-      _db.select('community_posts', (row) => !readBool(row, 'is_flagged')),
-      'created_at',
-    );
-    final ordered = oldest ? rows : rows.reversed.toList();
-    return ordered.take(30).toList();
-  }
-
-  @override
-  Future<void> createPost(JsonMap values) async {
-    await _db.insert('community_posts', {
-      'respect_count': 0,
-      'is_flagged': false,
-      ...values,
-    });
-  }
-
-  @override
-  Future<bool> alreadyRespected(String userId, String postId) async {
-    return _db.first(
-          'post_respects',
-          (row) => row['user_id'] == userId && row['post_id'] == postId,
-        ) !=
-        null;
-  }
-
-  @override
-  Future<void> respect(String userId, String postId, int nextCount) async {
-    await _db.insert('post_respects', {'user_id': userId, 'post_id': postId});
-    await _db.update('community_posts', {
-      'respect_count': nextCount,
-    }, (row) => row['id'] == postId);
   }
 
   @override

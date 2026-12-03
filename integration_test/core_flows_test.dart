@@ -59,25 +59,27 @@ void main() {
     expect(find.text('CALCULATE'), findsOneWidget);
   });
 
-  testWidgets('focus shows wisdom and the seeded library', (tester) async {
+  testWidgets('mind tab shows wisdom and the seeded library', (
+    tester,
+  ) async {
     await signInWithDemo(tester);
-    await tapText(tester, 'Focus');
+    await tapText(tester, 'Mind');
     expect(find.text('MENTOR PROFILES'), findsOneWidget);
     await tapText(tester, 'Library');
     await tapText(tester, 'BOOKS');
     expect(find.text('Atomic Habits'), findsWidgets);
   });
 
-  testWidgets('social switches between its three tabs', (tester) async {
+  testWidgets('track shows the NoFap streak and can start over', (
+    tester,
+  ) async {
     await signInWithDemo(tester);
-    await tapText(tester, 'Social');
-    await tapText(tester, 'Audit');
-    expect(find.text('ANALYSE PROFILE'), findsOneWidget);
-    await tapText(tester, 'Dating IQ');
-    expect(find.text('ANALYSE PROFILE'), findsNothing);
-    await tapText(tester, 'Brotherhood');
-    expect(find.text('ANALYSE PROFILE'), findsNothing);
-    expect(tester.takeException(), isNull);
+    await tapText(tester, 'Track');
+    expect(find.text('NOFAP STREAK'), findsOneWidget);
+    expect(find.text('9 days'), findsOneWidget);
+    await tapText(tester, 'START OVER');
+    await tapText(tester, 'Start over');
+    expect(find.text('0 days'), findsOneWidget);
   });
 
   testWidgets('profile opens settings and signs out', (tester) async {

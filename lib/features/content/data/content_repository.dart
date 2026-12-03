@@ -41,6 +41,12 @@ abstract interface class ContentRepository {
 
   Future<List<JsonMap>> streaks(String userId);
 
+  /// The streak row of [type] (`daily`, `nofap`) for [userId], if any.
+  Future<JsonMap?> streak(String userId, String type);
+
+  /// Creates or updates the streak row of [type] for [userId].
+  Future<void> saveStreak(String userId, String type, JsonMap values);
+
   Future<int> workoutCount(String userId);
 
   Future<List<JsonMap>> badges(String userId);
@@ -57,14 +63,6 @@ abstract interface class ContentRepository {
     required String exerciseId,
     required int xp,
   });
-
-  Future<List<JsonMap>> posts({required bool oldest});
-
-  Future<void> createPost(JsonMap values);
-
-  Future<bool> alreadyRespected(String userId, String postId);
-
-  Future<void> respect(String userId, String postId, int nextCount);
 
   Future<List<JsonMap>> catalog();
 

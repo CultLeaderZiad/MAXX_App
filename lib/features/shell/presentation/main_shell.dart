@@ -27,12 +27,12 @@ class MainShell extends StatelessWidget {
             label: 'Train',
           ),
           NavigationDestination(
-            icon: Icon(Icons.remove_red_eye_outlined),
-            label: 'Focus',
+            icon: Icon(Icons.self_improvement_outlined),
+            label: 'Mind',
           ),
           NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            label: 'Social',
+            icon: Icon(Icons.insights_outlined),
+            label: 'Track',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

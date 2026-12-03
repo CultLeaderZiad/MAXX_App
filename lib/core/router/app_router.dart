@@ -18,8 +18,8 @@ import 'package:maxx/features/plans/presentation/plan_screens.dart';
 import 'package:maxx/features/profile/presentation/profile_screen.dart';
 import 'package:maxx/features/settings/presentation/settings_screens.dart';
 import 'package:maxx/features/shell/presentation/main_shell.dart';
-import 'package:maxx/features/social/presentation/social_screen.dart';
 import 'package:maxx/features/supplements/presentation/supplement_screens.dart';
+import 'package:maxx/features/track/presentation/track_screen.dart';
 import 'package:maxx/features/train/presentation/train_screen.dart';
 import 'package:maxx/features/welcome/presentation/welcome_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -122,7 +122,6 @@ GoRouter appRouter(Ref ref) {
                 path: '/focus',
                 builder: (context, state) => FocusScreen(
                   initialTab: state.uri.queryParameters['tab'],
-                  scenario: state.uri.queryParameters['scenario'],
                 ),
               ),
             ],
@@ -130,8 +129,8 @@ GoRouter appRouter(Ref ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/social',
-                builder: (context, state) => const SocialScreen(),
+                path: '/track',
+                builder: (context, state) => const TrackScreen(),
               ),
             ],
           ),

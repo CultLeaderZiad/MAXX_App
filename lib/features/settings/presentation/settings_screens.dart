@@ -42,28 +42,6 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('Change Password'),
             onTap: () => context.push('/settings/change-password'),
           ),
-          ListTile(
-            title: const Text('Delete Account'),
-            subtitle: const Text(
-              'Signs you out. The server has no delete endpoint.',
-            ),
-            onTap: () async {
-              await ref.read(authControllerProvider.notifier).signOut();
-              if (context.mounted) context.go('/');
-            },
-          ),
-          const ListTile(title: Text('SECURITY')),
-          ListTile(
-            title: const Text('Face ID'),
-            subtitle: const Text(
-              'The Expo build only showed an alert. Biometrics are not enrolled.',
-            ),
-            onTap: () => showMaxxAlert(
-              context,
-              title: 'Face ID',
-              message: 'Biometric unlock is not wired in this version.',
-            ),
-          ),
           const ListTile(title: Text('APPEARANCE')),
           SwitchListTile(
             title: const Text('Dark mode'),
@@ -71,24 +49,12 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (_) =>
                 ref.read(themeControllerProvider.notifier).toggle(),
           ),
-          ListTile(
-            title: const Text('AI Engine'),
-            onTap: () => context.go('/focus'),
-          ),
           const ListTile(title: Text('SUBSCRIPTION')),
           ListTile(
             title: Text(
               'Current plan ${(profile?.plan ?? 'trial').toUpperCase()}',
             ),
             onTap: () => context.push('/plans'),
-          ),
-          ListTile(
-            title: const Text('Cancel'),
-            onTap: () => showMaxxAlert(
-              context,
-              title: 'Cancel',
-              message: 'Billing is a mock checkout. There is no live subscription to cancel.',
-            ),
           ),
           const ListTile(title: Text('SUPPORT')),
           ListTile(
@@ -315,7 +281,6 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               DropdownMenuItem(value: 'Bug', child: Text('Bug')),
               DropdownMenuItem(value: 'Feature', child: Text('Feature')),
               DropdownMenuItem(value: 'Account', child: Text('Account')),
-              DropdownMenuItem(value: 'AI', child: Text('AI')),
               DropdownMenuItem(value: 'Other', child: Text('Other')),
             ],
             onChanged: (value) =>
