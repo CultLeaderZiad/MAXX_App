@@ -121,26 +121,43 @@ Supabase tables the client touches: `profiles`, `plan_features`, `streaks`, `dai
 
 ## Environment variable names
 
-No values belong in git. Flutter reads `--dart-define` (names only):
+No values belong in git. Flutter reads `--dart-define` (names only). With no defines at all the app runs the **offline demo** (see "Data modes" below).
 
 | Flutter define | Expo / backend name |
 | --- | --- |
+| `USE_REMOTE` (default `false`) | — new: switches every repository to Supabase + backend |
 | `SUPABASE_URL` | `EXPO_PUBLIC_SUPABASE_URL` (client), `SUPABASE_URL` (server) |
 | `SUPABASE_ANON_KEY` | `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
-| `BACKEND_URL` | `EXPO_PUBLIC_BACKEND_URL` (code default host is `https://maxx-app.onrender.com` in `frontend/lib/api.ts`) |
+| `BACKEND_URL` (no default) | `EXPO_PUBLIC_BACKEND_URL` (the old Render and Railway hosts are dead; the hard-coded default was removed) |
 
 Server-only, never shipped in the app: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `GEMINI_API_KEY`, `PORT`. `dev_tst_server.py` also reads `ADMIN_EMAIL`. `HANDOFF_STATUS.md` mentions `MONGO_URL` and `JWT_SECRET`; current `server.py` does not.
 
 Run:
 
 ```bash
+flutter run                      # offline demo, no keys needed
 flutter run \
+  --dart-define=USE_REMOTE=true \
   --dart-define=SUPABASE_URL=... \
   --dart-define=SUPABASE_ANON_KEY=... \
-  --dart-define=BACKEND_URL=...
+  --dart-define=BACKEND_URL=...   # live backend
 ```
 
-Without the Supabase defines the UI still opens and auth actions return a configuration error. That is what the widget tests use.
+`USE_REMOTE=true` without the Supabase defines keeps the remote repositories but auth actions return a configuration error.
+
+## Data modes
+
+Every screen talks to a repository interface, never to Supabase or HTTP directly:
+
+| Interface | Demo (default) | Remote (`USE_REMOTE=true`) |
+| --- | --- | --- |
+| `AuthRepository` (`lib/features/auth/data/`) | `DemoAuthRepository`: on-device accounts, salted SHA-256 passwords, session in prefs, OTP `123456` | `SupabaseAuthRepository`: Supabase Auth; session stored with `flutter_secure_storage` (`SecureSessionStorage`) |
+| `ContentRepository` (`lib/features/content/data/`) | `DemoContentRepository` over `LocalDatabase` | `SupabaseContentRepository`: the original Supabase queries |
+| `CoachRepository` (`lib/features/coach/data/`) | `DemoCoachRepository`: scripted, rule-based coach and bio audit | `RemoteCoachRepository`: `POST /api/conversation`, `POST /api/profile-audit` on `BACKEND_URL` |
+
+`LocalDatabase` (`lib/core/data/`) is a small JSON table store seeded from `demo_seed.dart` (programs, exercises, guides, wisdom cards, mentors, community posts, supplements, books, 9 member profiles, admin logs) and persisted to shared preferences after every write, so demo progress survives restarts. Seed dates are relative to the first launch.
+
+Demo account: `demo@maxx.app` / `MaxxDemo1!` (admin, Alpha plan). The sign-in screen shows it and has a one-tap fill button in demo mode.
 
 ## Secrets review
 
@@ -293,11 +310,11 @@ Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and t
 
 ## Open questions for Ziad
 
-1. Is the live API `https://maxx-app.onrender.com` (`frontend/lib/api.ts`) or the Railway host in `HANDOFF_STATUS.md`?
+1. ~~Which live API?~~ Answered: both old hosts are dead. The app runs offline by default; a new backend can be plugged in via `BACKEND_URL` + `USE_REMOTE=true`.
 2. Should `profiles.goals` stay a rank (`Beginner`…) or the registration fitness-goal ids? Today the goals screen overwrites the latter.
 3. Which XP ladder is real, home (500/1500/5000) or profile (1000/3000/6000)?
-4. Should convo lab keep accepting a user-supplied Gemini key, or only the server `GEMINI_API_KEY`?
-5. When should the Expo tree be deleted?
+4. ~~User-supplied Gemini key in convo lab?~~ Removed: the key was kept in plain shared preferences and sent to the server. AI keys now live only on the backend.
+5. ~~When should the Expo tree be deleted?~~ Done in PR #6.
 6. Is `com.ziad.maxxapp` still the store id the Flutter app should ship with, and who holds the release keystore? None is in this repo, and none was created.
 
 ### Legacy files with no Dart counterpart
@@ -308,3 +325,11 @@ Calculator formulas: `lib/features/calculator/domain/body_math.dart`. Rank and t
 | `frontend/scripts/reset-project.js` | drop — Expo template script |
 | `frontend/seed_videos.js` | drop — one-off Supabase seeding script |
 | `tests/__init__.py` | drop — package marker for the removed pytest suite |
+
+## Removed features log
+
+| Removed | Why | PR |
+| --- | --- | --- |
+| Convo lab "AI engine settings" (user Gemini key + model picker) | The key was stored in plain shared preferences and posted to the backend; the backend it targeted is dead. AI keys belong on the server only. | PR 2 |
+| Hard-coded `BACKEND_URL` default `https://maxx-app.onrender.com` | Host is dead; the app now runs offline by default. | PR 2 |
+| Library videos in demo mode | No verified YouTube IDs to seed; the list shows its empty state instead of broken players. Remote mode still reads `library_videos`. | PR 2 |

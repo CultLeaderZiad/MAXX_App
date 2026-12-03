@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -13,7 +14,8 @@ class BackendException implements Exception {
   String toString() => message;
 }
 
-/// Authenticated client for the FastAPI service in `backend/server.py`.
+/// Authenticated JSON client for the AI backend (`BACKEND_URL`). Every
+/// failure surfaces as a [BackendException].
 class BackendApi {
   BackendApi({required this.token, String? baseUrl})
     : baseUrl = baseUrl ?? Env.backendUrl;
@@ -22,18 +24,33 @@ class BackendApi {
   final String? token;
 
   Future<JsonMap> post(String path, JsonMap body) async {
+    if (baseUrl.isEmpty) {
+      throw const BackendException('BACKEND_URL is not configured.');
+    }
     final uri = Uri.parse('$baseUrl$path');
-    final response = await http
-        .post(
-          uri,
-          headers: {
-            'Content-Type': 'application/json',
-            if (token != null) 'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode(body),
-        )
-        .timeout(const Duration(seconds: 30));
-    final decoded = _decode(response.body);
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw const BackendException('The server took too long to respond.');
+    } on http.ClientException catch (error) {
+      throw BackendException('Network error: ${error.message}');
+    }
+    final JsonMap decoded;
+    try {
+      decoded = _decode(response.body);
+    } on FormatException {
+      throw BackendException('Unexpected response (${response.statusCode}).');
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw BackendException(
         readString(

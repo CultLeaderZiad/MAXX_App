@@ -3,15 +3,23 @@ import 'dart:async';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/features/auth/data/auth_repository.dart';
+import 'package:maxx/features/auth/data/demo_auth_repository.dart';
+import 'package:maxx/features/auth/data/supabase_auth_repository.dart';
+import 'package:maxx/features/auth/domain/auth_user.dart';
 import 'package:maxx/features/auth/domain/profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 part 'auth_controller.g.dart';
 
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  return AuthRepository(ref.watch(supabaseClientProvider));
+  if (ref.watch(remoteModeProvider)) {
+    return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
+  }
+  return DemoAuthRepository(
+    ref.watch(localDatabaseProvider),
+    ref.watch(keyValueStoreProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -19,46 +27,46 @@ class AuthController extends _$AuthController {
   @override
   AuthSnapshot build() {
     final repo = ref.watch(authRepositoryProvider);
-    final session = repo.currentSession();
-    final subscription = repo.authChanges().listen((event) {
-      final next = event.session;
+    final user = repo.currentUser();
+    final subscription = repo.authChanges().listen((next) {
       if (next == null) {
         state = AuthSnapshot(configured: repo.isConfigured);
         return;
       }
       state = AuthSnapshot(
-        userId: next.user.id,
-        email: next.user.email,
-        profile: state.profile?.id == next.user.id ? state.profile : null,
+        userId: next.id,
+        email: next.email,
+        profile: state.profile?.id == next.id ? state.profile : null,
         loading: state.profile == null,
         configured: repo.isConfigured,
       );
       unawaited(refreshProfile());
     });
     ref.onDispose(subscription.cancel);
-    if (session != null) unawaited(refreshProfile());
+    if (user != null) unawaited(refreshProfile());
     return AuthSnapshot(
-      userId: session?.user.id,
-      email: session?.user.email,
-      loading: session != null,
+      userId: user?.id,
+      email: user?.email,
+      loading: user != null,
       configured: repo.isConfigured,
     );
   }
 
   Future<void> refreshProfile() async {
     final repo = ref.read(authRepositoryProvider);
-    final userId = repo.currentUserId();
-    if (userId == null) return;
+    final user = repo.currentUser();
+    if (user == null) return;
+    final userId = user.id;
     try {
       final profile = await repo.fetchProfile(userId);
       if (profile == null) return;
       state = AuthSnapshot(
         userId: userId,
-        email: repo.currentEmail(),
+        email: user.email,
         profile: profile,
         configured: repo.isConfigured,
       );
-    } on AuthException catch (error) {
+    } on AuthFailure catch (error) {
       state = AuthSnapshot(configured: repo.isConfigured);
       ref.read(premiumPromptProvider.notifier).show(error.message);
     }
@@ -142,5 +150,6 @@ class AuthController extends _$AuthController {
   }
 
   static const _missing =
-      'Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.';
+      'Remote mode is on but Supabase is not configured. Set SUPABASE_URL and '
+      'SUPABASE_ANON_KEY, or run without USE_REMOTE for the offline demo.';
 }

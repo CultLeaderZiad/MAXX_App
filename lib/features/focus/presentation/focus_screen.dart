@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxx/core/catalog/catalog.dart';
-import 'package:maxx/core/network/backend_api.dart';
 import 'package:maxx/core/network/json_read.dart';
 import 'package:maxx/core/state/app_providers.dart';
 import 'package:maxx/core/theme/maxx_theme.dart';
 import 'package:maxx/core/widgets/maxx_widgets.dart';
 import 'package:maxx/features/auth/presentation/auth_controller.dart';
+import 'package:maxx/features/coach/data/coach_repository.dart';
 import 'package:maxx/features/content/data/content_repository.dart';
 import 'package:maxx/features/plans/domain/plan_gate.dart';
 
@@ -238,21 +238,11 @@ class _ConvoTabState extends ConsumerState<_ConvoTab> {
   ScenarioData? _scenario;
   final _messages = <JsonMap>[];
   final _input = TextEditingController();
-  final _apiKey = TextEditingController();
-  var _model = 'gemini-2.0-flash';
   var _sending = false;
 
   @override
   void initState() {
     super.initState();
-    final storedKey = ref
-        .read(keyValueStoreProvider)
-        .getString('maxx_convo_api_key');
-    final storedModel = ref
-        .read(keyValueStoreProvider)
-        .getString('maxx_convo_model');
-    if (storedKey != null) _apiKey.text = storedKey;
-    if (storedModel != null && storedModel.isNotEmpty) _model = storedModel;
     if (widget.initialScenario != null) {
       for (final scenario in convoScenarios) {
         if (scenario.id == widget.initialScenario) _scenario = scenario;
@@ -263,7 +253,6 @@ class _ConvoTabState extends ConsumerState<_ConvoTab> {
   @override
   void dispose() {
     _input.dispose();
-    _apiKey.dispose();
     super.dispose();
   }
 
@@ -289,39 +278,17 @@ class _ConvoTabState extends ConsumerState<_ConvoTab> {
     });
     _input.clear();
     try {
-      final session = ref.read(authRepositoryProvider).currentSession();
-      final api = BackendApi(token: session?.accessToken);
-      final reply = await api.post('/api/conversation', {
-        'scenario': scenario.id,
-        'messages': history,
-        'user_message': text.trim(),
-        'api_key': _apiKey.text.isEmpty ? null : _apiKey.text,
-        'model': _model,
-      });
+      final reply = await ref
+          .read(coachRepositoryProvider)
+          .reply(scenario: scenario.id, history: history, message: text.trim());
+      if (!mounted) return;
       setState(() {
-        _messages.add({
-          'role': 'assistant',
-          'content': readString(
-            reply,
-            'reply',
-            fallback: readString(
-              reply,
-              'message',
-              fallback: 'Let me think about that...',
-            ),
-          ),
-        });
+        _messages.add({'role': 'assistant', 'content': reply});
       });
-    } on BackendException catch (error) {
+    } on CoachException catch (error) {
+      if (!mounted) return;
       setState(() {
         _messages.add({'role': 'assistant', 'content': error.message});
-      });
-    } on Exception {
-      setState(() {
-        _messages.add({
-          'role': 'assistant',
-          'content': 'Let me think about that...',
-        });
       });
     }
     if (mounted) setState(() => _sending = false);
@@ -337,31 +304,6 @@ class _ConvoTabState extends ConsumerState<_ConvoTab> {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('AI ENGINE SETTINGS'),
-          MaxxField(label: 'OPTIONAL GEMINI KEY', controller: _apiKey),
-          const SizedBox(height: 8),
-          DropdownButton<String>(
-            value: _model,
-            items: const [
-              DropdownMenuItem(
-                value: 'gemini-2.0-flash',
-                child: Text('gemini-2.0-flash'),
-              ),
-              DropdownMenuItem(
-                value: 'gemini-1.5-pro',
-                child: Text('gemini-1.5-pro'),
-              ),
-            ],
-            onChanged: (value) => setState(() => _model = value ?? _model),
-          ),
-          TextButton(
-            onPressed: () async {
-              final store = ref.read(keyValueStoreProvider);
-              await store.setString('maxx_convo_api_key', _apiKey.text);
-              await store.setString('maxx_convo_model', _model);
-            },
-            child: const Text('SAVE CONFIGURATION'),
-          ),
           Wrap(
             spacing: 6,
             children: [

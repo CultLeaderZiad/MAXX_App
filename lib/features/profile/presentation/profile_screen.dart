@@ -80,9 +80,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           ListTile(
             leading: CircleAvatar(
-              backgroundImage: profile?.avatarUrl == null
-                  ? null
-                  : NetworkImage(profile!.avatarUrl!),
+              backgroundImage: avatarImage(profile?.avatarUrl),
               child: profile?.avatarUrl == null
                   ? const Icon(Icons.person)
                   : null,
@@ -96,6 +94,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 final file = await ImagePicker().pickImage(
                   source: ImageSource.gallery,
                   imageQuality: 80,
+                  maxWidth: 512,
+                  maxHeight: 512,
                 );
                 final userId = profile?.id;
                 if (file == null || userId == null) return;
@@ -135,4 +135,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
+}
+
+/// Avatar from a remote URL or a demo-mode `data:` URI.
+ImageProvider? avatarImage(String? url) {
+  if (url == null || url.isEmpty) return null;
+  if (url.startsWith('data:')) {
+    final data = Uri.tryParse(url)?.data;
+    if (data == null) return null;
+    return MemoryImage(data.contentAsBytes());
+  }
+  return NetworkImage(url);
 }
